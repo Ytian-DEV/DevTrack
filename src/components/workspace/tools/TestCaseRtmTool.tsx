@@ -239,7 +239,8 @@ export function TestCaseRtmTool({
       const { error: upErr } = await supabase
         .from('test_cases')
         .update({ status: nextStatus })
-        .eq('id', tc.id);
+        .eq('id', tc.id)
+        .eq('project_id', projectId);
       if (upErr) setError(upErr.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not update test status.');
@@ -250,7 +251,11 @@ export function TestCaseRtmTool({
     setError(null);
     try {
       const supabase = createClient();
-      const { error: delErr } = await supabase.from('test_cases').delete().eq('id', id);
+      const { error: delErr } = await supabase
+        .from('test_cases')
+        .delete()
+        .eq('id', id)
+        .eq('project_id', projectId);
       if (delErr) {
         setError(delErr.message);
         return;

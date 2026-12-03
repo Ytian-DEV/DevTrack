@@ -291,13 +291,15 @@ export function AgileKanbanBurndownTool({
       let { error: upErr } = await supabase
         .from('wbs_tasks')
         .update({ kanban_status: nextStatus, progress_pct: nextProgress })
-        .eq('id', task.id);
+        .eq('id', task.id)
+        .eq('project_id', projectId);
 
       if (upErr && /progress_pct/i.test(upErr.message)) {
         const retry = await supabase
           .from('wbs_tasks')
           .update({ kanban_status: nextStatus })
-          .eq('id', task.id);
+          .eq('id', task.id)
+          .eq('project_id', projectId);
         upErr = retry.error;
       }
 
@@ -313,7 +315,11 @@ export function AgileKanbanBurndownTool({
     setError(null);
     try {
       const supabase = createClient();
-      const { error: delErr } = await supabase.from('wbs_tasks').delete().eq('id', id);
+      const { error: delErr } = await supabase
+        .from('wbs_tasks')
+        .delete()
+        .eq('id', id)
+        .eq('project_id', projectId);
       if (delErr) {
         setError(delErr.message);
         return;

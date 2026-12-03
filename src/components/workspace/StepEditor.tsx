@@ -69,6 +69,11 @@ import {
   type StepDefinition,
 } from '@/lib/sdlc/phases';
 import { createClient } from '@/lib/supabase/client';
+import {
+  extractProjectAssetPath,
+  PROJECT_ASSETS_BUCKET,
+  toProjectAssetUri,
+} from '@/lib/supabase/storage';
 import { cn } from '@/lib/utils';
 import type {
   ChangeLogRow,
@@ -296,7 +301,7 @@ export function StepEditor({
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
       const path = `${userId}/${projectId}/${stepDef.key}/${Date.now()}-${safeName}`;
       const { error } = await supabase.storage
-        .from('project-assets')
+        .from(PROJECT_ASSETS_BUCKET)
         .upload(path, file, { upsert: true });
 
       if (error) {
@@ -304,12 +309,13 @@ export function StepEditor({
         return;
       }
 
-      const { data: urlData } = supabase.storage
-        .from('project-assets')
-        .getPublicUrl(path);
+      const { data: signedData } = await supabase.storage
+        .from(PROJECT_ASSETS_BUCKET)
+        .createSignedUrl(path, 3600);
 
       const uploadedMeta: UploadedArtifactMeta = {
-        url: urlData.publicUrl,
+        url: signedData?.signedUrl ?? toProjectAssetUri(path),
+        storagePath: path,
         name: file.name,
         mimeType: file.type || 'application/octet-stream',
         size: file.size,
@@ -335,7 +341,19 @@ export function StepEditor({
     }
   }
 
-  function handleRemoveUploadedFile() {
+  async function handleRemoveUploadedFile() {
+    const targetPath =
+      uploadedArtifact?.storagePath ?? extractProjectAssetPath(uploadedArtifact?.url);
+
+    if (targetPath) {
+      try {
+        const supabase = createClient();
+        await supabase.storage.from(PROJECT_ASSETS_BUCKET).remove([targetPath]);
+      } catch {
+        // Non-blocking storage cleanup
+      }
+    }
+
     onUpdateStep(
       stepDef.key,
       {
@@ -886,8 +904,8 @@ export function StepEditor({
               Deliverable Artifacts (External Link &amp; File Upload)
             </h3>
             <p className="mt-0.5 text-xs text-[#6B6B68]">
-              Paste a Figma, GitHub, Draw.io, or Google Drive link and/or upload a PDF or diagram
-              image directly to Supabase Storage.
+              Paste a Figma, GitHub, Draw.io, or Google Drive link and/or upload a private PDF or
+              diagram image to your workspace storage.
             </p>
           </div>
         </div>
@@ -940,14 +958,14 @@ export function StepEditor({
               <FileUp className="size-3.5" />
               Upload File (PDF, PNG, JPG, SVG)
             </Label>
-            <div className="flex items-center justify-between gap-2">
-              <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F7F7F5]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <label className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F7F7F5]">
                 {uploadingFile ? (
                   <Loader2 className="size-3.5 animate-spin" />
                 ) : (
                   <FileUp className="size-3.5" />
                 )}
-                <span>{uploadingFile ? 'Uploading to Storage...' : 'Choose File (max 10 MB)'}</span>
+                <span>{uploadingFile ? 'Uploading...' : 'Choose File'}</span>
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf"
@@ -956,7 +974,9 @@ export function StepEditor({
                   className="sr-only"
                 />
               </label>
-              <span className="font-mono text-[10px] text-[#6B6B68]">project-assets</span>
+              <span className="text-[11px] text-[#6B6B68]">
+                Max 10 MB · Private to your account
+              </span>
             </div>
           </div>
         </div>

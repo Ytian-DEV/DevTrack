@@ -34,6 +34,7 @@ import {
   TECH_STACK_PRESETS,
 } from '@/lib/sdlc/phases';
 import { createClient } from '@/lib/supabase/client';
+import { toProjectAssetUri } from '@/lib/supabase/storage';
 import { cn } from '@/lib/utils';
 import type { LifecycleModel, ProjectMode, SoftwareCategory } from '@/types/database';
 
@@ -113,10 +114,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
           .upload(storagePath, logoFile, { upsert: true });
 
         if (!uploadError) {
-          const { data: publicUrlData } = supabase.storage
-            .from('project-assets')
-            .getPublicUrl(storagePath);
-          uploadedLogoUrl = publicUrlData.publicUrl;
+          uploadedLogoUrl = toProjectAssetUri(storagePath);
         }
       }
 
@@ -224,7 +222,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 placeholder="e.g., DevTrack, CampusPulse, InvoiceFlow"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-9 border-[#E5E5E3]"
+                className="h-9 scroll-mt-24 border-[#E5E5E3]"
               />
             </div>
 
@@ -237,7 +235,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 placeholder="A crisp one-liner describing what you are building"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                className="h-9 border-[#E5E5E3]"
+                className="h-9 scroll-mt-24 border-[#E5E5E3]"
               />
             </div>
           </div>
@@ -360,6 +358,10 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
             <Label className="text-xs font-medium text-[#1F1F1F]">Software Category</Label>
             <Select
               value={softwareCategory}
+              items={CATEGORY_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: opt.label,
+              }))}
               onValueChange={(val) => {
                 if (val) setSoftwareCategory(val as SoftwareCategory);
               }}
@@ -381,6 +383,10 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
             <Label className="text-xs font-medium text-[#1F1F1F]">Lifecycle Model</Label>
             <Select
               value={lifecycleModel}
+              items={LIFECYCLE_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: opt.label,
+              }))}
               onValueChange={(val) => {
                 if (val) setLifecycleModel(val as LifecycleModel);
               }}
@@ -434,7 +440,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                   addCustomTech();
                 }
               }}
-              className="h-9 border-[#E5E5E3]"
+              className="h-9 scroll-mt-24 border-[#E5E5E3]"
             />
             <Button
               type="button"
@@ -493,7 +499,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
               placeholder="What core pain point does this project solve?"
               value={problemStatement}
               onChange={(e) => setProblemStatement(e.target.value)}
-              className="border-[#E5E5E3] bg-[#FFFFFF]"
+              className="scroll-mt-24 border-[#E5E5E3] bg-[#FFFFFF]"
             />
           </div>
 
@@ -507,7 +513,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
               placeholder="Who are the primary users or stakeholders?"
               value={targetAudience}
               onChange={(e) => setTargetAudience(e.target.value)}
-              className="border-[#E5E5E3] bg-[#FFFFFF]"
+              className="scroll-mt-24 border-[#E5E5E3] bg-[#FFFFFF]"
             />
           </div>
         </div>

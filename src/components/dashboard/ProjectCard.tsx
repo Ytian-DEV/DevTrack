@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Lock, Sparkles } from 'lucide-react';
 import { computeProjectProgress } from '@/lib/sdlc/gating';
-import { getPhaseByNumber } from '@/lib/sdlc/phases';
+import { getLifecycleLabel, getPhaseByNumber } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
 import type { Project, ProjectStep } from '@/types/database';
 
@@ -94,8 +94,8 @@ export function ProjectCard({ project, steps }: ProjectCardProps) {
             <span>{currentPhase.shortTitle}</span>
           </span>
 
-          <span className="rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2 py-0.5 text-[11px] capitalize text-[#6B6B68]">
-            {project.lifecycle_model.replace('_', '-')}
+          <span className="rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2 py-0.5 text-[11px] text-[#6B6B68]">
+            {getLifecycleLabel(project.lifecycle_model)}
           </span>
         </div>
 

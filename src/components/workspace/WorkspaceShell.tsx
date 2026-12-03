@@ -145,7 +145,8 @@ export function WorkspaceShell({
         await supabase
           .from('projects')
           .update({ current_phase: updatedProgress.computedCurrentPhase })
-          .eq('id', project.id);
+          .eq('id', project.id)
+          .eq('user_id', userId);
 
         setProject((prev) => ({
           ...prev,
@@ -231,7 +232,8 @@ export function WorkspaceShell({
       await supabase
         .from('projects')
         .update({ quality_compass: nextCompass })
-        .eq('id', project.id);
+        .eq('id', project.id)
+        .eq('user_id', userId);
     } catch {
       // Non-blocking compass update
     }

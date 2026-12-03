@@ -196,7 +196,8 @@ export function DefectRpnTrackerTool({
       const { error: upErr } = await supabase
         .from('defects')
         .update({ status: nextStatus })
-        .eq('id', defect.id);
+        .eq('id', defect.id)
+        .eq('project_id', projectId);
       if (upErr) setError(upErr.message);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not update defect status.');
@@ -207,7 +208,11 @@ export function DefectRpnTrackerTool({
     setError(null);
     try {
       const supabase = createClient();
-      const { error: delErr } = await supabase.from('defects').delete().eq('id', id);
+      const { error: delErr } = await supabase
+        .from('defects')
+        .delete()
+        .eq('id', id)
+        .eq('project_id', projectId);
       if (delErr) {
         setError(delErr.message);
         return;

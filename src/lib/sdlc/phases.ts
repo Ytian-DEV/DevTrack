@@ -721,6 +721,25 @@ export const SDLC_PHASES: PhaseDefinition[] = [
   },
 ];
 
+export function getLifecycleLabel(model: LifecycleModel): string {
+  switch (model) {
+    case 'agile':
+      return 'Agile';
+    case 'waterfall':
+      return 'Waterfall';
+    case 'spiral':
+      return 'Spiral';
+    case 'v_model':
+      return 'V-Model';
+  }
+}
+
+export function getCategoryLabel(category: SoftwareCategory): string {
+  return (
+    CATEGORY_OPTIONS.find((opt) => opt.value === category)?.label ?? category
+  );
+}
+
 export const ALL_STEPS: StepDefinition[] = SDLC_PHASES.flatMap((phase) => phase.steps);
 
 export function getPhaseByNumber(phaseNumber: number): PhaseDefinition | undefined {

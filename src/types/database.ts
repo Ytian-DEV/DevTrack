@@ -31,6 +31,7 @@ export interface Project {
 
 export interface UploadedArtifactMeta {
   url: string;
+  storagePath?: string;
   name: string;
   mimeType: string;
   size: number;

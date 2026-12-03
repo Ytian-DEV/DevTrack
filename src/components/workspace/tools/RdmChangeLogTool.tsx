@@ -147,7 +147,11 @@ export function RdmChangeLogTool({
     setError(null);
     try {
       const supabase = createClient();
-      const { error: delError } = await supabase.from('change_logs').delete().eq('id', id);
+      const { error: delError } = await supabase
+        .from('change_logs')
+        .delete()
+        .eq('id', id)
+        .eq('project_id', projectId);
       if (delError) {
         setError(delError.message);
         return;

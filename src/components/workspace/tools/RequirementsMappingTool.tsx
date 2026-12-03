@@ -300,6 +300,7 @@ export function RequirementsMappingTool({
           status: editStatus,
         })
         .eq('id', row.id)
+        .eq('project_id', projectId)
         .select('*')
         .single();
 
@@ -321,7 +322,11 @@ export function RequirementsMappingTool({
     setError(null);
     try {
       const supabase = createClient();
-      const { error: delErr } = await supabase.from('requirements').delete().eq('id', id);
+      const { error: delErr } = await supabase
+        .from('requirements')
+        .delete()
+        .eq('id', id)
+        .eq('project_id', projectId);
       if (delErr) {
         setError(delErr.message);
         return;
