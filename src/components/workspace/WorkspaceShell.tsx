@@ -15,6 +15,7 @@ import type {
   ProjectStep,
   QualityCompassState,
   RequirementRow,
+  WbsTaskRow,
 } from '@/types/database';
 
 interface WorkspaceShellProps {
@@ -22,6 +23,7 @@ interface WorkspaceShellProps {
   initialSteps: ProjectStep[];
   initialRequirements: RequirementRow[];
   initialChangeLogs: ChangeLogRow[];
+  initialWbsTasks: WbsTaskRow[];
   userId: string;
   userEmail: string;
   initialStepKey?: string;
@@ -32,6 +34,7 @@ export function WorkspaceShell({
   initialSteps,
   initialRequirements,
   initialChangeLogs,
+  initialWbsTasks,
   userId,
   userEmail,
   initialStepKey,
@@ -47,6 +50,7 @@ export function WorkspaceShell({
 
   const [requirementsCount, setRequirementsCount] = useState(initialRequirements.length);
   const [changeLogsCount, setChangeLogsCount] = useState(initialChangeLogs.length);
+  const [wbsTasks, setWbsTasks] = useState<WbsTaskRow[]>(initialWbsTasks);
 
   const initialComputed = useMemo(
     () => computeProjectProgress(Object.values(stepsMap), project.mode),
@@ -296,11 +300,17 @@ export function WorkspaceShell({
             stepRecord={activeStepRecord}
             initialRequirements={initialRequirements}
             initialChangeLogs={initialChangeLogs}
-            liveCounts={{ requirementsCount, changeLogsCount }}
+            wbsTasks={wbsTasks}
+            liveCounts={{
+              requirementsCount,
+              changeLogsCount,
+              wbsTasksCount: wbsTasks.length,
+            }}
             saveState={saveState}
             saveError={saveError}
             onRequirementsCountChange={setRequirementsCount}
             onChangeLogsCountChange={setChangeLogsCount}
+            onWbsTasksChange={setWbsTasks}
             onUpdateStep={handleUpdateStep}
             onNavigateStep={handleSelectStep}
             onRetrySave={() => {

@@ -3,7 +3,13 @@ import { notFound, redirect } from 'next/navigation';
 import { WorkspaceShell } from '@/components/workspace/WorkspaceShell';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
-import type { ChangeLogRow, Project, ProjectStep, RequirementRow } from '@/types/database';
+import type {
+  ChangeLogRow,
+  Project,
+  ProjectStep,
+  RequirementRow,
+  WbsTaskRow,
+} from '@/types/database';
 
 interface ProjectWorkspacePageProps {
   params: Promise<{ id: string }>;
@@ -45,7 +51,7 @@ async function ProjectWorkspaceContent({
     notFound();
   }
 
-  const [stepsRes, reqsRes, logsRes] = await Promise.all([
+  const [stepsRes, reqsRes, logsRes, wbsRes] = await Promise.all([
     supabase
       .from('project_steps')
       .select('*')
@@ -61,6 +67,11 @@ async function ProjectWorkspaceContent({
       .select('*')
       .eq('project_id', id)
       .order('created_at', { ascending: false }),
+    supabase
+      .from('wbs_tasks')
+      .select('*')
+      .eq('project_id', id)
+      .order('created_at', { ascending: true }),
   ]);
 
   return (
@@ -69,6 +80,7 @@ async function ProjectWorkspaceContent({
       initialSteps={(stepsRes.data ?? []) as ProjectStep[]}
       initialRequirements={(reqsRes.data ?? []) as RequirementRow[]}
       initialChangeLogs={(logsRes.data ?? []) as ChangeLogRow[]}
+      initialWbsTasks={(wbsRes.data ?? []) as WbsTaskRow[]}
       userId={user.id}
       userEmail={user.email ?? ''}
       initialStepKey={query.step}

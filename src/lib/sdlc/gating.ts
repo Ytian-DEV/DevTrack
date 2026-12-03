@@ -58,6 +58,7 @@ export interface StepValidationResult {
 export interface StepLiveCounts {
   requirementsCount?: number;
   changeLogsCount?: number;
+  wbsTasksCount?: number;
 }
 
 export function validateStepForCompletion(
@@ -192,6 +193,138 @@ export function validateStepForCompletion(
       valid: false,
       reason:
         'Full SE Standard Mode requires adding at least 1 Use Case or Data Dictionary field (or attaching an artifact).',
+    };
+  }
+
+  // Specialized Sprint 3 step validations (Phases 3–5)
+  if (stepDef.key === 'p3_scope_statement') {
+    const ss = dataPayload?.scopeStatement;
+    const hasDesc = Boolean(ss?.description?.trim());
+    const hasItems = Boolean(
+      ss?.acceptanceCriteria?.some((a) => a.text.trim().length > 0) ||
+        ss?.deliverables?.some((d) => d.text.trim().length > 0)
+    );
+    if (hasDesc && hasItems) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires a Scope Description and at least 1 Acceptance Criterion or Deliverable (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p3_fpa_effort') {
+    const fpa = dataPayload?.fpaEstimator;
+    const hasCounts = Boolean(
+      fpa?.rows?.some(
+        (r) =>
+          (Number(r.optimistic) || 0) > 0 ||
+          (Number(r.likely) || 0) > 0 ||
+          (Number(r.pessimistic) || 0) > 0
+      )
+    );
+    if (hasCounts) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires entering Function Point counts in the FPA Estimator (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p3_wbs_gantt') {
+    if ((liveCounts?.wbsTasksCount ?? 0) > 0) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires creating at least 1 WBS task in the WBS & Gantt Schedule (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p4_data_design') {
+    const dd = dataPayload?.dataDesign;
+    const checkedForms = dd?.normalForms
+      ? Object.values(dd.normalForms).filter(Boolean).length
+      : 0;
+    if (dd?.databaseType && (checkedForms > 0 || Boolean(dd.erdNotes?.trim()))) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires selecting a database type and checking normalization forms or adding ERD notes (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p4_architecture') {
+    const arch = dataPayload?.architectureDesign;
+    if (arch?.softwarePattern && arch?.systemArchitecture) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires selecting both a Software Architecture and System Architecture pattern (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p4_uiux_audit') {
+    const audit = dataPayload?.uiUxAudit;
+    const checkedCount = audit?.checks
+      ? Object.values(audit.checks).filter(Boolean).length
+      : 0;
+    if (checkedCount >= 3) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires verifying at least 3 ISO/Laws of UX audit items (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p4_component_design') {
+    const cd = dataPayload?.componentDesign;
+    if (
+      (cd?.patterns?.length ?? 0) > 0 ||
+      Boolean(cd?.reviewNotes?.trim())
+    ) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires tagging at least 1 Design Pattern or documenting cohesion/coupling review notes (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p5_agile_board') {
+    if ((liveCounts?.wbsTasksCount ?? 0) > 0) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires at least 1 User Story / WBS task on the Kanban board (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p5_defensive_cicd') {
+    const dc = dataPayload?.defensiveCicd;
+    const checkedCount = dc?.checks
+      ? Object.values(dc.checks).filter(Boolean).length
+      : 0;
+    if (checkedCount >= 3) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires verifying at least 3 Defensive Programming / CI/CD checklist items (or attaching an artifact).',
     };
   }
 

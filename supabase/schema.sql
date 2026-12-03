@@ -240,6 +240,8 @@ create table if not exists public.wbs_tasks (
   end_date date,
   estimated_hours numeric(8, 2) default 0 check (estimated_hours >= 0),
   story_points smallint check (story_points >= 0),
+  assignee text not null default '',
+  progress_pct smallint not null default 0 check (progress_pct between 0 and 100),
   requirement_id uuid references public.requirements(id) on delete set null,
   created_at timestamptz not null default timezone('utc', now()),
   updated_at timestamptz not null default timezone('utc', now()),
