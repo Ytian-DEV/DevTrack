@@ -1,0 +1,218 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Circle,
+  Clock,
+  Lock,
+  ShieldCheck,
+  SkipForward,
+} from 'lucide-react';
+import {
+  computePhaseProgress,
+  getBlockingPhaseNumber,
+  isPhaseUnlocked,
+} from '@/lib/sdlc/gating';
+import {
+  QUALITY_ETHICS_CHECKS,
+  QUALITY_ISO_ATTRIBUTES,
+  SDLC_PHASES,
+} from '@/lib/sdlc/phases';
+import { cn } from '@/lib/utils';
+import type { ProjectMode, ProjectStep, QualityCompassState, StepStatus } from '@/types/database';
+
+interface PhaseSidebarProps {
+  mode: ProjectMode;
+  activeStepKey: string;
+  stepsByKey: Record<string, ProjectStep>;
+  compass: QualityCompassState;
+  onSelectStep: (stepKey: string) => void;
+  onOpenCompass: () => void;
+}
+
+function StepStatusIcon({ status }: { status: StepStatus | undefined }) {
+  switch (status) {
+    case 'completed':
+      return <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600" />;
+    case 'in_progress':
+      return <Clock className="size-3.5 shrink-0 text-amber-600" />;
+    case 'skipped':
+      return <SkipForward className="size-3.5 shrink-0 text-[#9B9B96]" />;
+    default:
+      return <Circle className="size-3.5 shrink-0 text-[#B5B5B0]" />;
+  }
+}
+
+export function PhaseSidebar({
+  mode,
+  activeStepKey,
+  stepsByKey,
+  compass,
+  onSelectStep,
+  onOpenCompass,
+}: PhaseSidebarProps) {
+  const activePhaseNum =
+    SDLC_PHASES.find((p) => p.steps.some((s) => s.key === activeStepKey))?.number ?? 0;
+
+  const [expandedPhases, setExpandedPhases] = useState<Record<number, boolean>>(() => {
+    const initial: Record<number, boolean> = {};
+    for (const p of SDLC_PHASES) {
+      initial[p.number] = p.number === activePhaseNum;
+    }
+    return initial;
+  });
+
+  const [lockNotice, setLockNotice] = useState<string | null>(null);
+
+  const totalCompass = QUALITY_ISO_ATTRIBUTES.length + QUALITY_ETHICS_CHECKS.length;
+  const checkedCompass =
+    QUALITY_ISO_ATTRIBUTES.filter((i) => compass.isoAttributes?.[i.id]).length +
+    QUALITY_ETHICS_CHECKS.filter((i) => compass.ethicsChecks?.[i.id]).length;
+
+  function handlePhaseClick(phaseNumber: number) {
+    const unlocked = isPhaseUnlocked(phaseNumber, mode, stepsByKey);
+    if (!unlocked) {
+      const blockingPhase = getBlockingPhaseNumber(phaseNumber, mode, stepsByKey);
+      setLockNotice(
+        `Phase ${phaseNumber} is locked in Full SE Standard Mode. Complete all steps in Phase ${blockingPhase ?? phaseNumber - 1} first.`
+      );
+      return;
+    }
+
+    setLockNotice(null);
+    setExpandedPhases((prev) => ({
+      ...prev,
+      [phaseNumber]: !prev[phaseNumber],
+    }));
+  }
+
+  return (
+    <aside className="flex h-full flex-col border-r border-[#E5E5E3] bg-[#F7F7F5]">
+      <div className="border-b border-[#E5E5E3] px-4 py-3">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+          SDLC Navigator · Phases 0–8
+        </p>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-2.5 py-3">
+        {lockNotice && (
+          <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-snug text-amber-900">
+            <div className="flex items-start gap-1.5">
+              <Lock className="mt-0.5 size-3.5 shrink-0 text-amber-700" />
+              <span>{lockNotice}</span>
+            </div>
+          </div>
+        )}
+
+        <nav className="space-y-1">
+          {SDLC_PHASES.map((phase) => {
+            const unlocked = isPhaseUnlocked(phase.number, mode, stepsByKey);
+            const phaseStats = computePhaseProgress(phase.number, stepsByKey, mode);
+            const isActivePhase = phase.number === activePhaseNum;
+            const isExpanded = Boolean(expandedPhases[phase.number] || isActivePhase);
+
+            return (
+              <div key={phase.number} className="rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => handlePhaseClick(phase.number)}
+                  className={cn(
+                    'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors',
+                    unlocked
+                      ? isActivePhase
+                        ? 'bg-[#FFFFFF] shadow-2xs ring-1 ring-[#E5E5E3]'
+                        : 'hover:bg-[#EFEFEC]'
+                      : 'cursor-not-allowed opacity-60'
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span
+                      className={cn(
+                        'inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold',
+                        phase.badgeBg,
+                        phase.badgeText,
+                        phase.badgeBorder
+                      )}
+                    >
+                      {phase.code}
+                    </span>
+                    <span className="truncate text-xs font-medium text-[#1F1F1F]">
+                      {phase.title}
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="font-mono text-[10px] text-[#6B6B68]">
+                      {phaseStats.done}/{phaseStats.total}
+                    </span>
+                    {!unlocked ? (
+                      <Lock className="size-3 text-[#6B6B68]" />
+                    ) : isExpanded ? (
+                      <ChevronDown className="size-3.5 text-[#6B6B68]" />
+                    ) : (
+                      <ChevronRight className="size-3.5 text-[#6B6B68]" />
+                    )}
+                  </div>
+                </button>
+
+                {isExpanded && unlocked && (
+                  <div className="mt-1 ml-3 space-y-0.5 border-l border-[#E5E5E3] pl-2.5">
+                    {phase.steps.map((step) => {
+                      const stepRecord = stepsByKey[step.key];
+                      const isCurrent = step.key === activeStepKey;
+                      return (
+                        <button
+                          key={step.key}
+                          type="button"
+                          onClick={() => {
+                            setLockNotice(null);
+                            onSelectStep(step.key);
+                          }}
+                          className={cn(
+                            'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors',
+                            isCurrent
+                              ? 'bg-[#1F1F1F] font-medium text-white'
+                              : 'text-[#6B6B68] hover:bg-[#EFEFEC] hover:text-[#1F1F1F]'
+                          )}
+                        >
+                          <StepStatusIcon status={stepRecord?.status} />
+                          <span className="font-mono text-[10px] opacity-80">{step.code}</span>
+                          <span className="truncate">{step.title}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Persistent Quality in Mind Compass Trigger */}
+      <div className="border-t border-[#E5E5E3] p-3">
+        <button
+          type="button"
+          onClick={onOpenCompass}
+          className="flex w-full items-center justify-between rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-3 text-left transition-colors hover:border-[#C9C9C5] hover:bg-[#FFFFFF]/80"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-7 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700">
+              <ShieldCheck className="size-4" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold text-[#1F1F1F]">Quality in Mind</p>
+              <p className="text-[11px] text-[#6B6B68]">ISO 25010 &amp; Ethics</p>
+            </div>
+          </div>
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 font-mono text-[10px] font-medium text-[#1F1F1F]">
+            {checkedCompass}/{totalCompass}
+          </span>
+        </button>
+      </div>
+    </aside>
+  );
+}

@@ -1,0 +1,146 @@
+'use client';
+
+import Link from 'next/link';
+import { ArrowLeft, ArrowRight, Lock, Menu, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import type { ProjectProgressSummary } from '@/lib/sdlc/gating';
+import { getPhaseByNumber } from '@/lib/sdlc/phases';
+import { cn } from '@/lib/utils';
+import type { Project } from '@/types/database';
+
+interface TopProgressBarProps {
+  project: Project;
+  progress: ProjectProgressSummary;
+  onJumpToNextStep: () => void;
+  onToggleMobileSidebar: () => void;
+}
+
+export function TopProgressBar({
+  project,
+  progress,
+  onJumpToNextStep,
+  onToggleMobileSidebar,
+}: TopProgressBarProps) {
+  const activePhase =
+    getPhaseByNumber(progress.computedCurrentPhase) ?? getPhaseByNumber(0)!;
+
+  const initials = project.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-[#E5E5E3] bg-[#FFFFFF]/95 backdrop-blur-xs">
+      <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onToggleMobileSidebar}
+            className="lg:hidden"
+            aria-label="Toggle phase sidebar"
+          >
+            <Menu className="size-4" />
+          </Button>
+
+          <Link
+            href="/dashboard"
+            className="hidden items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#6B6B68] transition-colors hover:bg-[#F7F7F5] hover:text-[#1F1F1F] sm:inline-flex"
+          >
+            <ArrowLeft className="size-3.5" />
+            Projects
+          </Link>
+
+          <span className="hidden h-4 w-px bg-[#E5E5E3] sm:inline-block" />
+
+          <div className="flex min-w-0 items-center gap-2.5">
+            {project.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={project.logo_url}
+                alt={`${project.name} logo`}
+                className="size-7 shrink-0 rounded-md border border-[#E5E5E3] bg-[#F7F7F5] object-cover"
+              />
+            ) : (
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-[#E5E5E3] bg-[#F7F7F5] font-mono text-[11px] font-semibold text-[#1F1F1F]">
+                {initials || 'DT'}
+              </div>
+            )}
+
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="truncate text-sm font-semibold text-[#1F1F1F]">
+                  {project.name}
+                </h1>
+                <span
+                  className={cn(
+                    'hidden items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium sm:inline-flex',
+                    project.mode === 'full_se'
+                      ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                      : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#1F1F1F]'
+                  )}
+                >
+                  {project.mode === 'full_se' ? (
+                    <Lock className="size-2.5" />
+                  ) : (
+                    <Sparkles className="size-2.5" />
+                  )}
+                  {project.mode === 'full_se' ? 'Full SE' : 'Solo'}
+                </span>
+                <span className="hidden rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2 py-0.5 text-[10px] capitalize text-[#6B6B68] md:inline-block">
+                  {project.lifecycle_model.replace('_', '-')}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div className="hidden items-center gap-3 md:flex">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                activePhase.badgeBg,
+                activePhase.badgeText,
+                activePhase.badgeBorder
+              )}
+            >
+              <span className="font-mono text-[10px] font-semibold">{activePhase.code}</span>
+              <span>{activePhase.shortTitle}</span>
+            </span>
+
+            <div className="flex items-center gap-2">
+              <div className="h-1.5 w-28 overflow-hidden rounded-full bg-[#EFEFEC]">
+                <div
+                  className="h-full rounded-full bg-[#1F1F1F] transition-all"
+                  style={{ width: `${progress.percentage}%` }}
+                />
+              </div>
+              <span className="font-mono text-xs font-medium text-[#1F1F1F] tabular-nums">
+                {progress.percentage}%
+              </span>
+              <span className="font-mono text-[11px] text-[#6B6B68] tabular-nums">
+                ({progress.completedCount}/{progress.totalCount})
+              </span>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onJumpToNextStep}
+            className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs text-[#1F1F1F] hover:bg-[#F7F7F5]"
+          >
+            <span className="hidden sm:inline">Next Step</span>
+            <span className="sm:hidden">{progress.percentage}%</span>
+            <ArrowRight className="size-3.5" />
+          </Button>
+        </div>
+      </div>
+    </header>
+  );
+}

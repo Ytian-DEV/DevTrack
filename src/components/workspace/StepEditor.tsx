@@ -1,0 +1,646 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  CheckSquare,
+  ChevronDown,
+  ExternalLink,
+  FileUp,
+  Lightbulb,
+  Loader2,
+  Lock,
+  Paperclip,
+  Square,
+  X,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { validateStepForCompletion } from '@/lib/sdlc/gating';
+import {
+  getNextStep,
+  getPhaseByNumber,
+  getPreviousStep,
+  type StepDefinition,
+} from '@/lib/sdlc/phases';
+import { createClient } from '@/lib/supabase/client';
+import { cn } from '@/lib/utils';
+import type { ProjectMode, ProjectStep, StepDataPayload, StepStatus } from '@/types/database';
+
+interface StepEditorProps {
+  projectId: string;
+  userId: string;
+  mode: ProjectMode;
+  stepDef: StepDefinition;
+  stepRecord: ProjectStep;
+  saveState: 'idle' | 'saving' | 'saved' | 'error';
+  saveError: string | null;
+  onUpdateStep: (
+    stepKey: string,
+    patch: Partial<Pick<ProjectStep, 'status' | 'data_payload' | 'artifact_url'>>,
+    immediate?: boolean
+  ) => void;
+  onNavigateStep: (stepKey: string) => void;
+  onRetrySave: () => void;
+}
+
+export function StepEditor({
+  projectId,
+  userId,
+  mode,
+  stepDef,
+  stepRecord,
+  saveState,
+  saveError,
+  onUpdateStep,
+  onNavigateStep,
+  onRetrySave,
+}: StepEditorProps) {
+  const phase = getPhaseByNumber(stepDef.phaseNumber)!;
+  const previousStep = getPreviousStep(stepDef.key);
+  const nextStep = getNextStep(stepDef.key);
+
+  const [cheatSheetOpen, setCheatSheetOpen] = useState(
+    stepRecord.status === 'not_started'
+  );
+  const [gatingError, setGatingError] = useState<string | null>(null);
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const payload: StepDataPayload = stepRecord.data_payload ?? { fields: {}, notes: '' };
+  const fieldValues = payload.fields ?? {};
+
+  function updateField(key: string, value: string | string[]) {
+    setGatingError(null);
+    const nextPayload: StepDataPayload = {
+      ...payload,
+      fields: {
+        ...fieldValues,
+        [key]: value,
+      },
+    };
+    const nextStatus: StepStatus =
+      stepRecord.status === 'not_started' ? 'in_progress' : stepRecord.status;
+
+    onUpdateStep(stepDef.key, {
+      status: nextStatus,
+      data_payload: nextPayload,
+    });
+  }
+
+  function toggleChecklistOption(fieldKey: string, optionValue: string) {
+    const current = Array.isArray(fieldValues[fieldKey])
+      ? (fieldValues[fieldKey] as string[])
+      : [];
+    const exists = current.includes(optionValue);
+    const updated = exists
+      ? current.filter((item) => item !== optionValue)
+      : [...current, optionValue];
+    updateField(fieldKey, updated);
+  }
+
+  function handleNotesChange(notes: string) {
+    setGatingError(null);
+    const nextStatus: StepStatus =
+      stepRecord.status === 'not_started' && notes.trim().length > 0
+        ? 'in_progress'
+        : stepRecord.status;
+
+    onUpdateStep(stepDef.key, {
+      status: nextStatus,
+      data_payload: {
+        ...payload,
+        notes,
+      },
+    });
+  }
+
+  function handleArtifactUrlChange(url: string) {
+    setGatingError(null);
+    onUpdateStep(stepDef.key, {
+      artifact_url: url,
+    });
+  }
+
+  function handleStatusChange(nextStatus: StepStatus) {
+    setGatingError(null);
+    if (mode === 'full_se' && nextStatus === 'skipped') {
+      setGatingError('Skipped / N/A is only available in Solo / Indie Mode.');
+      return;
+    }
+
+    if (nextStatus === 'completed') {
+      const check = validateStepForCompletion(
+        stepDef,
+        mode,
+        payload,
+        stepRecord.artifact_url
+      );
+      if (!check.valid) {
+        setGatingError(check.reason ?? 'Required fields or artifact missing.');
+        return;
+      }
+    }
+
+    onUpdateStep(stepDef.key, { status: nextStatus }, true);
+  }
+
+  async function handleArtifactUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError(null);
+
+    if (file.size > 10 * 1024 * 1024) {
+      setUploadError('Artifact file must be 10 MB or smaller.');
+      return;
+    }
+
+    setUploadingFile(true);
+    try {
+      const supabase = createClient();
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${userId}/${projectId}/${stepDef.key}/${Date.now()}-${safeName}`;
+      const { error } = await supabase.storage
+        .from('project-assets')
+        .upload(path, file, { upsert: true });
+
+      if (error) {
+        setUploadError(error.message);
+        return;
+      }
+
+      const { data: urlData } = supabase.storage
+        .from('project-assets')
+        .getPublicUrl(path);
+
+      setGatingError(null);
+      onUpdateStep(
+        stepDef.key,
+        {
+          artifact_url: urlData.publicUrl,
+          data_payload: {
+            ...payload,
+            artifact_name: file.name,
+          },
+        },
+        true
+      );
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'File upload failed.');
+    } finally {
+      setUploadingFile(false);
+    }
+  }
+
+  function handleSaveAndContinue() {
+    setGatingError(null);
+    const check = validateStepForCompletion(
+      stepDef,
+      mode,
+      payload,
+      stepRecord.artifact_url
+    );
+
+    if (!check.valid) {
+      setGatingError(check.reason ?? 'Complete required inputs before advancing.');
+      return;
+    }
+
+    const nextStatus: StepStatus =
+      mode === 'solo' && stepRecord.status === 'skipped' ? 'skipped' : 'completed';
+
+    onUpdateStep(stepDef.key, { status: nextStatus }, true);
+
+    if (nextStep) {
+      onNavigateStep(nextStep.key);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
+      {/* Step Header */}
+      <div className="flex flex-col gap-4 border-b border-[#E5E5E3] pb-6 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                phase.badgeBg,
+                phase.badgeText,
+                phase.badgeBorder
+              )}
+            >
+              <span className="font-mono text-[10px] font-semibold">{phase.code}</span>
+              <span>{phase.title}</span>
+            </span>
+            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1F1F1F]">
+              {stepDef.code}
+            </span>
+
+            {saveState === 'saving' && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6B68]">
+                <Loader2 className="size-3 animate-spin" />
+                Saving...
+              </span>
+            )}
+            {saveState === 'saved' && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700">
+                <CheckCircle2 className="size-3" />
+                Saved
+              </span>
+            )}
+            {saveState === 'error' && (
+              <button
+                type="button"
+                onClick={onRetrySave}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-red-600 underline"
+              >
+                Save failed — Retry
+              </button>
+            )}
+          </div>
+
+          <h2 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#1F1F1F]">
+            {stepDef.title}
+          </h2>
+          <p className="mt-1 text-sm text-[#6B6B68]">{stepDef.subtitle}</p>
+        </div>
+
+        <div className="shrink-0">
+          <Label className="mb-1 block text-[11px] font-medium text-[#6B6B68]">
+            Step Status
+          </Label>
+          <Select
+            value={stepRecord.status}
+            onValueChange={(val) => {
+              if (val) handleStatusChange(val as StepStatus);
+            }}
+          >
+            <SelectTrigger className="h-8 w-[165px] border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="not_started">Not Started</SelectItem>
+              <SelectItem value="in_progress">In Progress</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+              {mode === 'solo' && (
+                <SelectItem value="skipped">Skipped / N/A</SelectItem>
+              )}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {saveError && (
+        <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <span>{saveError}</span>
+        </div>
+      )}
+
+      {/* Collapsible Built-in SE Cheat Sheet */}
+      <Collapsible
+        open={cheatSheetOpen}
+        onOpenChange={setCheatSheetOpen}
+        className="mt-6 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]"
+      >
+        <CollapsibleTrigger className="flex w-full items-center justify-between px-4 py-3 text-left">
+          <div className="flex items-center gap-2">
+            <BookOpen className="size-4 text-[#1F1F1F]" />
+            <span className="text-xs font-semibold text-[#1F1F1F]">
+              Built-in SE Cheat Sheet
+            </span>
+            {stepDef.cheatSheet.exampleIds && (
+              <div className="hidden items-center gap-1 sm:flex">
+                {stepDef.cheatSheet.exampleIds.map((ex) => (
+                  <span
+                    key={ex}
+                    className="rounded border border-[#E5E5E3] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] text-[#6B6B68]"
+                  >
+                    {ex}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          <ChevronDown
+            className={cn(
+              'size-4 text-[#6B6B68] transition-transform',
+              cheatSheetOpen && 'rotate-180'
+            )}
+          />
+        </CollapsibleTrigger>
+
+        <CollapsibleContent className="border-t border-[#E5E5E3] px-4 py-4">
+          <p className="text-xs leading-relaxed text-[#1F1F1F]">
+            {stepDef.cheatSheet.summary}
+          </p>
+          <ul className="mt-3 space-y-1.5">
+            {stepDef.cheatSheet.keyConcepts.map((concept) => (
+              <li
+                key={concept}
+                className="flex items-start gap-2 text-xs text-[#6B6B68]"
+              >
+                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[#1F1F1F]" />
+                <span>{concept}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3.5 flex items-start gap-2 rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] p-3 text-xs text-[#1F1F1F]">
+            <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-amber-500" />
+            <span>
+              <strong className="font-medium">Pro Tip:</strong> {stepDef.cheatSheet.proTip}
+            </span>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      {/* Interactive Step Form */}
+      <div className="mt-6 space-y-5 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-[#1F1F1F]">Step Deliverable &amp; Inputs</h3>
+          {mode === 'full_se' && (
+            <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-700">
+              <Lock className="size-3" />
+              Strict Gating Active
+            </span>
+          )}
+        </div>
+
+        {stepDef.fields.map((field) => {
+          const rawValue = fieldValues[field.key];
+
+          if (field.type === 'textarea') {
+            return (
+              <div key={field.key} className="space-y-1.5">
+                <Label htmlFor={field.key} className="text-xs font-medium text-[#1F1F1F]">
+                  {field.label}{' '}
+                  {field.required && mode === 'full_se' && (
+                    <span className="text-red-500">*</span>
+                  )}
+                </Label>
+                <Textarea
+                  id={field.key}
+                  rows={4}
+                  placeholder={field.placeholder}
+                  value={typeof rawValue === 'string' ? rawValue : ''}
+                  onChange={(e) => updateField(field.key, e.target.value)}
+                  className="border-[#E5E5E3] bg-[#FFFFFF] text-sm"
+                />
+              </div>
+            );
+          }
+
+          if (field.type === 'text') {
+            return (
+              <div key={field.key} className="space-y-1.5">
+                <Label htmlFor={field.key} className="text-xs font-medium text-[#1F1F1F]">
+                  {field.label}{' '}
+                  {field.required && mode === 'full_se' && (
+                    <span className="text-red-500">*</span>
+                  )}
+                </Label>
+                <Input
+                  id={field.key}
+                  type="text"
+                  placeholder={field.placeholder}
+                  value={typeof rawValue === 'string' ? rawValue : ''}
+                  onChange={(e) => updateField(field.key, e.target.value)}
+                  className="h-9 border-[#E5E5E3] bg-[#FFFFFF] text-sm"
+                />
+              </div>
+            );
+          }
+
+          if (field.type === 'select' && field.options) {
+            return (
+              <div key={field.key} className="space-y-1.5">
+                <Label className="text-xs font-medium text-[#1F1F1F]">
+                  {field.label}{' '}
+                  {field.required && mode === 'full_se' && (
+                    <span className="text-red-500">*</span>
+                  )}
+                </Label>
+                <Select
+                  value={typeof rawValue === 'string' ? rawValue : ''}
+                  onValueChange={(val) => {
+                    if (val) updateField(field.key, val);
+                  }}
+                >
+                  <SelectTrigger className="h-9 w-full border-[#E5E5E3] bg-[#FFFFFF] text-sm">
+                    <SelectValue placeholder="Select an option..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {field.options.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            );
+          }
+
+          if (field.type === 'checklist' && field.options) {
+            const selectedItems = Array.isArray(rawValue) ? rawValue : [];
+            return (
+              <div key={field.key} className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs font-medium text-[#1F1F1F]">
+                    {field.label}{' '}
+                    {field.required && mode === 'full_se' && (
+                      <span className="text-red-500">*</span>
+                    )}
+                  </Label>
+                  <span className="font-mono text-[11px] text-[#6B6B68]">
+                    {selectedItems.length}/{field.options.length}
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  {field.options.map((opt) => {
+                    const checked = selectedItems.includes(opt.value);
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => toggleChecklistOption(field.key, opt.value)}
+                        className={cn(
+                          'flex w-full items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors',
+                          checked
+                            ? 'border-emerald-200 bg-emerald-50/40 text-[#1F1F1F]'
+                            : 'border-[#E5E5E3] bg-[#F7F7F5]/50 text-[#1F1F1F] hover:bg-[#F7F7F5]'
+                        )}
+                      >
+                        {checked ? (
+                          <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                        ) : (
+                          <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                        )}
+                        <span>{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          }
+
+          return null;
+        })}
+
+        <div className="space-y-1.5 border-t border-[#E5E5E3] pt-4">
+          <Label htmlFor="step-notes" className="text-xs font-medium text-[#1F1F1F]">
+            Working Notes &amp; Decisions
+          </Label>
+          <Textarea
+            id="step-notes"
+            rows={3}
+            placeholder="Capture rationale, open questions, or links to code/PRs..."
+            value={payload.notes ?? ''}
+            onChange={(e) => handleNotesChange(e.target.value)}
+            className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-sm"
+          />
+        </div>
+      </div>
+
+      {/* Artifact Link & File Upload */}
+      <div className="mt-6 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1F1F1F]">
+              <Paperclip className="size-4" />
+              Artifact Link or Deliverable Upload
+            </h3>
+            <p className="mt-0.5 text-xs text-[#6B6B68]">
+              Attach a Figma/Docs/GitHub URL or upload a diagram/PDF directly to Supabase Storage.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Input
+              type="url"
+              placeholder="https://figma.com/file/... or https://github.com/..."
+              value={stepRecord.artifact_url ?? ''}
+              onChange={(e) => handleArtifactUrlChange(e.target.value)}
+              className="h-9 border-[#E5E5E3] pr-16 font-mono text-xs"
+            />
+            {stepRecord.artifact_url && (
+              <button
+                type="button"
+                onClick={() => handleArtifactUrlChange('')}
+                aria-label="Clear artifact URL"
+                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {stepRecord.artifact_url && (
+              <a
+                href={stepRecord.artifact_url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1F1F] hover:bg-[#F7F7F5]"
+              >
+                Open
+                <ExternalLink className="size-3.5" />
+              </a>
+            )}
+
+            <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5] px-3 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#EFEFEC]">
+              {uploadingFile ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <FileUp className="size-3.5" />
+              )}
+              <span>{uploadingFile ? 'Uploading...' : 'Upload File'}</span>
+              <input
+                type="file"
+                accept="image/*,.pdf,.md,.txt,.json"
+                onChange={handleArtifactUpload}
+                disabled={uploadingFile}
+                className="sr-only"
+              />
+            </label>
+          </div>
+        </div>
+
+        {payload.artifact_name && stepRecord.artifact_url && (
+          <p className="mt-2 font-mono text-[11px] text-[#6B6B68]">
+            Attached file: {payload.artifact_name}
+          </p>
+        )}
+
+        {uploadError && (
+          <p className="mt-2 text-xs text-red-600">{uploadError}</p>
+        )}
+      </div>
+
+      {/* Gating Feedback */}
+      {gatingError && (
+        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
+          <Lock className="mt-0.5 size-4 shrink-0 text-amber-700" />
+          <div>
+            <p className="font-semibold">Strict Gating Requirement</p>
+            <p className="mt-0.5">{gatingError}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Footer Navigation & Primary CTA */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5E3] pt-5">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!previousStep}
+          onClick={() => previousStep && onNavigateStep(previousStep.key)}
+          className="h-9 border-[#E5E5E3] bg-[#FFFFFF] text-xs text-[#1F1F1F] hover:bg-[#F7F7F5]"
+        >
+          <ArrowLeft className="size-3.5" />
+          Previous Step
+        </Button>
+
+        <Button
+          type="button"
+          onClick={handleSaveAndContinue}
+          className="h-9 bg-[#1F1F1F] px-4 text-xs text-white hover:bg-[#333333]"
+        >
+          {nextStep ? (
+            <>
+              Save &amp; Continue to {nextStep.code}
+              <ArrowRight className="size-3.5" />
+            </>
+          ) : (
+            <>
+              Mark Project Phase 8 Complete
+              <CheckCircle2 className="size-3.5" />
+            </>
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}
