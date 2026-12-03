@@ -55,19 +55,144 @@ export interface StepValidationResult {
   reason?: string;
 }
 
+export interface StepLiveCounts {
+  requirementsCount?: number;
+  changeLogsCount?: number;
+}
+
 export function validateStepForCompletion(
   stepDef: StepDefinition,
   mode: ProjectMode,
   dataPayload: StepDataPayload | undefined,
-  artifactUrl: string | null | undefined
+  artifactUrl: string | null | undefined,
+  liveCounts?: StepLiveCounts
 ): StepValidationResult {
   if (mode === 'solo') {
     return { valid: true };
   }
 
-  const hasArtifact = Boolean(artifactUrl && artifactUrl.trim().length > 0);
+  const hasArtifact = Boolean(
+    (artifactUrl && artifactUrl.trim().length > 0) ||
+      (dataPayload?.uploaded_artifact?.url && dataPayload.uploaded_artifact.url.trim().length > 0)
+  );
   if (hasArtifact) {
     return { valid: true };
+  }
+
+  // Specialized Sprint 2 step validations
+  if (stepDef.key === 'p1_driving_force') {
+    const df = dataPayload?.drivingForce;
+    const hasForce = Boolean(df?.drivingForce);
+    const hasSwot = Boolean(
+      df?.swot &&
+        (df.swot.strengths.trim() ||
+          df.swot.weaknesses.trim() ||
+          df.swot.opportunities.trim() ||
+          df.swot.threats.trim())
+    );
+    const hasCriteria = Boolean(df?.criteria?.some((c) => c.name.trim().length > 0));
+    if (hasForce && (hasSwot || hasCriteria)) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires selecting a Driving Force and filling SWOT or Weighted Scoring criteria (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p1_steeple') {
+    const sf = dataPayload?.steepleFeasibility;
+    const steepleNotesCount = sf?.steeple
+      ? Object.values(sf.steeple).filter((d) => d.notes.trim().length > 0).length
+      : 0;
+    const feasibilityReadyCount = sf?.feasibility
+      ? Object.values(sf.feasibility).filter(
+          (f) => f.notes.trim().length > 0 || f.status !== 'feasible'
+        ).length
+      : 0;
+
+    if (steepleNotesCount >= 3 && feasibilityReadyCount >= 1) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires notes on at least 3 STEEPLE dimensions and a 6-Area Feasibility assessment (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p1_feasibility') {
+    const cb = dataPayload?.costBenefit;
+    const hasNumbers = Boolean(
+      cb &&
+        ([...cb.inflows, ...cb.outflows].some((row) =>
+          row.years.some((val) => Number(val) > 0)
+        ))
+    );
+    if (hasNumbers) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires entering Cash Inflows/Outflows in the 5-Year Cost-Benefit Calculator (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p2_stakeholders_survey') {
+    const ss = dataPayload?.stakeholdersSurvey;
+    const hasStakeholder = Boolean(
+      ss?.stakeholders?.some((s) => s.nameRole.trim().length > 0)
+    );
+    const hasSurvey = Boolean(
+      ss?.ratingItems?.some((item) => item.feature.trim().length > 0)
+    );
+    if (hasStakeholder || hasSurvey) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires adding at least 1 Stakeholder or Survey Rating item (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p2_ur_fr_mapping') {
+    if ((liveCounts?.requirementsCount ?? 0) > 0) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires logging at least 1 requirement in the UR → FR / NFR table (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p2_rdm_changelog') {
+    const completedRdm = dataPayload?.rdmChecklist?.completedSteps?.length ?? 0;
+    if (completedRdm > 0 || (liveCounts?.changeLogsCount ?? 0) > 0) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires checking at least 1 RDM checklist step or logging a Change Log entry (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p2_analysis_models') {
+    const am = dataPayload?.analysisModels;
+    const hasUseCases = Boolean(am?.useCases?.some((u) => u.name.trim().length > 0));
+    const hasDict = Boolean(am?.dataDictionary?.some((d) => d.fieldName.trim().length > 0));
+    if (hasUseCases || hasDict) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires adding at least 1 Use Case or Data Dictionary field (or attaching an artifact).',
+    };
   }
 
   const fields = dataPayload?.fields ?? {};

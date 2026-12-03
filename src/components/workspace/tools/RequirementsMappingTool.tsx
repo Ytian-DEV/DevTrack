@@ -1,0 +1,945 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { AlertCircle, Check, ListChecks, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
+import { createClient } from '@/lib/supabase/client';
+import { cn } from '@/lib/utils';
+import type {
+  RequirementPriority,
+  RequirementRow,
+  RequirementStatus,
+} from '@/types/database';
+
+interface RequirementsMappingToolProps {
+  projectId: string;
+  initialRequirements: RequirementRow[];
+  onRequirementsCountChange: (count: number) => void;
+}
+
+const NFR_CATEGORIES = [
+  'Performance',
+  'Security',
+  'Usability',
+  'Reliability',
+  'Compatibility',
+  'Maintainability',
+];
+
+const PRIORITY_BADGE: Record<RequirementPriority, string> = {
+  low: 'border-slate-200 bg-slate-50 text-slate-700',
+  medium: 'border-blue-200 bg-blue-50 text-blue-700',
+  high: 'border-amber-200 bg-amber-50 text-amber-800',
+  critical: 'border-red-200 bg-red-50 text-red-700',
+};
+
+function getNextUrCode(userReqs: RequirementRow[]): string {
+  const nums = userReqs
+    .map((r) => {
+      const m = /^UR\s*(\d+)/i.exec(r.req_code.trim());
+      return m ? Number(m[1]) : 0;
+    })
+    .filter((n) => n > 0);
+  const next = nums.length > 0 ? Math.max(...nums) + 1 : 1;
+  return `UR${next}`;
+}
+
+function getNextFrCode(urCode: string, functionalReqs: RequirementRow[], urId?: string): string {
+  const urMatch = /(\d+)/.exec(urCode);
+  const urNum = urMatch ? urMatch[1] : '1';
+  const siblingCount = functionalReqs.filter((fr) =>
+    urId ? fr.parent_requirement_id === urId : fr.req_code.startsWith(`FR ${urNum}.`)
+  ).length;
+  return `FR ${urNum}.${siblingCount + 1}`;
+}
+
+function getNextNfrCode(nfrReqs: RequirementRow[]): string {
+  const nums = nfrReqs
+    .map((r) => {
+      const m = /^NFR\s*(\d+)/i.exec(r.req_code.trim());
+      return m ? Number(m[1]) : 0;
+    })
+    .filter((n) => n > 0);
+  const next = nums.length > 0 ? Math.max(...nums) + 1 : 1;
+  return `NFR ${next}`;
+}
+
+export function RequirementsMappingTool({
+  projectId,
+  initialRequirements,
+  onRequirementsCountChange,
+}: RequirementsMappingToolProps) {
+  const [rows, setRows] = useState<RequirementRow[]>(initialRequirements);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Functional (UR -> FR) form state
+  const userReqs = useMemo(
+    () => rows.filter((r) => r.req_type === 'user'),
+    [rows]
+  );
+  const functionalReqs = useMemo(
+    () => rows.filter((r) => r.req_type === 'functional'),
+    [rows]
+  );
+  const nfrReqs = useMemo(
+    () => rows.filter((r) => r.req_type === 'non_functional'),
+    [rows]
+  );
+
+  const [urMode, setUrMode] = useState<'new' | 'existing'>(
+    userReqs.length > 0 ? 'existing' : 'new'
+  );
+  const [selectedUrId, setSelectedUrId] = useState<string>(userReqs[0]?.id ?? '');
+  const [urCode, setUrCode] = useState<string>(() => getNextUrCode(initialRequirements.filter((r) => r.req_type === 'user')));
+  const [urTitle, setUrTitle] = useState('');
+  const [frCode, setFrCode] = useState<string>(() => getNextFrCode('UR1', initialRequirements.filter((r) => r.req_type === 'functional')));
+  const [frTitle, setFrTitle] = useState('');
+  const [frDescription, setFrDescription] = useState('');
+  const [frPriority, setFrPriority] = useState<RequirementPriority>('medium');
+  const [frStatus, setFrStatus] = useState<RequirementStatus>('draft');
+
+  // NFR form state
+  const [nfrCode, setNfrCode] = useState<string>(() =>
+    getNextNfrCode(initialRequirements.filter((r) => r.req_type === 'non_functional'))
+  );
+  const [nfrCategory, setNfrCategory] = useState<string>('Performance');
+  const [nfrDescription, setNfrDescription] = useState('');
+  const [nfrPriority, setNfrPriority] = useState<RequirementPriority>('high');
+  const [nfrStatus, setNfrStatus] = useState<RequirementStatus>('draft');
+
+  // Inline edit state
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+  const [editPriority, setEditPriority] = useState<RequirementPriority>('medium');
+  const [editStatus, setEditStatus] = useState<RequirementStatus>('draft');
+
+  function syncRows(nextRows: RequirementRow[]) {
+    setRows(nextRows);
+    onRequirementsCountChange(nextRows.length);
+  }
+
+  function handleSelectExistingUr(id: string) {
+    setSelectedUrId(id);
+    const parent = userReqs.find((u) => u.id === id);
+    if (parent) {
+      setFrCode(getNextFrCode(parent.req_code, functionalReqs, parent.id));
+    }
+  }
+
+  async function handleAddFunctional(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!frTitle.trim() || !frCode.trim()) {
+      setError('Functional Requirement code and name are required.');
+      return;
+    }
+
+    if (urMode === 'new' && (!urCode.trim() || !urTitle.trim())) {
+      setError('User Requirement code and description are required when creating a new UR.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      let parentUrId = selectedUrId;
+      let nextRows = [...rows];
+
+      if (urMode === 'new' || userReqs.length === 0) {
+        const { data: createdUr, error: urError } = await supabase
+          .from('requirements')
+          .insert({
+            project_id: projectId,
+            req_code: urCode.trim(),
+            req_type: 'user',
+            parent_requirement_id: null,
+            title: urTitle.trim(),
+            description: urTitle.trim(),
+            priority: frPriority,
+            status: 'approved',
+          })
+          .select('*')
+          .single();
+
+        if (urError || !createdUr) {
+          setError(urError?.message ?? 'Could not create parent User Requirement.');
+          setSaving(false);
+          return;
+        }
+        const urRow = createdUr as RequirementRow;
+        parentUrId = urRow.id;
+        nextRows = [...nextRows, urRow];
+      }
+
+      const { data: createdFr, error: frError } = await supabase
+        .from('requirements')
+        .insert({
+          project_id: projectId,
+          req_code: frCode.trim(),
+          req_type: 'functional',
+          parent_requirement_id: parentUrId || null,
+          title: frTitle.trim(),
+          description: frDescription.trim(),
+          priority: frPriority,
+          status: frStatus,
+        })
+        .select('*')
+        .single();
+
+      if (frError || !createdFr) {
+        syncRows(nextRows);
+        setError(frError?.message ?? 'Could not create Functional Requirement.');
+        setSaving(false);
+        return;
+      }
+
+      const frRow = createdFr as RequirementRow;
+      nextRows = [...nextRows, frRow];
+      syncRows(nextRows);
+
+      const nextUserReqs = nextRows.filter((r) => r.req_type === 'user');
+      const nextFunctionalReqs = nextRows.filter((r) => r.req_type === 'functional');
+      const activeUr = nextUserReqs.find((u) => u.id === parentUrId) ?? nextUserReqs[0];
+
+      setUrMode('existing');
+      if (activeUr) {
+        setSelectedUrId(activeUr.id);
+        setFrCode(getNextFrCode(activeUr.req_code, nextFunctionalReqs, activeUr.id));
+      }
+      setUrCode(getNextUrCode(nextUserReqs));
+      setUrTitle('');
+      setFrTitle('');
+      setFrDescription('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save requirement.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleAddNfr(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!nfrCode.trim() || !nfrDescription.trim()) {
+      setError('NFR code and measurable description are required.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      const { data: createdNfr, error: nfrError } = await supabase
+        .from('requirements')
+        .insert({
+          project_id: projectId,
+          req_code: nfrCode.trim(),
+          req_type: 'non_functional',
+          parent_requirement_id: null,
+          title: nfrCategory,
+          description: nfrDescription.trim(),
+          priority: nfrPriority,
+          status: nfrStatus,
+        })
+        .select('*')
+        .single();
+
+      if (nfrError || !createdNfr) {
+        setError(nfrError?.message ?? 'Could not create Non-Functional Requirement.');
+        setSaving(false);
+        return;
+      }
+
+      const nextRows = [...rows, createdNfr as RequirementRow];
+      syncRows(nextRows);
+      setNfrCode(getNextNfrCode(nextRows.filter((r) => r.req_type === 'non_functional')));
+      setNfrDescription('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save NFR.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function startEdit(row: RequirementRow) {
+    setEditingId(row.id);
+    setEditTitle(row.title);
+    setEditDesc(row.description);
+    setEditPriority(row.priority);
+    setEditStatus(row.status);
+  }
+
+  async function saveEdit(row: RequirementRow) {
+    setError(null);
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      const { data: updated, error: updateErr } = await supabase
+        .from('requirements')
+        .update({
+          title: editTitle.trim() || row.title,
+          description: editDesc.trim(),
+          priority: editPriority,
+          status: editStatus,
+        })
+        .eq('id', row.id)
+        .select('*')
+        .single();
+
+      if (updateErr || !updated) {
+        setError(updateErr?.message ?? 'Could not update requirement.');
+        return;
+      }
+
+      syncRows(rows.map((r) => (r.id === row.id ? (updated as RequirementRow) : r)));
+      setEditingId(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Update failed.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteRequirement(id: string) {
+    setError(null);
+    try {
+      const supabase = createClient();
+      const { error: delErr } = await supabase.from('requirements').delete().eq('id', id);
+      if (delErr) {
+        setError(delErr.message);
+        return;
+      }
+      const nextRows = rows.filter((r) => r.id !== id);
+      syncRows(nextRows);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed.');
+    }
+  }
+
+  const urById = useMemo(() => {
+    const map: Record<string, RequirementRow> = {};
+    for (const u of userReqs) map[u.id] = u;
+    return map;
+  }, [userReqs]);
+
+  return (
+    <div className="space-y-5">
+      {error && (
+        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+              <ListChecks className="size-4" />
+              Live Requirements Traceability Table
+            </h3>
+            <p className="text-xs text-[#6B6B68]">
+              Backed directly by your Supabase <code className="font-mono">requirements</code> table.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#6B6B68]">
+            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5">
+              {userReqs.length} UR
+            </span>
+            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5">
+              {functionalReqs.length} FR
+            </span>
+            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5">
+              {nfrReqs.length} NFR
+            </span>
+          </div>
+        </div>
+
+        <Tabs defaultValue="functional">
+          <TabsList className="bg-[#F7F7F5]">
+            <TabsTrigger value="functional" className="text-xs">
+              Functional Requirements (UR → FR)
+            </TabsTrigger>
+            <TabsTrigger value="non_functional" className="text-xs">
+              Non-Functional Requirements (NFR)
+            </TabsTrigger>
+          </TabsList>
+
+          {/* TAB 1: Functional (UR -> FR) */}
+          <TabsContent value="functional" className="mt-4 space-y-4">
+            <form
+              onSubmit={handleAddFunctional}
+              className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-[#1F1F1F]">
+                  Add Functional Requirement (UR → FR)
+                </p>
+                {userReqs.length > 0 && (
+                  <div className="flex items-center gap-1 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] p-0.5 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setUrMode('existing')}
+                      className={cn(
+                        'rounded px-2 py-0.5 font-medium',
+                        urMode === 'existing' ? 'bg-[#1F1F1F] text-white' : 'text-[#6B6B68]'
+                      )}
+                    >
+                      Link Existing UR
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUrMode('new');
+                        const nextUr = getNextUrCode(userReqs);
+                        setUrCode(nextUr);
+                        setFrCode(getNextFrCode(nextUr, functionalReqs));
+                      }}
+                      className={cn(
+                        'rounded px-2 py-0.5 font-medium',
+                        urMode === 'new' ? 'bg-[#1F1F1F] text-white' : 'text-[#6B6B68]'
+                      )}
+                    >
+                      New UR + FR
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {urMode === 'existing' && userReqs.length > 0 ? (
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">Parent User Requirement</Label>
+                  <Select value={selectedUrId} onValueChange={(v) => v && handleSelectExistingUr(v)}>
+                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                      <SelectValue placeholder="Choose User Requirement..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {userReqs.map((u) => (
+                        <SelectItem key={u.id} value={u.id}>
+                          {u.req_code} — {u.title}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : (
+                <div className="grid gap-2 sm:grid-cols-[120px_1fr]">
+                  <div className="space-y-1">
+                    <Label className="text-[11px] text-[#6B6B68]">UR Code</Label>
+                    <Input
+                      value={urCode}
+                      onChange={(e) => setUrCode(e.target.value)}
+                      placeholder="UR1"
+                      className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[11px] text-[#6B6B68]">User Requirement Goal</Label>
+                    <Input
+                      value={urTitle}
+                      onChange={(e) => setUrTitle(e.target.value)}
+                      placeholder="e.g., Users can manage project phases securely"
+                      className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="grid gap-2 sm:grid-cols-[120px_1fr_130px_130px]">
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">FR Code</Label>
+                  <Input
+                    value={frCode}
+                    onChange={(e) => setFrCode(e.target.value)}
+                    placeholder="FR 1.1"
+                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">Functional Name</Label>
+                  <Input
+                    value={frTitle}
+                    onChange={(e) => setFrTitle(e.target.value)}
+                    placeholder="e.g., Authenticate with Email or OAuth"
+                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">Priority</Label>
+                  <Select
+                    value={frPriority}
+                    onValueChange={(v) => v && setFrPriority(v as RequirementPriority)}
+                  >
+                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="critical">Critical</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">Status</Label>
+                  <Select
+                    value={frStatus}
+                    onValueChange={(v) => v && setFrStatus(v as RequirementStatus)}
+                  >
+                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="implemented">Implemented</SelectItem>
+                      <SelectItem value="verified">Verified</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="flex-1 space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">
+                    System Requirement Description
+                  </Label>
+                  <Textarea
+                    rows={2}
+                    value={frDescription}
+                    onChange={(e) => setFrDescription(e.target.value)}
+                    placeholder="The system shall..."
+                    className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={saving}
+                  className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+                >
+                  <Plus className="size-3.5" />
+                  Add UR / FR
+                </Button>
+              </div>
+            </form>
+
+            <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+              <table className="w-full min-w-[760px] text-left text-xs">
+                <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+                  <tr>
+                    <th className="w-20 px-3 py-2 font-medium">UR Code</th>
+                    <th className="px-3 py-2 font-medium">User Requirement</th>
+                    <th className="w-24 px-3 py-2 font-medium">FR Code</th>
+                    <th className="px-3 py-2 font-medium">Functional Name &amp; Description</th>
+                    <th className="w-24 px-3 py-2 font-medium">Priority</th>
+                    <th className="w-28 px-3 py-2 font-medium">Status</th>
+                    <th className="w-20 px-2 py-2 text-right font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E5E3]">
+                  {functionalReqs.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                        No Functional Requirements logged yet. Add your first UR → FR mapping above.
+                      </td>
+                    </tr>
+                  ) : (
+                    functionalReqs.map((fr) => {
+                      const parentUr = fr.parent_requirement_id
+                        ? urById[fr.parent_requirement_id]
+                        : undefined;
+                      const isEditing = editingId === fr.id;
+
+                      return (
+                        <tr key={fr.id} className="bg-[#FFFFFF] align-top">
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[#1F1F1F]">
+                            {parentUr?.req_code ?? '—'}
+                          </td>
+                          <td className="px-3 py-2.5 text-[#6B6B68]">
+                            {parentUr?.title ?? 'Unlinked'}
+                          </td>
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-indigo-700">
+                            {fr.req_code}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            {isEditing ? (
+                              <div className="space-y-1.5">
+                                <Input
+                                  value={editTitle}
+                                  onChange={(e) => setEditTitle(e.target.value)}
+                                  className="h-7 border-[#E5E5E3] text-xs"
+                                />
+                                <Textarea
+                                  rows={2}
+                                  value={editDesc}
+                                  onChange={(e) => setEditDesc(e.target.value)}
+                                  className="border-[#E5E5E3] text-xs"
+                                />
+                              </div>
+                            ) : (
+                              <>
+                                <p className="font-medium text-[#1F1F1F]">{fr.title}</p>
+                                {fr.description && (
+                                  <p className="mt-0.5 text-[11px] text-[#6B6B68]">
+                                    {fr.description}
+                                  </p>
+                                )}
+                              </>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            {isEditing ? (
+                              <Select
+                                value={editPriority}
+                                onValueChange={(v) => v && setEditPriority(v as RequirementPriority)}
+                              >
+                                <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="low">Low</SelectItem>
+                                  <SelectItem value="medium">Medium</SelectItem>
+                                  <SelectItem value="high">High</SelectItem>
+                                  <SelectItem value="critical">Critical</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            ) : (
+                              <span
+                                className={cn(
+                                  'inline-block rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize',
+                                  PRIORITY_BADGE[fr.priority]
+                                )}
+                              >
+                                {fr.priority}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            {isEditing ? (
+                              <Select
+                                value={editStatus}
+                                onValueChange={(v) => v && setEditStatus(v as RequirementStatus)}
+                              >
+                                <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="draft">Draft</SelectItem>
+                                  <SelectItem value="approved">Approved</SelectItem>
+                                  <SelectItem value="implemented">Implemented</SelectItem>
+                                  <SelectItem value="verified">Verified</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            ) : (
+                              <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 text-[10px] font-medium capitalize text-[#1F1F1F]">
+                                {fr.status}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-2 py-2.5 text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              {isEditing ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => saveEdit(fr)}
+                                    aria-label="Save edit"
+                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50"
+                                  >
+                                    <Check className="size-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingId(null)}
+                                    aria-label="Cancel edit"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5]"
+                                  >
+                                    <X className="size-3.5" />
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => startEdit(fr)}
+                                    aria-label="Edit requirement"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
+                                  >
+                                    <Pencil className="size-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteRequirement(fr.id)}
+                                    aria-label="Delete requirement"
+                                    className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                                  >
+                                    <Trash2 className="size-3.5" />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
+
+          {/* TAB 2: Non-Functional Requirements */}
+          <TabsContent value="non_functional" className="mt-4 space-y-4">
+            <form
+              onSubmit={handleAddNfr}
+              className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+            >
+              <p className="text-xs font-semibold text-[#1F1F1F]">
+                Add Non-Functional Requirement (NFR)
+              </p>
+
+              <div className="grid gap-2 sm:grid-cols-[120px_180px_130px_130px]">
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">NFR Code</Label>
+                  <Input
+                    value={nfrCode}
+                    onChange={(e) => setNfrCode(e.target.value)}
+                    placeholder="NFR 1"
+                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">Category</Label>
+                  <Select value={nfrCategory} onValueChange={(v) => v && setNfrCategory(v)}>
+                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {NFR_CATEGORIES.map((cat) => (
+                        <SelectItem key={cat} value={cat}>
+                          {cat}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">Priority</Label>
+                  <Select
+                    value={nfrPriority}
+                    onValueChange={(v) => v && setNfrPriority(v as RequirementPriority)}
+                  >
+                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="critical">Critical</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">Status</Label>
+                  <Select
+                    value={nfrStatus}
+                    onValueChange={(v) => v && setNfrStatus(v as RequirementStatus)}
+                  >
+                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="implemented">Implemented</SelectItem>
+                      <SelectItem value="verified">Verified</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="flex-1 space-y-1">
+                  <Label className="text-[11px] text-[#6B6B68]">
+                    Measurable Quality Constraint
+                  </Label>
+                  <Textarea
+                    rows={2}
+                    value={nfrDescription}
+                    onChange={(e) => setNfrDescription(e.target.value)}
+                    placeholder="e.g., All user tables enforce PostgreSQL RLS; p95 page response < 300ms."
+                    className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  disabled={saving}
+                  className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+                >
+                  <Plus className="size-3.5" />
+                  Add NFR
+                </Button>
+              </div>
+            </form>
+
+            <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+              <table className="w-full min-w-[660px] text-left text-xs">
+                <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+                  <tr>
+                    <th className="w-24 px-3 py-2 font-medium">NFR Code</th>
+                    <th className="w-36 px-3 py-2 font-medium">Category</th>
+                    <th className="px-3 py-2 font-medium">Description</th>
+                    <th className="w-24 px-3 py-2 font-medium">Priority</th>
+                    <th className="w-24 px-3 py-2 font-medium">Status</th>
+                    <th className="w-20 px-2 py-2 text-right font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E5E3]">
+                  {nfrReqs.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                        No Non-Functional Requirements logged yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    nfrReqs.map((nfr) => {
+                      const isEditing = editingId === nfr.id;
+                      return (
+                        <tr key={nfr.id} className="bg-[#FFFFFF] align-top">
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-indigo-700">
+                            {nfr.req_code}
+                          </td>
+                          <td className="px-3 py-2.5 font-medium text-[#1F1F1F]">
+                            {isEditing ? (
+                              <Select value={editTitle} onValueChange={(v) => v && setEditTitle(v)}>
+                                <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {NFR_CATEGORIES.map((cat) => (
+                                    <SelectItem key={cat} value={cat}>
+                                      {cat}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            ) : (
+                              nfr.title
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 text-[#6B6B68]">
+                            {isEditing ? (
+                              <Textarea
+                                rows={2}
+                                value={editDesc}
+                                onChange={(e) => setEditDesc(e.target.value)}
+                                className="border-[#E5E5E3] text-xs"
+                              />
+                            ) : (
+                              nfr.description
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            {isEditing ? (
+                              <Select
+                                value={editPriority}
+                                onValueChange={(v) => v && setEditPriority(v as RequirementPriority)}
+                              >
+                                <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="low">Low</SelectItem>
+                                  <SelectItem value="medium">Medium</SelectItem>
+                                  <SelectItem value="high">High</SelectItem>
+                                  <SelectItem value="critical">Critical</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            ) : (
+                              <span
+                                className={cn(
+                                  'inline-block rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize',
+                                  PRIORITY_BADGE[nfr.priority]
+                                )}
+                              >
+                                {nfr.priority}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 text-[10px] font-medium capitalize text-[#1F1F1F]">
+                              {nfr.status}
+                            </span>
+                          </td>
+                          <td className="px-2 py-2.5 text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              {isEditing ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => saveEdit(nfr)}
+                                    aria-label="Save edit"
+                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50"
+                                  >
+                                    <Check className="size-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingId(null)}
+                                    aria-label="Cancel edit"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5]"
+                                  >
+                                    <X className="size-3.5" />
+                                  </button>
+                                </>
+                              ) : (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => startEdit(nfr)}
+                                    aria-label="Edit NFR"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
+                                  >
+                                    <Pencil className="size-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteRequirement(nfr.id)}
+                                    aria-label="Delete NFR"
+                                    className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                                  >
+                                    <Trash2 className="size-3.5" />
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}
