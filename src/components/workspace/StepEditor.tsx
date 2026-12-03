@@ -37,13 +37,22 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { AgileKanbanBurndownTool } from '@/components/workspace/tools/AgileKanbanBurndownTool';
 import { AnalysisModelsTool } from '@/components/workspace/tools/AnalysisModelsTool';
+import { ArchitectureDesignTool } from '@/components/workspace/tools/ArchitectureDesignTool';
+import { ComponentDesignTool } from '@/components/workspace/tools/ComponentDesignTool';
 import { CostBenefitCalculatorTool } from '@/components/workspace/tools/CostBenefitCalculatorTool';
+import { DataDesignTool } from '@/components/workspace/tools/DataDesignTool';
+import { DefensiveCicdTool } from '@/components/workspace/tools/DefensiveCicdTool';
 import { DrivingForceTool } from '@/components/workspace/tools/DrivingForceTool';
+import { FpaEstimatorTool } from '@/components/workspace/tools/FpaEstimatorTool';
 import { RdmChangeLogTool } from '@/components/workspace/tools/RdmChangeLogTool';
 import { RequirementsMappingTool } from '@/components/workspace/tools/RequirementsMappingTool';
+import { ScopeStatementTool } from '@/components/workspace/tools/ScopeStatementTool';
 import { StakeholdersSurveyTool } from '@/components/workspace/tools/StakeholdersSurveyTool';
 import { SteepleFeasibilityTool } from '@/components/workspace/tools/SteepleFeasibilityTool';
+import { UiUxAuditTool } from '@/components/workspace/tools/UiUxAuditTool';
+import { WbsGanttTool } from '@/components/workspace/tools/WbsGanttTool';
 import { validateStepForCompletion, type StepLiveCounts } from '@/lib/sdlc/gating';
 import {
   getNextStep,
@@ -61,6 +70,7 @@ import type {
   StepDataPayload,
   StepStatus,
   UploadedArtifactMeta,
+  WbsTaskRow,
 } from '@/types/database';
 
 const SPECIALIZED_STEP_KEYS = new Set([
@@ -71,6 +81,15 @@ const SPECIALIZED_STEP_KEYS = new Set([
   'p2_ur_fr_mapping',
   'p2_rdm_changelog',
   'p2_analysis_models',
+  'p3_scope_statement',
+  'p3_fpa_effort',
+  'p3_wbs_gantt',
+  'p4_data_design',
+  'p4_architecture',
+  'p4_uiux_audit',
+  'p4_component_design',
+  'p5_agile_board',
+  'p5_defensive_cicd',
 ]);
 
 function formatFileSize(bytes: number): string {
@@ -88,11 +107,13 @@ interface StepEditorProps {
   stepRecord: ProjectStep;
   initialRequirements: RequirementRow[];
   initialChangeLogs: ChangeLogRow[];
+  wbsTasks: WbsTaskRow[];
   liveCounts: StepLiveCounts;
   saveState: 'idle' | 'saving' | 'saved' | 'error';
   saveError: string | null;
   onRequirementsCountChange: (count: number) => void;
   onChangeLogsCountChange: (count: number) => void;
+  onWbsTasksChange: (next: WbsTaskRow[]) => void;
   onUpdateStep: (
     stepKey: string,
     patch: Partial<Pick<ProjectStep, 'status' | 'data_payload' | 'artifact_url'>>,
@@ -111,11 +132,13 @@ export function StepEditor({
   stepRecord,
   initialRequirements,
   initialChangeLogs,
+  wbsTasks,
   liveCounts,
   saveState,
   saveError,
   onRequirementsCountChange,
   onChangeLogsCountChange,
+  onWbsTasksChange,
   onUpdateStep,
   onNavigateStep,
   onRetrySave,
@@ -532,6 +555,78 @@ export function StepEditor({
           <AnalysisModelsTool
             value={payload.analysisModels}
             onChange={(next) => updateSubPayload('analysisModels', next)}
+          />
+        )}
+
+        {stepDef.key === 'p3_scope_statement' && (
+          <ScopeStatementTool
+            value={payload.scopeStatement}
+            onChange={(next) => updateSubPayload('scopeStatement', next)}
+          />
+        )}
+
+        {stepDef.key === 'p3_fpa_effort' && (
+          <FpaEstimatorTool
+            value={payload.fpaEstimator}
+            onChange={(next) => updateSubPayload('fpaEstimator', next)}
+          />
+        )}
+
+        {stepDef.key === 'p3_wbs_gantt' && (
+          <WbsGanttTool
+            projectId={projectId}
+            tasks={wbsTasks}
+            requirements={initialRequirements}
+            onTasksChange={(next) => {
+              setGatingError(null);
+              onWbsTasksChange(next);
+            }}
+          />
+        )}
+
+        {stepDef.key === 'p4_data_design' && (
+          <DataDesignTool
+            value={payload.dataDesign}
+            onChange={(next) => updateSubPayload('dataDesign', next)}
+          />
+        )}
+
+        {stepDef.key === 'p4_architecture' && (
+          <ArchitectureDesignTool
+            value={payload.architectureDesign}
+            onChange={(next) => updateSubPayload('architectureDesign', next)}
+          />
+        )}
+
+        {stepDef.key === 'p4_uiux_audit' && (
+          <UiUxAuditTool
+            value={payload.uiUxAudit}
+            onChange={(next) => updateSubPayload('uiUxAudit', next)}
+          />
+        )}
+
+        {stepDef.key === 'p4_component_design' && (
+          <ComponentDesignTool
+            value={payload.componentDesign}
+            onChange={(next) => updateSubPayload('componentDesign', next)}
+          />
+        )}
+
+        {stepDef.key === 'p5_agile_board' && (
+          <AgileKanbanBurndownTool
+            projectId={projectId}
+            tasks={wbsTasks}
+            onTasksChange={(next) => {
+              setGatingError(null);
+              onWbsTasksChange(next);
+            }}
+          />
+        )}
+
+        {stepDef.key === 'p5_defensive_cicd' && (
+          <DefensiveCicdTool
+            value={payload.defensiveCicd}
+            onChange={(next) => updateSubPayload('defensiveCicd', next)}
           />
         )}
 

@@ -170,6 +170,75 @@ export interface AnalysisModelsPayload {
   dataDictionary: DataDictionaryEntry[];
 }
 
+// Sprint 3 Payloads
+export interface ScopeListItem {
+  id: string;
+  text: string;
+}
+
+export interface ScopeStatementPayload {
+  description: string;
+  acceptanceCriteria: ScopeListItem[];
+  deliverables: ScopeListItem[];
+  assumptions: string;
+  exclusions: string;
+  constraints: string;
+}
+
+export type FpaComponentKey = 'ei' | 'eo' | 'eq' | 'ilf' | 'eif';
+export type FpaComplexity = 'low' | 'average' | 'high';
+export type CocomoMode = 'organic' | 'semi_detached' | 'embedded';
+
+export interface FpaRow {
+  key: FpaComponentKey;
+  optimistic: number;
+  likely: number;
+  pessimistic: number;
+  complexity: FpaComplexity;
+}
+
+export interface FpaEstimatorPayload {
+  rows: FpaRow[];
+  tdi: number;
+  hoursPerFp: number;
+  cocomoMode: CocomoMode;
+  locPerFp: number;
+}
+
+export type DatabaseParadigm = 'rdbms' | 'nosql' | 'hybrid';
+export type NormalFormKey = '1nf' | '2nf' | '3nf' | 'bcnf' | '4nf' | '5nf';
+
+export interface DataDesignPayload {
+  databaseType: DatabaseParadigm;
+  normalForms: Record<NormalFormKey, boolean>;
+  erdNotes: string;
+  denormalizationNotes: string;
+}
+
+export interface ArchitectureDesignPayload {
+  softwarePattern: string;
+  systemArchitecture: string;
+  decisionNotes: string;
+  tradeOffNotes: string;
+}
+
+export interface UiUxAuditPayload {
+  checks: Record<string, boolean>;
+  notes: string;
+}
+
+export interface ComponentDesignPayload {
+  patterns: string[];
+  cohesionCouplingChecks: string[];
+  reviewNotes: string;
+}
+
+export interface DefensiveCicdPayload {
+  checks: Record<string, boolean>;
+  repoUrl: string;
+  pipelineNotes: string;
+}
+
 export interface StepDataPayload {
   fields?: Record<string, string | string[]>;
   notes?: string;
@@ -181,6 +250,13 @@ export interface StepDataPayload {
   stakeholdersSurvey?: StakeholdersSurveyPayload;
   rdmChecklist?: RdmChecklistPayload;
   analysisModels?: AnalysisModelsPayload;
+  scopeStatement?: ScopeStatementPayload;
+  fpaEstimator?: FpaEstimatorPayload;
+  dataDesign?: DataDesignPayload;
+  architectureDesign?: ArchitectureDesignPayload;
+  uiUxAudit?: UiUxAuditPayload;
+  componentDesign?: ComponentDesignPayload;
+  defensiveCicd?: DefensiveCicdPayload;
 }
 
 export interface ProjectStep {
@@ -208,6 +284,29 @@ export interface RequirementRow {
   description: string;
   priority: RequirementPriority;
   status: RequirementStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export type WbsTaskLevel = 'initiative' | 'epic' | 'story' | 'task' | 'deliverable';
+export type KanbanStatus = 'open' | 'in_progress' | 'code_review' | 'done';
+
+export interface WbsTaskRow {
+  id: string;
+  project_id: string;
+  parent_task_id: string | null;
+  wbs_code: string;
+  task_level: WbsTaskLevel;
+  title: string;
+  description: string;
+  kanban_status: KanbanStatus;
+  start_date: string | null;
+  end_date: string | null;
+  estimated_hours: number | null;
+  story_points: number | null;
+  assignee?: string;
+  progress_pct?: number;
+  requirement_id: string | null;
   created_at: string;
   updated_at: string;
 }
