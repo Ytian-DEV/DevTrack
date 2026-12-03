@@ -239,6 +239,92 @@ export interface DefensiveCicdPayload {
   pipelineNotes: string;
 }
 
+// Sprint 4 Payloads
+export type TestCycleProgressStatus = 'not_started' | 'in_progress' | 'passed' | 'failed';
+
+export interface TestExecutionCycleEntry {
+  key: string;
+  label: string;
+  description: string;
+  status: TestCycleProgressStatus;
+  executedDate: string;
+  notes: string;
+}
+
+export interface TestExecutionPayload {
+  cycles: TestExecutionCycleEntry[];
+}
+
+export interface DefectMetaPayload {
+  zeroDefectsConfirmed?: boolean;
+}
+
+export type RolloutStrategyType = 'direct' | 'parallel' | 'phased';
+
+export interface RolloutDocsPayload {
+  strategy: RolloutStrategyType;
+  tradeOffNotes: string;
+  systemDocs: Record<string, boolean>;
+  userDocs: Record<string, boolean>;
+}
+
+export interface PitchSlide {
+  number: number;
+  key: string;
+  title: string;
+  subtitle: string;
+  content: string;
+}
+
+export interface PitchDeckPayload {
+  slides: PitchSlide[];
+}
+
+export interface ClosurePostmortemPayload {
+  checklist: Record<string, boolean>;
+  signOffBy: string;
+  signOffDate: string;
+  wentWell: string;
+  didntGoWell: string;
+  keyTakeaways: string;
+}
+
+export interface ReleaseEntry {
+  id: string;
+  version: string;
+  releaseDate: string;
+  summary: string;
+}
+
+export interface MonitoringLinks {
+  vercelUrl: string;
+  supabaseUrl: string;
+  errorTrackingUrl: string;
+  uptimeUrl: string;
+}
+
+export interface MaintenancePayload {
+  releases: ReleaseEntry[];
+  monitoring: MonitoringLinks;
+}
+
+export type MaintenanceCategory = 'Corrective' | 'Adaptive' | 'Perfective' | 'Preventive';
+export type BacklogItemStatus = 'proposed' | 'planned' | 'deferred';
+
+export interface V2BacklogItem {
+  id: string;
+  code: string;
+  title: string;
+  category: MaintenanceCategory;
+  priority: 'low' | 'medium' | 'high';
+  status: BacklogItemStatus;
+  notes: string;
+}
+
+export interface V2BacklogPayload {
+  items: V2BacklogItem[];
+}
+
 export interface StepDataPayload {
   fields?: Record<string, string | string[]>;
   notes?: string;
@@ -257,6 +343,13 @@ export interface StepDataPayload {
   uiUxAudit?: UiUxAuditPayload;
   componentDesign?: ComponentDesignPayload;
   defensiveCicd?: DefensiveCicdPayload;
+  testExecution?: TestExecutionPayload;
+  defectMeta?: DefectMetaPayload;
+  rolloutDocs?: RolloutDocsPayload;
+  pitchDeck?: PitchDeckPayload;
+  closurePostmortem?: ClosurePostmortemPayload;
+  maintenance?: MaintenancePayload;
+  v2Backlog?: V2BacklogPayload;
 }
 
 export interface ProjectStep {
@@ -323,4 +416,57 @@ export interface ChangeLogRow {
   rationale: string;
   approved_by: string | null;
   created_at: string;
+}
+
+export type TestCaseCycle =
+  | 'early_look'
+  | 'first_pass'
+  | 'second_pass'
+  | 'regression'
+  | 'smoke'
+  | 'sanity'
+  | 'uat';
+
+export type TestCaseStatus = 'pending' | 'passed' | 'failed' | 'blocked' | 'skipped';
+
+export interface TestCaseStepItem {
+  id: string;
+  action: string;
+  expected: string;
+}
+
+export interface TestCaseRow {
+  id: string;
+  project_id: string;
+  requirement_id: string | null;
+  test_code: string;
+  suite_name: string;
+  test_cycle: TestCaseCycle;
+  title: string;
+  preconditions: string;
+  steps: string;
+  expected_result: string;
+  actual_result: string;
+  status: TestCaseStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export type DefectStatus = 'open' | 'in_progress' | 'fixed' | 'verified' | 'wont_fix';
+
+export interface DefectRow {
+  id: string;
+  project_id: string;
+  test_case_id: string | null;
+  requirement_id: string | null;
+  defect_code: string;
+  title: string;
+  description: string;
+  severity: number;
+  likelihood: number;
+  repeatability: number;
+  rpn: number;
+  status: DefectStatus;
+  created_at: string;
+  updated_at: string;
 }

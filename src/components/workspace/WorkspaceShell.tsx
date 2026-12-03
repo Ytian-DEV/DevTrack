@@ -8,13 +8,16 @@ import { StepEditor } from '@/components/workspace/StepEditor';
 import { TopProgressBar } from '@/components/workspace/TopProgressBar';
 import { computeProjectProgress, isPhaseUnlocked } from '@/lib/sdlc/gating';
 import { ALL_STEPS, getStepByKey } from '@/lib/sdlc/phases';
+import { downloadMarkdownReport } from '@/lib/sdlc/report-generator';
 import { createClient } from '@/lib/supabase/client';
 import type {
   ChangeLogRow,
+  DefectRow,
   Project,
   ProjectStep,
   QualityCompassState,
   RequirementRow,
+  TestCaseRow,
   WbsTaskRow,
 } from '@/types/database';
 
@@ -24,6 +27,8 @@ interface WorkspaceShellProps {
   initialRequirements: RequirementRow[];
   initialChangeLogs: ChangeLogRow[];
   initialWbsTasks: WbsTaskRow[];
+  initialTestCases: TestCaseRow[];
+  initialDefects: DefectRow[];
   userId: string;
   userEmail: string;
   initialStepKey?: string;
@@ -35,6 +40,8 @@ export function WorkspaceShell({
   initialRequirements,
   initialChangeLogs,
   initialWbsTasks,
+  initialTestCases,
+  initialDefects,
   userId,
   userEmail,
   initialStepKey,
@@ -48,9 +55,11 @@ export function WorkspaceShell({
     return map;
   });
 
-  const [requirementsCount, setRequirementsCount] = useState(initialRequirements.length);
-  const [changeLogsCount, setChangeLogsCount] = useState(initialChangeLogs.length);
+  const [requirements, setRequirements] = useState<RequirementRow[]>(initialRequirements);
+  const [changeLogs, setChangeLogs] = useState<ChangeLogRow[]>(initialChangeLogs);
   const [wbsTasks, setWbsTasks] = useState<WbsTaskRow[]>(initialWbsTasks);
+  const [testCases, setTestCases] = useState<TestCaseRow[]>(initialTestCases);
+  const [defects, setDefects] = useState<DefectRow[]>(initialDefects);
 
   const initialComputed = useMemo(
     () => computeProjectProgress(Object.values(stepsMap), project.mode),
@@ -228,6 +237,18 @@ export function WorkspaceShell({
     }
   }
 
+  function handleExportMarkdown() {
+    downloadMarkdownReport({
+      project,
+      steps: stepsList,
+      requirements,
+      changeLogs,
+      wbsTasks,
+      testCases,
+      defects,
+    });
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-[#FFFFFF]">
       <TopProgressBar
@@ -235,6 +256,7 @@ export function WorkspaceShell({
         progress={progress}
         onJumpToNextStep={() => handleSelectStep(progress.nextStepKey)}
         onToggleMobileSidebar={() => setMobileSidebarOpen((v) => !v)}
+        onExportMarkdown={handleExportMarkdown}
       />
 
       <div className="flex flex-1">
@@ -292,25 +314,31 @@ export function WorkspaceShell({
         <main className="flex-1 overflow-y-auto bg-[#FFFFFF]">
           <StepEditor
             key={activeStepDef.key}
-            projectId={project.id}
+            project={project}
             userId={userId}
             userEmail={userEmail}
             mode={project.mode}
             stepDef={activeStepDef}
             stepRecord={activeStepRecord}
-            initialRequirements={initialRequirements}
-            initialChangeLogs={initialChangeLogs}
+            requirements={requirements}
+            changeLogs={changeLogs}
             wbsTasks={wbsTasks}
+            testCases={testCases}
+            defects={defects}
             liveCounts={{
-              requirementsCount,
-              changeLogsCount,
+              requirementsCount: requirements.length,
+              changeLogsCount: changeLogs.length,
               wbsTasksCount: wbsTasks.length,
+              testCasesCount: testCases.length,
+              defectsCount: defects.length,
             }}
             saveState={saveState}
             saveError={saveError}
-            onRequirementsCountChange={setRequirementsCount}
-            onChangeLogsCountChange={setChangeLogsCount}
+            onRequirementsChange={setRequirements}
+            onChangeLogsChange={setChangeLogs}
             onWbsTasksChange={setWbsTasks}
+            onTestCasesChange={setTestCases}
+            onDefectsChange={setDefects}
             onUpdateStep={handleUpdateStep}
             onNavigateStep={handleSelectStep}
             onRetrySave={() => {

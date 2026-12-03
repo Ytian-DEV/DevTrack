@@ -5,9 +5,11 @@ import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
 import type {
   ChangeLogRow,
+  DefectRow,
   Project,
   ProjectStep,
   RequirementRow,
+  TestCaseRow,
   WbsTaskRow,
 } from '@/types/database';
 
@@ -51,7 +53,7 @@ async function ProjectWorkspaceContent({
     notFound();
   }
 
-  const [stepsRes, reqsRes, logsRes, wbsRes] = await Promise.all([
+  const [stepsRes, reqsRes, logsRes, wbsRes, tcRes, defectsRes] = await Promise.all([
     supabase
       .from('project_steps')
       .select('*')
@@ -72,6 +74,16 @@ async function ProjectWorkspaceContent({
       .select('*')
       .eq('project_id', id)
       .order('created_at', { ascending: true }),
+    supabase
+      .from('test_cases')
+      .select('*')
+      .eq('project_id', id)
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('defects')
+      .select('*')
+      .eq('project_id', id)
+      .order('rpn', { ascending: false }),
   ]);
 
   return (
@@ -81,6 +93,8 @@ async function ProjectWorkspaceContent({
       initialRequirements={(reqsRes.data ?? []) as RequirementRow[]}
       initialChangeLogs={(logsRes.data ?? []) as ChangeLogRow[]}
       initialWbsTasks={(wbsRes.data ?? []) as WbsTaskRow[]}
+      initialTestCases={(tcRes.data ?? []) as TestCaseRow[]}
+      initialDefects={(defectsRes.data ?? []) as DefectRow[]}
       userId={user.id}
       userEmail={user.email ?? ''}
       initialStepKey={query.step}

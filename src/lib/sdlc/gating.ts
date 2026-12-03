@@ -59,6 +59,8 @@ export interface StepLiveCounts {
   requirementsCount?: number;
   changeLogsCount?: number;
   wbsTasksCount?: number;
+  testCasesCount?: number;
+  defectsCount?: number;
 }
 
 export function validateStepForCompletion(
@@ -325,6 +327,125 @@ export function validateStepForCompletion(
       valid: false,
       reason:
         'Full SE Standard Mode requires verifying at least 3 Defensive Programming / CI/CD checklist items (or attaching an artifact).',
+    };
+  }
+
+  // Specialized Sprint 4 step validations (Phases 6–8)
+  if (stepDef.key === 'p6_test_plan') {
+    if ((liveCounts?.testCasesCount ?? 0) > 0) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires creating at least 1 Test Case in the Test Case Manager (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p6_rtm') {
+    const cycles = dataPayload?.testExecution?.cycles ?? [];
+    const hasProgress = cycles.some((c) => c.status !== 'not_started');
+    if (hasProgress) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires updating at least 1 Test Execution Cycle status (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p6_defects_rpn') {
+    if (
+      (liveCounts?.defectsCount ?? 0) > 0 ||
+      Boolean(dataPayload?.defectMeta?.zeroDefectsConfirmed)
+    ) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires logging defects or confirming Zero Open Defects QA Sign-Off (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p7_rollout_docs') {
+    const rd = dataPayload?.rolloutDocs;
+    const sysChecked = rd?.systemDocs
+      ? Object.values(rd.systemDocs).filter(Boolean).length
+      : 0;
+    const usrChecked = rd?.userDocs
+      ? Object.values(rd.userDocs).filter(Boolean).length
+      : 0;
+    if (rd?.strategy && sysChecked + usrChecked >= 2) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires selecting a Rollout Strategy and checking at least 2 System/User documentation items (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p7_pitch_closure') {
+    const slides = dataPayload?.pitchDeck?.slides ?? [];
+    const filledSlides = slides.filter((s) => s.content.trim().length > 0).length;
+    if (filledSlides >= 3) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires filling at least 3 slides in the 7-Slide Pitch Deck Builder (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p7_closure') {
+    const cl = dataPayload?.closurePostmortem;
+    const checkedCount = cl?.checklist
+      ? Object.values(cl.checklist).filter(Boolean).length
+      : 0;
+    const hasPostmortem = Boolean(
+      cl?.wentWell?.trim() || cl?.didntGoWell?.trim() || cl?.keyTakeaways?.trim()
+    );
+    if (checkedCount >= 2 || hasPostmortem) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires checking at least 2 Closure items or filling Postmortem lessons learned (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p8_changelog_monitoring') {
+    const mt = dataPayload?.maintenance;
+    const hasRelease = Boolean(
+      mt?.releases?.some((r) => r.version.trim() && r.summary.trim())
+    );
+    const hasMonitoring = Boolean(
+      mt?.monitoring &&
+        Object.values(mt.monitoring).some((url) => url.trim().length > 0)
+    );
+    if (hasRelease || hasMonitoring) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires logging a release version or adding a production monitoring URL (or attaching an artifact).',
+    };
+  }
+
+  if (stepDef.key === 'p8_v2_backlog') {
+    const items = dataPayload?.v2Backlog?.items ?? [];
+    if (items.some((i) => i.title.trim().length > 0)) {
+      return { valid: true };
+    }
+    return {
+      valid: false,
+      reason:
+        'Full SE Standard Mode requires adding at least 1 v2.0 backlog item (or attaching an artifact).',
     };
   }
 
