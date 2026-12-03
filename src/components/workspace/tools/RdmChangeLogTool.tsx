@@ -25,6 +25,7 @@ interface RdmChangeLogToolProps {
   initialChangeLogs: ChangeLogRow[];
   onChange: (next: RdmChecklistPayload) => void;
   onChangeLogsCountChange: (count: number) => void;
+  onLogsChange?: (logs: ChangeLogRow[]) => void;
 }
 
 const RDM_STEPS: { id: string; step: number; title: string; detail: string }[] = [
@@ -73,6 +74,7 @@ export function RdmChangeLogTool({
   initialChangeLogs,
   onChange,
   onChangeLogsCountChange,
+  onLogsChange,
 }: RdmChangeLogToolProps) {
   const data: RdmChecklistPayload = {
     completedSteps: value?.completedSteps ?? [],
@@ -131,6 +133,7 @@ export function RdmChangeLogTool({
       const nextLogs = [inserted as ChangeLogRow, ...logs];
       setLogs(nextLogs);
       onChangeLogsCountChange(nextLogs.length);
+      onLogsChange?.(nextLogs);
       setSectionChanged('');
       setDescription('');
     } catch (err) {
@@ -152,6 +155,7 @@ export function RdmChangeLogTool({
       const nextLogs = logs.filter((l) => l.id !== id);
       setLogs(nextLogs);
       onChangeLogsCountChange(nextLogs.length);
+      onLogsChange?.(nextLogs);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete entry.');
     }

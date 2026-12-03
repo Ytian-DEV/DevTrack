@@ -40,17 +40,25 @@ import { Textarea } from '@/components/ui/textarea';
 import { AgileKanbanBurndownTool } from '@/components/workspace/tools/AgileKanbanBurndownTool';
 import { AnalysisModelsTool } from '@/components/workspace/tools/AnalysisModelsTool';
 import { ArchitectureDesignTool } from '@/components/workspace/tools/ArchitectureDesignTool';
+import { ClosurePostmortemTool } from '@/components/workspace/tools/ClosurePostmortemTool';
 import { ComponentDesignTool } from '@/components/workspace/tools/ComponentDesignTool';
 import { CostBenefitCalculatorTool } from '@/components/workspace/tools/CostBenefitCalculatorTool';
 import { DataDesignTool } from '@/components/workspace/tools/DataDesignTool';
+import { DefectRpnTrackerTool } from '@/components/workspace/tools/DefectRpnTrackerTool';
 import { DefensiveCicdTool } from '@/components/workspace/tools/DefensiveCicdTool';
 import { DrivingForceTool } from '@/components/workspace/tools/DrivingForceTool';
 import { FpaEstimatorTool } from '@/components/workspace/tools/FpaEstimatorTool';
+import { MaintenanceBacklogTool } from '@/components/workspace/tools/MaintenanceBacklogTool';
+import { MaintenanceChangelogTool } from '@/components/workspace/tools/MaintenanceChangelogTool';
+import { PitchDeckTool } from '@/components/workspace/tools/PitchDeckTool';
 import { RdmChangeLogTool } from '@/components/workspace/tools/RdmChangeLogTool';
 import { RequirementsMappingTool } from '@/components/workspace/tools/RequirementsMappingTool';
+import { RolloutDocsTool } from '@/components/workspace/tools/RolloutDocsTool';
 import { ScopeStatementTool } from '@/components/workspace/tools/ScopeStatementTool';
 import { StakeholdersSurveyTool } from '@/components/workspace/tools/StakeholdersSurveyTool';
 import { SteepleFeasibilityTool } from '@/components/workspace/tools/SteepleFeasibilityTool';
+import { TestCaseRtmTool } from '@/components/workspace/tools/TestCaseRtmTool';
+import { TestExecutionCyclesTool } from '@/components/workspace/tools/TestExecutionCyclesTool';
 import { UiUxAuditTool } from '@/components/workspace/tools/UiUxAuditTool';
 import { WbsGanttTool } from '@/components/workspace/tools/WbsGanttTool';
 import { validateStepForCompletion, type StepLiveCounts } from '@/lib/sdlc/gating';
@@ -64,11 +72,14 @@ import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type {
   ChangeLogRow,
+  DefectRow,
+  Project,
   ProjectMode,
   ProjectStep,
   RequirementRow,
   StepDataPayload,
   StepStatus,
+  TestCaseRow,
   UploadedArtifactMeta,
   WbsTaskRow,
 } from '@/types/database';
@@ -90,6 +101,14 @@ const SPECIALIZED_STEP_KEYS = new Set([
   'p4_component_design',
   'p5_agile_board',
   'p5_defensive_cicd',
+  'p6_test_plan',
+  'p6_rtm',
+  'p6_defects_rpn',
+  'p7_rollout_docs',
+  'p7_pitch_closure',
+  'p7_closure',
+  'p8_changelog_monitoring',
+  'p8_v2_backlog',
 ]);
 
 function formatFileSize(bytes: number): string {
@@ -99,21 +118,25 @@ function formatFileSize(bytes: number): string {
 }
 
 interface StepEditorProps {
-  projectId: string;
+  project: Project;
   userId: string;
   userEmail: string;
   mode: ProjectMode;
   stepDef: StepDefinition;
   stepRecord: ProjectStep;
-  initialRequirements: RequirementRow[];
-  initialChangeLogs: ChangeLogRow[];
+  requirements: RequirementRow[];
+  changeLogs: ChangeLogRow[];
   wbsTasks: WbsTaskRow[];
+  testCases: TestCaseRow[];
+  defects: DefectRow[];
   liveCounts: StepLiveCounts;
   saveState: 'idle' | 'saving' | 'saved' | 'error';
   saveError: string | null;
-  onRequirementsCountChange: (count: number) => void;
-  onChangeLogsCountChange: (count: number) => void;
+  onRequirementsChange: (next: RequirementRow[]) => void;
+  onChangeLogsChange: (next: ChangeLogRow[]) => void;
   onWbsTasksChange: (next: WbsTaskRow[]) => void;
+  onTestCasesChange: (next: TestCaseRow[]) => void;
+  onDefectsChange: (next: DefectRow[]) => void;
   onUpdateStep: (
     stepKey: string,
     patch: Partial<Pick<ProjectStep, 'status' | 'data_payload' | 'artifact_url'>>,
@@ -124,25 +147,30 @@ interface StepEditorProps {
 }
 
 export function StepEditor({
-  projectId,
+  project,
   userId,
   userEmail,
   mode,
   stepDef,
   stepRecord,
-  initialRequirements,
-  initialChangeLogs,
+  requirements,
+  changeLogs,
   wbsTasks,
+  testCases,
+  defects,
   liveCounts,
   saveState,
   saveError,
-  onRequirementsCountChange,
-  onChangeLogsCountChange,
+  onRequirementsChange,
+  onChangeLogsChange,
   onWbsTasksChange,
+  onTestCasesChange,
+  onDefectsChange,
   onUpdateStep,
   onNavigateStep,
   onRetrySave,
 }: StepEditorProps) {
+  const projectId = project.id;
   const phase = getPhaseByNumber(stepDef.phaseNumber)!;
   const previousStep = getPreviousStep(stepDef.key);
   const nextStep = getNextStep(stepDef.key);
@@ -529,11 +557,9 @@ export function StepEditor({
         {stepDef.key === 'p2_ur_fr_mapping' && (
           <RequirementsMappingTool
             projectId={projectId}
-            initialRequirements={initialRequirements}
-            onRequirementsCountChange={(count) => {
-              setGatingError(null);
-              onRequirementsCountChange(count);
-            }}
+            initialRequirements={requirements}
+            onRequirementsCountChange={() => setGatingError(null)}
+            onRowsChange={onRequirementsChange}
           />
         )}
 
@@ -542,12 +568,10 @@ export function StepEditor({
             projectId={projectId}
             userEmail={userEmail}
             value={payload.rdmChecklist}
-            initialChangeLogs={initialChangeLogs}
+            initialChangeLogs={changeLogs}
             onChange={(next) => updateSubPayload('rdmChecklist', next)}
-            onChangeLogsCountChange={(count) => {
-              setGatingError(null);
-              onChangeLogsCountChange(count);
-            }}
+            onChangeLogsCountChange={() => setGatingError(null)}
+            onLogsChange={onChangeLogsChange}
           />
         )}
 
@@ -576,7 +600,7 @@ export function StepEditor({
           <WbsGanttTool
             projectId={projectId}
             tasks={wbsTasks}
-            requirements={initialRequirements}
+            requirements={requirements}
             onTasksChange={(next) => {
               setGatingError(null);
               onWbsTasksChange(next);
@@ -627,6 +651,76 @@ export function StepEditor({
           <DefensiveCicdTool
             value={payload.defensiveCicd}
             onChange={(next) => updateSubPayload('defensiveCicd', next)}
+          />
+        )}
+
+        {stepDef.key === 'p6_test_plan' && (
+          <TestCaseRtmTool
+            projectId={projectId}
+            testCases={testCases}
+            requirements={requirements}
+            onTestCasesChange={(next) => {
+              setGatingError(null);
+              onTestCasesChange(next);
+            }}
+          />
+        )}
+
+        {stepDef.key === 'p6_rtm' && (
+          <TestExecutionCyclesTool
+            value={payload.testExecution}
+            onChange={(next) => updateSubPayload('testExecution', next)}
+          />
+        )}
+
+        {stepDef.key === 'p6_defects_rpn' && (
+          <DefectRpnTrackerTool
+            projectId={projectId}
+            defects={defects}
+            testCases={testCases}
+            defectMeta={payload.defectMeta}
+            onDefectsChange={(next) => {
+              setGatingError(null);
+              onDefectsChange(next);
+            }}
+            onDefectMetaChange={(next) => updateSubPayload('defectMeta', next)}
+          />
+        )}
+
+        {stepDef.key === 'p7_rollout_docs' && (
+          <RolloutDocsTool
+            value={payload.rolloutDocs}
+            onChange={(next) => updateSubPayload('rolloutDocs', next)}
+          />
+        )}
+
+        {stepDef.key === 'p7_pitch_closure' && (
+          <PitchDeckTool
+            projectName={project.name}
+            projectTagline={project.tagline}
+            value={payload.pitchDeck}
+            onChange={(next) => updateSubPayload('pitchDeck', next)}
+          />
+        )}
+
+        {stepDef.key === 'p7_closure' && (
+          <ClosurePostmortemTool
+            value={payload.closurePostmortem}
+            onChange={(next) => updateSubPayload('closurePostmortem', next)}
+          />
+        )}
+
+        {stepDef.key === 'p8_changelog_monitoring' && (
+          <MaintenanceChangelogTool
+            value={payload.maintenance}
+            onChange={(next) => updateSubPayload('maintenance', next)}
+          />
+        )}
+
+        {stepDef.key === 'p8_v2_backlog' && (
+          <MaintenanceBacklogTool
+            value={payload.v2Backlog}
+            onChange={(next) => updateSubPayload('v2Backlog', next)}
           />
         )}
 

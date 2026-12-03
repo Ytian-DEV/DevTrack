@@ -26,6 +26,7 @@ interface RequirementsMappingToolProps {
   projectId: string;
   initialRequirements: RequirementRow[];
   onRequirementsCountChange: (count: number) => void;
+  onRowsChange?: (rows: RequirementRow[]) => void;
 }
 
 const NFR_CATEGORIES = [
@@ -79,6 +80,7 @@ export function RequirementsMappingTool({
   projectId,
   initialRequirements,
   onRequirementsCountChange,
+  onRowsChange,
 }: RequirementsMappingToolProps) {
   const [rows, setRows] = useState<RequirementRow[]>(initialRequirements);
   const [error, setError] = useState<string | null>(null);
@@ -129,6 +131,7 @@ export function RequirementsMappingTool({
   function syncRows(nextRows: RequirementRow[]) {
     setRows(nextRows);
     onRequirementsCountChange(nextRows.length);
+    onRowsChange?.(nextRows);
   }
 
   function handleSelectExistingUr(id: string) {

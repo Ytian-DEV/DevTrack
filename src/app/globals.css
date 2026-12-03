@@ -82,3 +82,13 @@
     @apply font-sans;
   }
 }
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #1f1f1f !important;
+  }
+}

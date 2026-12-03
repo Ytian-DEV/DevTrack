@@ -1,8 +1,24 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Lock, Menu, Sparkles } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  Download,
+  FileDown,
+  Lock,
+  Menu,
+  Printer,
+  Sparkles,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import type { ProjectProgressSummary } from '@/lib/sdlc/gating';
 import { getPhaseByNumber } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
@@ -13,6 +29,7 @@ interface TopProgressBarProps {
   progress: ProjectProgressSummary;
   onJumpToNextStep: () => void;
   onToggleMobileSidebar: () => void;
+  onExportMarkdown: () => void;
 }
 
 export function TopProgressBar({
@@ -20,6 +37,7 @@ export function TopProgressBar({
   progress,
   onJumpToNextStep,
   onToggleMobileSidebar,
+  onExportMarkdown,
 }: TopProgressBarProps) {
   const activePhase =
     getPhaseByNumber(progress.computedCurrentPhase) ?? getPhaseByNumber(0)!;
@@ -127,6 +145,41 @@ export function TopProgressBar({
               </span>
             </div>
           </div>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs text-[#1F1F1F] hover:bg-[#F7F7F5]"
+                />
+              }
+            >
+              <FileDown className="size-3.5" />
+              <span className="hidden sm:inline">Export Report</span>
+              <ChevronDown className="size-3 opacity-70" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52 bg-[#FFFFFF]">
+              <DropdownMenuItem
+                onClick={onExportMarkdown}
+                className="cursor-pointer text-xs"
+              >
+                <Download className="size-3.5" />
+                Download Markdown (.md)
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  window.open(`/projects/${project.id}/report?autoprint=1`, '_blank', 'noopener,noreferrer')
+                }
+                className="cursor-pointer text-xs"
+              >
+                <Printer className="size-3.5" />
+                Print / Save as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           <Button
             type="button"
