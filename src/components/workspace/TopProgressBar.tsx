@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { ProjectProgressSummary } from '@/lib/sdlc/gating';
-import { getPhaseByNumber } from '@/lib/sdlc/phases';
+import { getLifecycleLabel, getPhaseByNumber } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/types/database';
 
@@ -108,8 +108,8 @@ export function TopProgressBar({
                   )}
                   {project.mode === 'full_se' ? 'Full SE' : 'Solo'}
                 </span>
-                <span className="hidden rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2 py-0.5 text-[10px] capitalize text-[#6B6B68] md:inline-block">
-                  {project.lifecycle_model.replace('_', '-')}
+                <span className="hidden rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2 py-0.5 text-[10px] text-[#6B6B68] md:inline-block">
+                  {getLifecycleLabel(project.lifecycle_model)}
                 </span>
               </div>
             </div>
@@ -153,6 +153,7 @@ export function TopProgressBar({
                   type="button"
                   variant="outline"
                   size="sm"
+                  aria-label="Export Report"
                   className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs text-[#1F1F1F] hover:bg-[#F7F7F5]"
                 />
               }
@@ -186,10 +187,11 @@ export function TopProgressBar({
             variant="outline"
             size="sm"
             onClick={onJumpToNextStep}
-            className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs text-[#1F1F1F] hover:bg-[#F7F7F5]"
+            aria-label={`Next Step (${progress.percentage}% complete)`}
+            className="h-8 shrink-0 border-[#E5E5E3] bg-[#FFFFFF] text-xs text-[#1F1F1F] hover:bg-[#F7F7F5]"
           >
             <span className="hidden sm:inline">Next Step</span>
-            <span className="sm:hidden">{progress.percentage}%</span>
+            <span className="sm:hidden">Next</span>
             <ArrowRight className="size-3.5" />
           </Button>
         </div>

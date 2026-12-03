@@ -222,6 +222,7 @@ export function WbsGanttTool({
           progress_pct: Math.max(0, Math.min(100, editProgress)),
         })
         .eq('id', task.id)
+        .eq('project_id', projectId)
         .select('*')
         .single();
 
@@ -230,6 +231,7 @@ export function WbsGanttTool({
           .from('wbs_tasks')
           .update(basePatch)
           .eq('id', task.id)
+          .eq('project_id', projectId)
           .select('*')
           .single();
         data = retry.data;
@@ -254,7 +256,11 @@ export function WbsGanttTool({
     setError(null);
     try {
       const supabase = createClient();
-      const { error: delErr } = await supabase.from('wbs_tasks').delete().eq('id', id);
+      const { error: delErr } = await supabase
+        .from('wbs_tasks')
+        .delete()
+        .eq('id', id)
+        .eq('project_id', projectId);
       if (delErr) {
         setError(delErr.message);
         return;

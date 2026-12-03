@@ -3,6 +3,10 @@ import { notFound, redirect } from 'next/navigation';
 import { ReportPrintView } from '@/components/workspace/ReportPrintView';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
+import {
+  resolveProjectAssetUrl,
+  resolveProjectStepsArtifacts,
+} from '@/lib/supabase/storage';
 import type {
   ChangeLogRow,
   DefectRow,
@@ -47,6 +51,7 @@ async function ProjectReportContent({
     .from('projects')
     .select('*')
     .eq('id', id)
+    .eq('user_id', user.id)
     .single();
 
   if (projectError || !projectData) {
@@ -86,11 +91,17 @@ async function ProjectReportContent({
       .order('rpn', { ascending: false }),
   ]);
 
+  const rawProject = projectData as Project;
+  const [signedLogoUrl, resolvedSteps] = await Promise.all([
+    resolveProjectAssetUrl(supabase, rawProject.logo_url),
+    resolveProjectStepsArtifacts(supabase, (stepsRes.data ?? []) as ProjectStep[]),
+  ]);
+
   return (
     <ReportPrintView
       bundle={{
-        project: projectData as Project,
-        steps: (stepsRes.data ?? []) as ProjectStep[],
+        project: { ...rawProject, logo_url: signedLogoUrl },
+        steps: resolvedSteps,
         requirements: (reqsRes.data ?? []) as RequirementRow[],
         changeLogs: (logsRes.data ?? []) as ChangeLogRow[],
         wbsTasks: (wbsRes.data ?? []) as WbsTaskRow[],

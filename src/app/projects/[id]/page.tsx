@@ -3,6 +3,10 @@ import { notFound, redirect } from 'next/navigation';
 import { WorkspaceShell } from '@/components/workspace/WorkspaceShell';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
+import {
+  resolveProjectAssetUrl,
+  resolveProjectStepsArtifacts,
+} from '@/lib/supabase/storage';
 import type {
   ChangeLogRow,
   DefectRow,
@@ -47,6 +51,7 @@ async function ProjectWorkspaceContent({
     .from('projects')
     .select('*')
     .eq('id', id)
+    .eq('user_id', user.id)
     .single();
 
   if (projectError || !projectData) {
@@ -86,10 +91,16 @@ async function ProjectWorkspaceContent({
       .order('rpn', { ascending: false }),
   ]);
 
+  const rawProject = projectData as Project;
+  const [signedLogoUrl, resolvedSteps] = await Promise.all([
+    resolveProjectAssetUrl(supabase, rawProject.logo_url),
+    resolveProjectStepsArtifacts(supabase, (stepsRes.data ?? []) as ProjectStep[]),
+  ]);
+
   return (
     <WorkspaceShell
-      initialProject={projectData as Project}
-      initialSteps={(stepsRes.data ?? []) as ProjectStep[]}
+      initialProject={{ ...rawProject, logo_url: signedLogoUrl }}
+      initialSteps={resolvedSteps}
       initialRequirements={(reqsRes.data ?? []) as RequirementRow[]}
       initialChangeLogs={(logsRes.data ?? []) as ChangeLogRow[]}
       initialWbsTasks={(wbsRes.data ?? []) as WbsTaskRow[]}

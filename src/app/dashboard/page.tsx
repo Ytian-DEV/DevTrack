@@ -7,6 +7,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { buttonVariants } from '@/components/ui/button';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
+import { resolveProjectAssetUrl } from '@/lib/supabase/storage';
 import { cn } from '@/lib/utils';
 import type { Project, ProjectStep } from '@/types/database';
 
@@ -51,9 +52,16 @@ async function DashboardContent() {
   const { data: projectsData, error: projectsError } = await supabase
     .from('projects')
     .select('*')
+    .eq('user_id', user.id)
     .order('updated_at', { ascending: false });
 
-  const projects = (projectsData ?? []) as Project[];
+  const rawProjects = (projectsData ?? []) as Project[];
+  const projects = await Promise.all(
+    rawProjects.map(async (project) => ({
+      ...project,
+      logo_url: await resolveProjectAssetUrl(supabase, project.logo_url),
+    }))
+  );
 
   const projectIds = projects.map((p) => p.id);
   const stepsByProject: Record<string, ProjectStep[]> = {};

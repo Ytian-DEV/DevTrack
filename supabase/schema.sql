@@ -548,7 +548,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values (
   'project-assets',
   'project-assets',
-  true,
+  false,
   10485760,
   array[
     'image/png',
@@ -561,13 +561,17 @@ values (
     'application/json'
   ]
 )
-on conflict (id) do nothing;
+on conflict (id) do update set public = false;
 
 drop policy if exists "project_assets_public_read" on storage.objects;
-create policy "project_assets_public_read"
+drop policy if exists "project_assets_auth_select_own" on storage.objects;
+create policy "project_assets_auth_select_own"
   on storage.objects for select
-  to public
-  using (bucket_id = 'project-assets');
+  to authenticated
+  using (
+    bucket_id = 'project-assets'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
 
 drop policy if exists "project_assets_auth_insert" on storage.objects;
 create policy "project_assets_auth_insert"
