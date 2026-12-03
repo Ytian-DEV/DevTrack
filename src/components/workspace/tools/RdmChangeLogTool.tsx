@@ -1,0 +1,380 @@
+'use client';
+
+import { useState } from 'react';
+import {
+  AlertCircle,
+  CheckSquare,
+  FileCheck2,
+  History,
+  Plus,
+  Square,
+  Trash2,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { createClient } from '@/lib/supabase/client';
+import { cn } from '@/lib/utils';
+import type { ChangeLogRow, RdmChecklistPayload } from '@/types/database';
+
+interface RdmChangeLogToolProps {
+  projectId: string;
+  userEmail: string;
+  value: RdmChecklistPayload | undefined;
+  initialChangeLogs: ChangeLogRow[];
+  onChange: (next: RdmChecklistPayload) => void;
+  onChangeLogsCountChange: (count: number) => void;
+}
+
+const RDM_STEPS: { id: string; step: number; title: string; detail: string }[] = [
+  {
+    id: 'identify_stakeholders',
+    step: 1,
+    title: 'Identify Stakeholders',
+    detail: 'Confirm all Sponsors, Customers, End-Users, and Regulatory reviewers.',
+  },
+  {
+    id: 'determine_requirements',
+    step: 2,
+    title: 'Determine Requirements',
+    detail: 'Elicit User, Functional, and Non-Functional requirements via surveys/interviews.',
+  },
+  {
+    id: 'check_completeness',
+    step: 3,
+    title: 'Check Completeness',
+    detail: 'Verify zero orphaned URs, measurable NFRs, and conflict-free acceptance rules.',
+  },
+  {
+    id: 'document_requirements',
+    step: 4,
+    title: 'Document Requirements',
+    detail: 'Baseline structured UR → FR/NFR mapping table and supporting models.',
+  },
+  {
+    id: 'review_signoff',
+    step: 5,
+    title: 'Review & Sign-Off',
+    detail: 'Obtain formal stakeholder approval on baseline v1.0 before Scope freeze.',
+  },
+  {
+    id: 'manage_changes',
+    step: 6,
+    title: 'Manage Changes',
+    detail: 'Route all post-sign-off additions or edits through the Change Log below.',
+  },
+];
+
+export function RdmChangeLogTool({
+  projectId,
+  userEmail,
+  value,
+  initialChangeLogs,
+  onChange,
+  onChangeLogsCountChange,
+}: RdmChangeLogToolProps) {
+  const data: RdmChecklistPayload = {
+    completedSteps: value?.completedSteps ?? [],
+    signOffBy: value?.signOffBy ?? '',
+    signOffDate: value?.signOffDate ?? '',
+    baselineVersion: value?.baselineVersion ?? '1.0.0',
+  };
+
+  const [logs, setLogs] = useState<ChangeLogRow[]>(initialChangeLogs);
+  const [editorName, setEditorName] = useState(userEmail || 'Lead Developer');
+  const [sectionChanged, setSectionChanged] = useState('');
+  const [version, setVersion] = useState('1.0.0');
+  const [description, setDescription] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function toggleRdmStep(stepId: string) {
+    const exists = data.completedSteps.includes(stepId);
+    const completedSteps = exists
+      ? data.completedSteps.filter((id) => id !== stepId)
+      : [...data.completedSteps, stepId];
+    onChange({ ...data, completedSteps });
+  }
+
+  async function handleAddLog(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!sectionChanged.trim() || !description.trim()) {
+      setError('Section Changed and Change Description are required.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const supabase = createClient();
+      const { data: inserted, error: insertError } = await supabase
+        .from('change_logs')
+        .insert({
+          project_id: projectId,
+          phase_number: 2,
+          version: version.trim() || '1.0.0',
+          change_type: 'requirement',
+          summary: sectionChanged.trim(),
+          rationale: description.trim(),
+          approved_by: editorName.trim() || userEmail || 'Owner',
+        })
+        .select('*')
+        .single();
+
+      if (insertError || !inserted) {
+        setError(insertError?.message ?? 'Failed to add change log.');
+        return;
+      }
+
+      const nextLogs = [inserted as ChangeLogRow, ...logs];
+      setLogs(nextLogs);
+      onChangeLogsCountChange(nextLogs.length);
+      setSectionChanged('');
+      setDescription('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not log change.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDeleteLog(id: string) {
+    setError(null);
+    try {
+      const supabase = createClient();
+      const { error: delError } = await supabase.from('change_logs').delete().eq('id', id);
+      if (delError) {
+        setError(delError.message);
+        return;
+      }
+      const nextLogs = logs.filter((l) => l.id !== id);
+      setLogs(nextLogs);
+      onChangeLogsCountChange(nextLogs.length);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete entry.');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* 1. 6-Step RDM Checklist */}
+      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+              <FileCheck2 className="size-4" />
+              1. Requirements Development Methodology (RDM) Checklist
+            </h3>
+            <p className="text-xs text-[#6B6B68]">
+              Confirm each RDM gate before freezing your Phase 2 baseline.
+            </p>
+          </div>
+          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-indigo-700">
+            {data.completedSteps.length} / {RDM_STEPS.length} steps
+          </span>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          {RDM_STEPS.map((item) => {
+            const checked = data.completedSteps.includes(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => toggleRdmStep(item.id)}
+                className={cn(
+                  'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
+                  checked
+                    ? 'border-emerald-200 bg-emerald-50/40'
+                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:bg-[#F7F7F5]'
+                )}
+              >
+                {checked ? (
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                )}
+                <div>
+                  <p className="text-xs font-semibold text-[#1F1F1F]">
+                    <span className="mr-1.5 font-mono text-[10px] text-[#6B6B68]">
+                      0{item.step}
+                    </span>
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#6B6B68]">{item.detail}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 grid gap-3 border-t border-[#E5E5E3] pt-4 sm:grid-cols-3">
+          <div className="space-y-1">
+            <Label className="text-[11px] text-[#6B6B68]">Baseline Version</Label>
+            <Input
+              value={data.baselineVersion}
+              onChange={(e) => onChange({ ...data, baselineVersion: e.target.value })}
+              placeholder="1.0.0"
+              className="h-8 border-[#E5E5E3] font-mono text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-[11px] text-[#6B6B68]">Signed Off By</Label>
+            <Input
+              value={data.signOffBy}
+              onChange={(e) => onChange({ ...data, signOffBy: e.target.value })}
+              placeholder="Sponsor / Product Owner"
+              className="h-8 border-[#E5E5E3] text-xs"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label className="text-[11px] text-[#6B6B68]">Sign-Off Date</Label>
+            <Input
+              type="date"
+              value={data.signOffDate}
+              onChange={(e) => onChange({ ...data, signOffDate: e.target.value })}
+              className="h-8 border-[#E5E5E3] font-mono text-xs"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Live Supabase Change Log */}
+      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+              <History className="size-4" />
+              2. Requirements Change Log
+            </h3>
+            <p className="text-xs text-[#6B6B68]">
+              Persisted live to Supabase <code className="font-mono">change_logs</code>.
+            </p>
+          </div>
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
+            {logs.length} entries
+          </span>
+        </div>
+
+        {error && (
+          <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        <form
+          onSubmit={handleAddLog}
+          className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+        >
+          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_110px]">
+            <div className="space-y-1">
+              <Label className="text-[11px] text-[#6B6B68]">Editor Name</Label>
+              <Input
+                value={editorName}
+                onChange={(e) => setEditorName(e.target.value)}
+                placeholder="Your name or email"
+                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[11px] text-[#6B6B68]">Section Changed</Label>
+              <Input
+                value={sectionChanged}
+                onChange={(e) => setSectionChanged(e.target.value)}
+                placeholder="e.g., FR 1.2 OAuth Scope"
+                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+              />
+            </div>
+            <div className="space-y-1">
+              <Label className="text-[11px] text-[#6B6B68]">Version</Label>
+              <Input
+                value={version}
+                onChange={(e) => setVersion(e.target.value)}
+                placeholder="1.0.1"
+                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <div className="flex-1 space-y-1">
+              <Label className="text-[11px] text-[#6B6B68]">Description &amp; Rationale</Label>
+              <Textarea
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Describe what changed and why it was approved..."
+                className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={submitting}
+              className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+            >
+              <Plus className="size-3.5" />
+              Log Change
+            </Button>
+          </div>
+        </form>
+
+        <div className="mt-4 overflow-x-auto rounded-lg border border-[#E5E5E3]">
+          <table className="w-full min-w-[600px] text-left text-xs">
+            <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+              <tr>
+                <th className="w-24 px-3 py-2 font-medium">Version</th>
+                <th className="w-40 px-3 py-2 font-medium">Section Changed</th>
+                <th className="px-3 py-2 font-medium">Description</th>
+                <th className="w-36 px-3 py-2 font-medium">Editor</th>
+                <th className="w-32 px-3 py-2 font-medium">Timestamp</th>
+                <th className="w-10 px-2 py-2" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E5E5E3]">
+              {logs.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                    No change log entries yet.
+                  </td>
+                </tr>
+              ) : (
+                logs.map((entry) => (
+                  <tr key={entry.id} className="bg-[#FFFFFF] align-top">
+                    <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[#1F1F1F]">
+                      v{entry.version}
+                    </td>
+                    <td className="px-3 py-2.5 font-medium text-[#1F1F1F]">{entry.summary}</td>
+                    <td className="px-3 py-2.5 text-[#6B6B68]">{entry.rationale}</td>
+                    <td className="px-3 py-2.5 text-[11px] text-[#6B6B68]">
+                      {entry.approved_by || '—'}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-[10px] text-[#6B6B68]">
+                      {new Date(entry.created_at).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </td>
+                    <td className="px-2 py-2.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteLog(entry.id)}
+                        aria-label="Delete change log entry"
+                        className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                      >
+                        <Trash2 className="size-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

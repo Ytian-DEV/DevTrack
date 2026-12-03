@@ -10,22 +10,30 @@ import { computeProjectProgress, isPhaseUnlocked } from '@/lib/sdlc/gating';
 import { ALL_STEPS, getStepByKey } from '@/lib/sdlc/phases';
 import { createClient } from '@/lib/supabase/client';
 import type {
+  ChangeLogRow,
   Project,
   ProjectStep,
   QualityCompassState,
+  RequirementRow,
 } from '@/types/database';
 
 interface WorkspaceShellProps {
   initialProject: Project;
   initialSteps: ProjectStep[];
+  initialRequirements: RequirementRow[];
+  initialChangeLogs: ChangeLogRow[];
   userId: string;
+  userEmail: string;
   initialStepKey?: string;
 }
 
 export function WorkspaceShell({
   initialProject,
   initialSteps,
+  initialRequirements,
+  initialChangeLogs,
   userId,
+  userEmail,
   initialStepKey,
 }: WorkspaceShellProps) {
   const [project, setProject] = useState<Project>(initialProject);
@@ -36,6 +44,9 @@ export function WorkspaceShell({
     }
     return map;
   });
+
+  const [requirementsCount, setRequirementsCount] = useState(initialRequirements.length);
+  const [changeLogsCount, setChangeLogsCount] = useState(initialChangeLogs.length);
 
   const initialComputed = useMemo(
     () => computeProjectProgress(Object.values(stepsMap), project.mode),
@@ -279,11 +290,17 @@ export function WorkspaceShell({
             key={activeStepDef.key}
             projectId={project.id}
             userId={userId}
+            userEmail={userEmail}
             mode={project.mode}
             stepDef={activeStepDef}
             stepRecord={activeStepRecord}
+            initialRequirements={initialRequirements}
+            initialChangeLogs={initialChangeLogs}
+            liveCounts={{ requirementsCount, changeLogsCount }}
             saveState={saveState}
             saveError={saveError}
+            onRequirementsCountChange={setRequirementsCount}
+            onChangeLogsCountChange={setChangeLogsCount}
             onUpdateStep={handleUpdateStep}
             onNavigateStep={handleSelectStep}
             onRetrySave={() => {

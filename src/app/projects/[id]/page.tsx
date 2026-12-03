@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import { WorkspaceShell } from '@/components/workspace/WorkspaceShell';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
-import type { Project, ProjectStep } from '@/types/database';
+import type { ChangeLogRow, Project, ProjectStep, RequirementRow } from '@/types/database';
 
 interface ProjectWorkspacePageProps {
   params: Promise<{ id: string }>;
@@ -45,17 +45,32 @@ async function ProjectWorkspaceContent({
     notFound();
   }
 
-  const { data: stepsData } = await supabase
-    .from('project_steps')
-    .select('*')
-    .eq('project_id', id)
-    .order('phase_number', { ascending: true });
+  const [stepsRes, reqsRes, logsRes] = await Promise.all([
+    supabase
+      .from('project_steps')
+      .select('*')
+      .eq('project_id', id)
+      .order('phase_number', { ascending: true }),
+    supabase
+      .from('requirements')
+      .select('*')
+      .eq('project_id', id)
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('change_logs')
+      .select('*')
+      .eq('project_id', id)
+      .order('created_at', { ascending: false }),
+  ]);
 
   return (
     <WorkspaceShell
       initialProject={projectData as Project}
-      initialSteps={(stepsData ?? []) as ProjectStep[]}
+      initialSteps={(stepsRes.data ?? []) as ProjectStep[]}
+      initialRequirements={(reqsRes.data ?? []) as RequirementRow[]}
+      initialChangeLogs={(logsRes.data ?? []) as ChangeLogRow[]}
       userId={user.id}
+      userEmail={user.email ?? ''}
       initialStepKey={query.step}
     />
   );

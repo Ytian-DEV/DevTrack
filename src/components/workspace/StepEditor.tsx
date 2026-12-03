@@ -9,9 +9,12 @@ import {
   CheckCircle2,
   CheckSquare,
   ChevronDown,
+  Download,
   ExternalLink,
+  FileText,
   FileUp,
   Lightbulb,
+  Link2,
   Loader2,
   Lock,
   Paperclip,
@@ -34,7 +37,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { validateStepForCompletion } from '@/lib/sdlc/gating';
+import { AnalysisModelsTool } from '@/components/workspace/tools/AnalysisModelsTool';
+import { CostBenefitCalculatorTool } from '@/components/workspace/tools/CostBenefitCalculatorTool';
+import { DrivingForceTool } from '@/components/workspace/tools/DrivingForceTool';
+import { RdmChangeLogTool } from '@/components/workspace/tools/RdmChangeLogTool';
+import { RequirementsMappingTool } from '@/components/workspace/tools/RequirementsMappingTool';
+import { StakeholdersSurveyTool } from '@/components/workspace/tools/StakeholdersSurveyTool';
+import { SteepleFeasibilityTool } from '@/components/workspace/tools/SteepleFeasibilityTool';
+import { validateStepForCompletion, type StepLiveCounts } from '@/lib/sdlc/gating';
 import {
   getNextStep,
   getPhaseByNumber,
@@ -43,16 +53,46 @@ import {
 } from '@/lib/sdlc/phases';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
-import type { ProjectMode, ProjectStep, StepDataPayload, StepStatus } from '@/types/database';
+import type {
+  ChangeLogRow,
+  ProjectMode,
+  ProjectStep,
+  RequirementRow,
+  StepDataPayload,
+  StepStatus,
+  UploadedArtifactMeta,
+} from '@/types/database';
+
+const SPECIALIZED_STEP_KEYS = new Set([
+  'p1_driving_force',
+  'p1_steeple',
+  'p1_feasibility',
+  'p2_stakeholders_survey',
+  'p2_ur_fr_mapping',
+  'p2_rdm_changelog',
+  'p2_analysis_models',
+]);
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
 
 interface StepEditorProps {
   projectId: string;
   userId: string;
+  userEmail: string;
   mode: ProjectMode;
   stepDef: StepDefinition;
   stepRecord: ProjectStep;
+  initialRequirements: RequirementRow[];
+  initialChangeLogs: ChangeLogRow[];
+  liveCounts: StepLiveCounts;
   saveState: 'idle' | 'saving' | 'saved' | 'error';
   saveError: string | null;
+  onRequirementsCountChange: (count: number) => void;
+  onChangeLogsCountChange: (count: number) => void;
   onUpdateStep: (
     stepKey: string,
     patch: Partial<Pick<ProjectStep, 'status' | 'data_payload' | 'artifact_url'>>,
@@ -65,11 +105,17 @@ interface StepEditorProps {
 export function StepEditor({
   projectId,
   userId,
+  userEmail,
   mode,
   stepDef,
   stepRecord,
+  initialRequirements,
+  initialChangeLogs,
+  liveCounts,
   saveState,
   saveError,
+  onRequirementsCountChange,
+  onChangeLogsCountChange,
   onUpdateStep,
   onNavigateStep,
   onRetrySave,
@@ -87,6 +133,25 @@ export function StepEditor({
 
   const payload: StepDataPayload = stepRecord.data_payload ?? { fields: {}, notes: '' };
   const fieldValues = payload.fields ?? {};
+  const isSpecializedStep = SPECIALIZED_STEP_KEYS.has(stepDef.key);
+
+  function updateSubPayload<K extends keyof StepDataPayload>(
+    subKey: K,
+    subValue: StepDataPayload[K]
+  ) {
+    setGatingError(null);
+    const nextPayload: StepDataPayload = {
+      ...payload,
+      [subKey]: subValue,
+    };
+    const nextStatus: StepStatus =
+      stepRecord.status === 'not_started' ? 'in_progress' : stepRecord.status;
+
+    onUpdateStep(stepDef.key, {
+      status: nextStatus,
+      data_payload: nextPayload,
+    });
+  }
 
   function updateField(key: string, value: string | string[]) {
     setGatingError(null);
@@ -152,7 +217,8 @@ export function StepEditor({
         stepDef,
         mode,
         payload,
-        stepRecord.artifact_url
+        stepRecord.artifact_url,
+        liveCounts
       );
       if (!check.valid) {
         setGatingError(check.reason ?? 'Required fields or artifact missing.');
@@ -191,14 +257,22 @@ export function StepEditor({
         .from('project-assets')
         .getPublicUrl(path);
 
+      const uploadedMeta: UploadedArtifactMeta = {
+        url: urlData.publicUrl,
+        name: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        size: file.size,
+        uploadedAt: new Date().toISOString(),
+      };
+
       setGatingError(null);
       onUpdateStep(
         stepDef.key,
         {
-          artifact_url: urlData.publicUrl,
           data_payload: {
             ...payload,
             artifact_name: file.name,
+            uploaded_artifact: uploadedMeta,
           },
         },
         true
@@ -210,13 +284,28 @@ export function StepEditor({
     }
   }
 
+  function handleRemoveUploadedFile() {
+    onUpdateStep(
+      stepDef.key,
+      {
+        data_payload: {
+          ...payload,
+          artifact_name: undefined,
+          uploaded_artifact: null,
+        },
+      },
+      true
+    );
+  }
+
   function handleSaveAndContinue() {
     setGatingError(null);
     const check = validateStepForCompletion(
       stepDef,
       mode,
       payload,
-      stepRecord.artifact_url
+      stepRecord.artifact_url,
+      liveCounts
     );
 
     if (!check.valid) {
@@ -234,8 +323,19 @@ export function StepEditor({
     }
   }
 
+  const uploadedArtifact = payload.uploaded_artifact;
+  const isUploadedImage = Boolean(
+    uploadedArtifact?.mimeType?.startsWith('image/') ||
+      (uploadedArtifact?.name && /\.(png|jpe?g|svg|webp)$/i.test(uploadedArtifact.name))
+  );
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-8">
+    <div
+      className={cn(
+        'mx-auto px-4 py-8 sm:px-8',
+        isSpecializedStep ? 'max-w-5xl' : 'max-w-3xl'
+      )}
+    >
       {/* Step Header */}
       <div className="flex flex-col gap-4 border-b border-[#E5E5E3] pb-6 sm:flex-row sm:items-start sm:justify-between">
         <div>
@@ -373,225 +473,352 @@ export function StepEditor({
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Interactive Step Form */}
-      <div className="mt-6 space-y-5 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">Step Deliverable &amp; Inputs</h3>
-          {mode === 'full_se' && (
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-700">
-              <Lock className="size-3" />
-              Strict Gating Active
-            </span>
-          )}
-        </div>
-
-        {stepDef.fields.map((field) => {
-          const rawValue = fieldValues[field.key];
-
-          if (field.type === 'textarea') {
-            return (
-              <div key={field.key} className="space-y-1.5">
-                <Label htmlFor={field.key} className="text-xs font-medium text-[#1F1F1F]">
-                  {field.label}{' '}
-                  {field.required && mode === 'full_se' && (
-                    <span className="text-red-500">*</span>
-                  )}
-                </Label>
-                <Textarea
-                  id={field.key}
-                  rows={4}
-                  placeholder={field.placeholder}
-                  value={typeof rawValue === 'string' ? rawValue : ''}
-                  onChange={(e) => updateField(field.key, e.target.value)}
-                  className="border-[#E5E5E3] bg-[#FFFFFF] text-sm"
-                />
-              </div>
-            );
-          }
-
-          if (field.type === 'text') {
-            return (
-              <div key={field.key} className="space-y-1.5">
-                <Label htmlFor={field.key} className="text-xs font-medium text-[#1F1F1F]">
-                  {field.label}{' '}
-                  {field.required && mode === 'full_se' && (
-                    <span className="text-red-500">*</span>
-                  )}
-                </Label>
-                <Input
-                  id={field.key}
-                  type="text"
-                  placeholder={field.placeholder}
-                  value={typeof rawValue === 'string' ? rawValue : ''}
-                  onChange={(e) => updateField(field.key, e.target.value)}
-                  className="h-9 border-[#E5E5E3] bg-[#FFFFFF] text-sm"
-                />
-              </div>
-            );
-          }
-
-          if (field.type === 'select' && field.options) {
-            return (
-              <div key={field.key} className="space-y-1.5">
-                <Label className="text-xs font-medium text-[#1F1F1F]">
-                  {field.label}{' '}
-                  {field.required && mode === 'full_se' && (
-                    <span className="text-red-500">*</span>
-                  )}
-                </Label>
-                <Select
-                  value={typeof rawValue === 'string' ? rawValue : ''}
-                  onValueChange={(val) => {
-                    if (val) updateField(field.key, val);
-                  }}
-                >
-                  <SelectTrigger className="h-9 w-full border-[#E5E5E3] bg-[#FFFFFF] text-sm">
-                    <SelectValue placeholder="Select an option..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {field.options.map((opt) => (
-                      <SelectItem key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            );
-          }
-
-          if (field.type === 'checklist' && field.options) {
-            const selectedItems = Array.isArray(rawValue) ? rawValue : [];
-            return (
-              <div key={field.key} className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-medium text-[#1F1F1F]">
-                    {field.label}{' '}
-                    {field.required && mode === 'full_se' && (
-                      <span className="text-red-500">*</span>
-                    )}
-                  </Label>
-                  <span className="font-mono text-[11px] text-[#6B6B68]">
-                    {selectedItems.length}/{field.options.length}
-                  </span>
-                </div>
-                <div className="space-y-1.5">
-                  {field.options.map((opt) => {
-                    const checked = selectedItems.includes(opt.value);
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => toggleChecklistOption(field.key, opt.value)}
-                        className={cn(
-                          'flex w-full items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors',
-                          checked
-                            ? 'border-emerald-200 bg-emerald-50/40 text-[#1F1F1F]'
-                            : 'border-[#E5E5E3] bg-[#F7F7F5]/50 text-[#1F1F1F] hover:bg-[#F7F7F5]'
-                        )}
-                      >
-                        {checked ? (
-                          <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-                        ) : (
-                          <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
-                        )}
-                        <span>{opt.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          }
-
-          return null;
-        })}
-
-        <div className="space-y-1.5 border-t border-[#E5E5E3] pt-4">
-          <Label htmlFor="step-notes" className="text-xs font-medium text-[#1F1F1F]">
-            Working Notes &amp; Decisions
-          </Label>
-          <Textarea
-            id="step-notes"
-            rows={3}
-            placeholder="Capture rationale, open questions, or links to code/PRs..."
-            value={payload.notes ?? ''}
-            onChange={(e) => handleNotesChange(e.target.value)}
-            className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-sm"
+      {/* Main Step Workspace Content (Specialized Tool or Standard Form) */}
+      <div className="mt-6">
+        {stepDef.key === 'p1_driving_force' && (
+          <DrivingForceTool
+            value={payload.drivingForce}
+            onChange={(next) => updateSubPayload('drivingForce', next)}
           />
-        </div>
+        )}
+
+        {stepDef.key === 'p1_steeple' && (
+          <SteepleFeasibilityTool
+            value={payload.steepleFeasibility}
+            onChange={(next) => updateSubPayload('steepleFeasibility', next)}
+          />
+        )}
+
+        {stepDef.key === 'p1_feasibility' && (
+          <CostBenefitCalculatorTool
+            value={payload.costBenefit}
+            onChange={(next) => updateSubPayload('costBenefit', next)}
+          />
+        )}
+
+        {stepDef.key === 'p2_stakeholders_survey' && (
+          <StakeholdersSurveyTool
+            value={payload.stakeholdersSurvey}
+            onChange={(next) => updateSubPayload('stakeholdersSurvey', next)}
+          />
+        )}
+
+        {stepDef.key === 'p2_ur_fr_mapping' && (
+          <RequirementsMappingTool
+            projectId={projectId}
+            initialRequirements={initialRequirements}
+            onRequirementsCountChange={(count) => {
+              setGatingError(null);
+              onRequirementsCountChange(count);
+            }}
+          />
+        )}
+
+        {stepDef.key === 'p2_rdm_changelog' && (
+          <RdmChangeLogTool
+            projectId={projectId}
+            userEmail={userEmail}
+            value={payload.rdmChecklist}
+            initialChangeLogs={initialChangeLogs}
+            onChange={(next) => updateSubPayload('rdmChecklist', next)}
+            onChangeLogsCountChange={(count) => {
+              setGatingError(null);
+              onChangeLogsCountChange(count);
+            }}
+          />
+        )}
+
+        {stepDef.key === 'p2_analysis_models' && (
+          <AnalysisModelsTool
+            value={payload.analysisModels}
+            onChange={(next) => updateSubPayload('analysisModels', next)}
+          />
+        )}
+
+        {!isSpecializedStep && (
+          <div className="space-y-5 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-[#1F1F1F]">
+                Step Deliverable &amp; Inputs
+              </h3>
+              {mode === 'full_se' && (
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-700">
+                  <Lock className="size-3" />
+                  Strict Gating Active
+                </span>
+              )}
+            </div>
+
+            {stepDef.fields.map((field) => {
+              const rawValue = fieldValues[field.key];
+
+              if (field.type === 'textarea') {
+                return (
+                  <div key={field.key} className="space-y-1.5">
+                    <Label htmlFor={field.key} className="text-xs font-medium text-[#1F1F1F]">
+                      {field.label}{' '}
+                      {field.required && mode === 'full_se' && (
+                        <span className="text-red-500">*</span>
+                      )}
+                    </Label>
+                    <Textarea
+                      id={field.key}
+                      rows={4}
+                      placeholder={field.placeholder}
+                      value={typeof rawValue === 'string' ? rawValue : ''}
+                      onChange={(e) => updateField(field.key, e.target.value)}
+                      className="border-[#E5E5E3] bg-[#FFFFFF] text-sm"
+                    />
+                  </div>
+                );
+              }
+
+              if (field.type === 'text') {
+                return (
+                  <div key={field.key} className="space-y-1.5">
+                    <Label htmlFor={field.key} className="text-xs font-medium text-[#1F1F1F]">
+                      {field.label}{' '}
+                      {field.required && mode === 'full_se' && (
+                        <span className="text-red-500">*</span>
+                      )}
+                    </Label>
+                    <Input
+                      id={field.key}
+                      type="text"
+                      placeholder={field.placeholder}
+                      value={typeof rawValue === 'string' ? rawValue : ''}
+                      onChange={(e) => updateField(field.key, e.target.value)}
+                      className="h-9 border-[#E5E5E3] bg-[#FFFFFF] text-sm"
+                    />
+                  </div>
+                );
+              }
+
+              if (field.type === 'select' && field.options) {
+                return (
+                  <div key={field.key} className="space-y-1.5">
+                    <Label className="text-xs font-medium text-[#1F1F1F]">
+                      {field.label}{' '}
+                      {field.required && mode === 'full_se' && (
+                        <span className="text-red-500">*</span>
+                      )}
+                    </Label>
+                    <Select
+                      value={typeof rawValue === 'string' ? rawValue : ''}
+                      onValueChange={(val) => {
+                        if (val) updateField(field.key, val);
+                      }}
+                    >
+                      <SelectTrigger className="h-9 w-full border-[#E5E5E3] bg-[#FFFFFF] text-sm">
+                        <SelectValue placeholder="Select an option..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {field.options.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                );
+              }
+
+              if (field.type === 'checklist' && field.options) {
+                const selectedItems = Array.isArray(rawValue) ? rawValue : [];
+                return (
+                  <div key={field.key} className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-medium text-[#1F1F1F]">
+                        {field.label}{' '}
+                        {field.required && mode === 'full_se' && (
+                          <span className="text-red-500">*</span>
+                        )}
+                      </Label>
+                      <span className="font-mono text-[11px] text-[#6B6B68]">
+                        {selectedItems.length}/{field.options.length}
+                      </span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {field.options.map((opt) => {
+                        const checked = selectedItems.includes(opt.value);
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => toggleChecklistOption(field.key, opt.value)}
+                            className={cn(
+                              'flex w-full items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors',
+                              checked
+                                ? 'border-emerald-200 bg-emerald-50/40 text-[#1F1F1F]'
+                                : 'border-[#E5E5E3] bg-[#F7F7F5]/50 text-[#1F1F1F] hover:bg-[#F7F7F5]'
+                            )}
+                          >
+                            {checked ? (
+                              <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                            ) : (
+                              <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                            )}
+                            <span>{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              }
+
+              return null;
+            })}
+
+            <div className="space-y-1.5 border-t border-[#E5E5E3] pt-4">
+              <Label htmlFor="step-notes" className="text-xs font-medium text-[#1F1F1F]">
+                Working Notes &amp; Decisions
+              </Label>
+              <Textarea
+                id="step-notes"
+                rows={3}
+                placeholder="Capture rationale, open questions, or links to code/PRs..."
+                value={payload.notes ?? ''}
+                onChange={(e) => handleNotesChange(e.target.value)}
+                className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-sm"
+              />
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Artifact Link & File Upload */}
+      {/* Upgraded Dual Artifact Section: External Link AND File Upload */}
       <div className="mt-6 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1F1F1F]">
               <Paperclip className="size-4" />
-              Artifact Link or Deliverable Upload
+              Deliverable Artifacts (External Link &amp; File Upload)
             </h3>
             <p className="mt-0.5 text-xs text-[#6B6B68]">
-              Attach a Figma/Docs/GitHub URL or upload a diagram/PDF directly to Supabase Storage.
+              Paste a Figma, GitHub, Draw.io, or Google Drive link and/or upload a PDF or diagram
+              image directly to Supabase Storage.
             </p>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Input
-              type="url"
-              placeholder="https://figma.com/file/... or https://github.com/..."
-              value={stepRecord.artifact_url ?? ''}
-              onChange={(e) => handleArtifactUrlChange(e.target.value)}
-              className="h-9 border-[#E5E5E3] pr-16 font-mono text-xs"
-            />
-            {stepRecord.artifact_url && (
-              <button
-                type="button"
-                onClick={() => handleArtifactUrlChange('')}
-                aria-label="Clear artifact URL"
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
-              >
-                <X className="size-3.5" />
-              </button>
-            )}
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          {/* External Link Input */}
+          <div className="space-y-1.5 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/50 p-3.5">
+            <Label htmlFor="artifact-external-url" className="flex items-center gap-1.5 text-xs font-medium text-[#1F1F1F]">
+              <Link2 className="size-3.5" />
+              External Artifact URL
+            </Label>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Input
+                  id="artifact-external-url"
+                  type="url"
+                  placeholder="https://figma.com/... or https://drive.google.com/..."
+                  value={stepRecord.artifact_url ?? ''}
+                  onChange={(e) => handleArtifactUrlChange(e.target.value)}
+                  className="h-8 border-[#E5E5E3] bg-[#FFFFFF] pr-8 font-mono text-xs"
+                />
+                {stepRecord.artifact_url && (
+                  <button
+                    type="button"
+                    onClick={() => handleArtifactUrlChange('')}
+                    aria-label="Clear artifact URL"
+                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                )}
+              </div>
+              {stepRecord.artifact_url && (
+                <a
+                  href={stepRecord.artifact_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#1F1F1F] hover:bg-[#F7F7F5]"
+                >
+                  Open
+                  <ExternalLink className="size-3" />
+                </a>
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {stepRecord.artifact_url && (
-              <a
-                href={stepRecord.artifact_url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1F1F] hover:bg-[#F7F7F5]"
-              >
-                Open
-                <ExternalLink className="size-3.5" />
-              </a>
-            )}
-
-            <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5] px-3 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#EFEFEC]">
-              {uploadingFile ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <FileUp className="size-3.5" />
-              )}
-              <span>{uploadingFile ? 'Uploading...' : 'Upload File'}</span>
-              <input
-                type="file"
-                accept="image/*,.pdf,.md,.txt,.json"
-                onChange={handleArtifactUpload}
-                disabled={uploadingFile}
-                className="sr-only"
-              />
-            </label>
+          {/* Direct File Upload */}
+          <div className="space-y-1.5 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/50 p-3.5">
+            <Label className="flex items-center gap-1.5 text-xs font-medium text-[#1F1F1F]">
+              <FileUp className="size-3.5" />
+              Upload File (PDF, PNG, JPG, SVG)
+            </Label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F7F7F5]">
+                {uploadingFile ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <FileUp className="size-3.5" />
+                )}
+                <span>{uploadingFile ? 'Uploading to Storage...' : 'Choose File (max 10 MB)'}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf"
+                  onChange={handleArtifactUpload}
+                  disabled={uploadingFile}
+                  className="sr-only"
+                />
+              </label>
+              <span className="font-mono text-[10px] text-[#6B6B68]">project-assets</span>
+            </div>
           </div>
         </div>
 
-        {payload.artifact_name && stepRecord.artifact_url && (
-          <p className="mt-2 font-mono text-[11px] text-[#6B6B68]">
-            Attached file: {payload.artifact_name}
-          </p>
+        {/* Uploaded File Preview / Download Card */}
+        {uploadedArtifact && (
+          <div className="mt-4 flex flex-col gap-3 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/40 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              {isUploadedImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={uploadedArtifact.url}
+                  alt={uploadedArtifact.name}
+                  className="size-12 shrink-0 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] object-cover"
+                />
+              ) : (
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-md border border-[#E5E5E3] bg-[#FFFFFF] text-[#1F1F1F]">
+                  <FileText className="size-5" />
+                </div>
+              )}
+
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-[#1F1F1F]">
+                  {uploadedArtifact.name}
+                </p>
+                <p className="mt-0.5 font-mono text-[11px] text-[#6B6B68]">
+                  {formatFileSize(uploadedArtifact.size)} · {uploadedArtifact.mimeType}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-2">
+              <a
+                href={uploadedArtifact.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#1F1F1F] hover:bg-[#F7F7F5]"
+              >
+                <Download className="size-3.5" />
+                Preview / Download
+              </a>
+              <button
+                type="button"
+                onClick={handleRemoveUploadedFile}
+                aria-label="Remove uploaded file"
+                className="inline-flex h-8 items-center rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-2 text-xs text-[#6B6B68] hover:text-red-600"
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
+          </div>
         )}
 
         {uploadError && (
