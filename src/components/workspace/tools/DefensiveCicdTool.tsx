@@ -17,47 +17,47 @@ const DEFENSIVE_GROUPS: {
   items: { id: string; label: string; detail: string }[];
 }[] = [
   {
-    title: 'Defensive Programming Guardrails',
+    title: 'Defensive Coding',
     items: [
       {
         id: 'type_checking',
-        label: 'Strict Type Checking (tsc --noEmit)',
-        detail: 'Zero implicit any or suppressed type errors across server/client boundaries.',
+        label: 'Strict Type Checking (tsc)',
+        detail: 'No implicit any or suppressed errors.',
       },
       {
         id: 'input_validation',
-        label: 'Input Validation (RegEx / Schema)',
-        detail: 'Sanitize filenames, URLs, emails, and numeric bounds before persistence.',
+        label: 'Input Validation',
+        detail: 'Validate URLs, emails, files, and bounds.',
       },
       {
         id: 'assertions',
-        label: 'Precondition Assertions & Guards',
-        detail: 'Fail fast on missing auth sessions, invalid state transitions, or null IDs.',
+        label: 'Precondition Guards',
+        detail: 'Fail fast on missing auth or invalid state.',
       },
       {
         id: 'output_encoding',
-        label: 'Safe Output Encoding & XSS Hygiene',
-        detail: 'Never inject unsanitized HTML; rely on React escaping and CSP-safe rendering.',
+        label: 'Output Encoding & XSS',
+        detail: 'No unsanitized HTML injection.',
       },
       {
         id: 'error_recovery',
-        label: 'Graceful Error Recovery & Retry',
-        detail: 'Surface actionable inline errors and retry hooks when network/DB calls fail.',
+        label: 'Error Recovery',
+        detail: 'Clear inline errors and retry paths.',
       },
     ],
   },
   {
-    title: 'Git Flow & CI/CD Pipeline',
+    title: 'Git Flow & CI/CD',
     items: [
       {
         id: 'git_flow',
-        label: 'Git Flow Branch Protection',
-        detail: 'Protected main branch; active development on develop + feature/* / fix/* branches.',
+        label: 'Branch Protection',
+        detail: 'Protected main; work on develop and feature/*.',
       },
       {
         id: 'ci_pipeline',
-        label: 'Automated CI/CD Pipeline',
-        detail: 'Automated lint, typecheck, production build, and preview deployment checks.',
+        label: 'CI/CD Checks',
+        detail: 'Automated lint, typecheck, and build.',
       },
     ],
   },
@@ -90,15 +90,10 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
       {/* Score Header */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <ShieldCheck className="size-4 text-emerald-600" />
-              Engineering &amp; CI/CD Readiness
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Verify defensive coding practices and continuous integration gates before QA handoff.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <ShieldCheck className="size-4 text-emerald-600" />
+            Defensive Coding &amp; CI/CD
+          </h3>
           <div className="flex items-center gap-3">
             <span className="font-mono text-2xl font-semibold text-[#1F1F1F]">{scorePct}%</span>
             <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#6B6B68]">
@@ -156,7 +151,7 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="cicd-repo-url" className="text-xs font-semibold text-[#1F1F1F]">
-            Repository / CI Workflow URL
+            Repo / CI URL
           </Label>
           <Input
             id="cicd-repo-url"
@@ -170,12 +165,12 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
 
         <div className="space-y-1.5">
           <Label htmlFor="cicd-notes" className="text-xs font-semibold text-[#1F1F1F]">
-            Build, Secret Management &amp; Deployment Notes
+            Notes
           </Label>
           <Textarea
             id="cicd-notes"
             rows={3}
-            placeholder="Document branch rules, Vercel environment scopes, and static analysis checks..."
+            placeholder="Branch rules, env setup, CI checks..."
             value={data.pipelineNotes}
             onChange={(e) => onChange({ ...data, pipelineNotes: e.target.value })}
             className="border-[#E5E5E3] text-xs"

@@ -68,7 +68,7 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
-            Total Function Points
+            Function Points
           </p>
           <p className="mt-1.5 font-mono text-2xl font-semibold text-[#1F1F1F]">
             {result.adjustedFp.toFixed(1)}
@@ -80,13 +80,13 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
-            Estimated Effort (Hours)
+            Effort (Hours)
           </p>
           <p className="mt-1.5 font-mono text-2xl font-semibold text-violet-700">
             {Math.round(result.personHours)} h
           </p>
           <p className="mt-1 text-[11px] text-[#6B6B68]">
-            At {data.hoursPerFp} hrs / FP velocity
+            {data.hoursPerFp} hrs / FP
           </p>
         </div>
 
@@ -97,12 +97,12 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
           <p className="mt-1.5 font-mono text-2xl font-semibold text-[#1F1F1F]">
             {result.personDays.toFixed(1)} d
           </p>
-          <p className="mt-1 text-[11px] text-[#6B6B68]">8 working hours / day</p>
+          <p className="mt-1 text-[11px] text-[#6B6B68]">8 hrs / day</p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
-            Person-Months (FP / COCOMO)
+            Person-Months
           </p>
           <p className="mt-1.5 font-mono text-2xl font-semibold text-[#1F1F1F]">
             {result.personMonths.toFixed(2)} pm
@@ -119,11 +119,10 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
           <div>
             <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
               <Calculator className="size-4" />
-              Function Point Analysis (PERT + IFPUG Weights)
+              Function Point Analysis
             </h3>
             <p className="text-xs text-[#6B6B68]">
-              Expected count uses PERT <code className="font-mono">(O + 4M + P) / 6</code>. Set
-              O = M = P for a direct count.
+              PERT: <code className="font-mono">(O + 4M + P) / 6</code>
             </p>
           </div>
           <Button
@@ -228,7 +227,7 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
         <div className="mb-4 flex items-center gap-2">
           <Cpu className="size-4 text-[#1F1F1F]" />
           <h3 className="text-sm font-semibold text-[#1F1F1F]">
-            Complexity Adjustment &amp; Basic COCOMO Calibration
+            VAF &amp; COCOMO
           </h3>
         </div>
 

@@ -70,16 +70,15 @@ export function QualityCompassModal({
                 <ShieldCheck className="size-4" />
               </span>
               <DialogTitle className="text-base font-semibold text-[#1F1F1F]">
-                Quality in Mind Compass &amp; Ethics Check
+                Quality Compass
               </DialogTitle>
             </div>
             <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-xs text-[#1F1F1F]">
-              {checkedItems}/{totalItems} verified
+              {checkedItems}/{totalItems}
             </span>
           </div>
           <DialogDescription className="text-xs text-[#6B6B68]">
-            Cross-cutting guardrail available on every phase. Keep ISO/IEC 25010:2023 quality
-            characteristics and ethical data privacy front and center.
+            ISO 25010 &amp; Ethics checklist.
           </DialogDescription>
         </DialogHeader>
 
@@ -156,11 +155,11 @@ export function QualityCompassModal({
 
         <div className="mt-3 space-y-1.5 border-t border-[#E5E5E3] pt-3">
           <p className="text-xs font-medium text-[#1F1F1F]">
-            Cross-Cutting Quality &amp; Privacy Notes
+            Notes
           </p>
           <Textarea
             rows={2}
-            placeholder="Record security trade-offs, accessibility notes, or privacy decisions..."
+            placeholder="Security, accessibility, or privacy notes..."
             value={compass.notes ?? ''}
             onChange={(e) =>
               onUpdateCompass({

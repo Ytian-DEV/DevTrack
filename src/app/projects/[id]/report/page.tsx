@@ -121,7 +121,7 @@ export default function ProjectReportPage({
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#FFFFFF] text-sm text-[#6B6B68]">
-          Compiling SDLC report...
+          Loading report...
         </div>
       }
     >

@@ -235,15 +235,10 @@ export function DefectRpnTrackerTool({
       {/* Pareto / Severity Distribution Chart */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <BarChart3 className="size-4" />
-              Defect RPN Severity Distribution (Pareto)
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Open vs. Resolved defects grouped by Risk Priority Number tier.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <BarChart3 className="size-4" />
+            Defect Severity (Pareto)
+          </h3>
           <div className="flex items-center gap-2 font-mono text-[11px]">
             <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-red-700">
               {openCount} Open
@@ -318,11 +313,10 @@ export function DefectRpnTrackerTool({
           <div>
             <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
               <Bug className="size-4" />
-              Defect Register (Sorted by RPN Descending)
+              Defect Register
             </h3>
             <p className="text-xs text-[#6B6B68]">
-              <code className="font-mono">RPN = Severity (1–10) × Likelihood (1–10) × Repeatability (1–10)</code>{' '}
-              auto-computed by PostgreSQL.
+              <code className="font-mono">RPN = S × L × R (1–10)</code>
             </p>
           </div>
 
@@ -345,7 +339,7 @@ export function DefectRpnTrackerTool({
             ) : (
               <Square className="size-3.5 text-[#9B9B96]" />
             )}
-            Confirm Zero Open Defects (QA Sign-Off)
+            Zero Open Defects Sign-Off
           </button>
         </div>
 
@@ -354,7 +348,7 @@ export function DefectRpnTrackerTool({
           className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
         >
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[#1F1F1F]">Log New Defect</p>
+            <p className="text-xs font-semibold text-[#1F1F1F]">Log Defect</p>
             <span className="rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1F1F1F]">
               Preview RPN: {previewRpn}
             </span>
@@ -375,7 +369,7 @@ export function DefectRpnTrackerTool({
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g., Strict Gating bypasses checklist validation on empty array"
+                placeholder="e.g., Strict gating skips empty checklist check"
                 className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
               />
             </div>
@@ -495,7 +489,7 @@ export function DefectRpnTrackerTool({
               {sortedDefects.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
-                    No defects logged. Use the form above to record bugs or confirm zero defects.
+                    No defects logged.
                   </td>
                 </tr>
               ) : (

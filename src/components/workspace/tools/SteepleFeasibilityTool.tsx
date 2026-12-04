@@ -27,43 +27,43 @@ const STEEPLE_DIMENSIONS: {
     key: 'social',
     code: 'S',
     label: 'Social',
-    prompt: 'User habits, cultural fit, demographics, accessibility expectations...',
+    prompt: 'User habits, cultural fit, accessibility...',
   },
   {
     key: 'technological',
     code: 'T',
     label: 'Technological',
-    prompt: 'Framework maturity, APIs, cloud ecosystem, technical debt risk...',
+    prompt: 'Stack maturity, APIs, tech debt...',
   },
   {
     key: 'economic',
     code: 'E',
     label: 'Economic',
-    prompt: 'Budget constraints, pricing power, inflation or hosting cost shifts...',
+    prompt: 'Budget, pricing, hosting costs...',
   },
   {
     key: 'environmental',
     code: 'E',
     label: 'Environmental',
-    prompt: 'Compute efficiency, serverless scaling, carbon/energy footprint...',
+    prompt: 'Compute efficiency, energy footprint...',
   },
   {
     key: 'political',
     code: 'P',
     label: 'Political',
-    prompt: 'Institutional mandates, vendor geopolitics, regional cloud residency...',
+    prompt: 'Policies, vendor lock-in, data residency...',
   },
   {
     key: 'legal',
     code: 'L',
     label: 'Legal',
-    prompt: 'Data Privacy Act / GDPR compliance, OSS licensing, Terms of Service...',
+    prompt: 'Data privacy, licensing, terms...',
   },
   {
     key: 'ethical',
     code: 'E',
     label: 'Ethical',
-    prompt: 'Informed consent, algorithmic fairness, zero dark patterns...',
+    prompt: 'Consent, fairness, no dark patterns...',
   },
 ];
 
@@ -74,33 +74,33 @@ const FEASIBILITY_AREAS: {
 }[] = [
   {
     key: 'operational',
-    label: 'Operational Feasibility',
-    description: 'Solves the core workflow pain and end-users will realistically adopt it.',
+    label: 'Operational',
+    description: 'Solves workflow pain; users will adopt it.',
   },
   {
     key: 'technical',
-    label: 'Technical Feasibility',
-    description: 'Architecture, stack, third-party APIs, and team skills are proven.',
+    label: 'Technical',
+    description: 'Stack, APIs, and team skills are proven.',
   },
   {
     key: 'resource',
-    label: 'Resource Feasibility',
-    description: 'Team bandwidth, cloud credits, hardware, and tooling are available.',
+    label: 'Resource',
+    description: 'Time, cloud credits, and tools are available.',
   },
   {
     key: 'schedule',
-    label: 'Schedule Feasibility',
-    description: 'Milestones fit comfortably within the semester or release deadline.',
+    label: 'Schedule',
+    description: 'Milestones fit the target deadline.',
   },
   {
     key: 'legal',
-    label: 'Legal Feasibility',
-    description: 'Licensing, IP ownership, and data privacy obligations are cleared.',
+    label: 'Legal',
+    description: 'Licensing, IP, and privacy rules are cleared.',
   },
   {
     key: 'economic',
-    label: 'Economic Feasibility',
-    description: 'Projected benefits justify development and ongoing maintenance costs.',
+    label: 'Economic',
+    description: 'Benefits justify build and operating costs.',
   },
 ];
 
@@ -217,17 +217,12 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
       {/* 1. 7-Point STEEPLE Analysis */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Globe2 className="size-4" />
-              1. 7-Point STEEPLE Analysis
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Evaluate macro-environmental forces and flag viability risks early.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Globe2 className="size-4" />
+            1. STEEPLE Analysis
+          </h3>
           <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
-            {riskCount} High-Risk Flagged
+            {riskCount} Risk
           </span>
         </div>
 
@@ -285,15 +280,10 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
       {/* 2. 6-Area Feasibility Checklist */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <ShieldAlert className="size-4" />
-              2. 6-Area Feasibility Assessment
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Toggle feasibility status and record rationale or mitigations for each area.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <ShieldAlert className="size-4" />
+            2. Feasibility (6 Areas)
+          </h3>
           <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
             {feasibleCount} / 6 Feasible
           </span>
@@ -338,7 +328,7 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
                 <Input
                   value={entry.notes}
                   onChange={(e) => updateFeasibility(area.key, { notes: e.target.value })}
-                  placeholder={`Notes or mitigation plan for ${area.label.toLowerCase()}...`}
+                  placeholder="Notes..."
                   className="mt-2.5 h-8 border-[#E5E5E3] bg-[#F7F7F5]/50 text-xs"
                 />
               </div>

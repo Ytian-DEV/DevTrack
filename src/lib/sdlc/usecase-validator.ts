@@ -42,7 +42,7 @@ export function validateUseCaseName(rawName: string): UseCaseValidationResult {
   if (!trimmed) {
     return {
       status: 'empty',
-      message: 'Enter a Verb + Object name (e.g., "Create Project").',
+      message: 'Verb + Object (e.g. Create Project)',
     };
   }
 
@@ -52,33 +52,33 @@ export function validateUseCaseName(rawName: string): UseCaseValidationResult {
   if (NON_VERB_SUBJECTS.has(firstWord)) {
     return {
       status: 'warning',
-      message: `Avoid starting with "${words[0]}". Start with an action verb (e.g., "Create ${words.slice(1).join(' ') || 'Item'}").`,
+      message: `Start with a verb, not "${words[0]}"`,
     };
   }
 
   if (words.length < 2) {
     return {
       status: 'warning',
-      message: 'Use Case should follow Verb + Object (missing target object).',
+      message: 'Add a target object',
     };
   }
 
   if (!ACTION_VERBS.has(firstWord)) {
     return {
       status: 'warning',
-      message: `"${words[0]}" may not be a standard action verb. Try e.g. Create, View, Update, Verify, Export.`,
+      message: `Use an action verb instead of "${words[0]}"`,
     };
   }
 
   if (words.length > 6 || trimmed.length > 48) {
     return {
       status: 'warning',
-      message: 'Use Case name is overly long; keep it concise (2–5 words).',
+      message: 'Keep to 2–5 words',
     };
   }
 
   return {
     status: 'valid',
-    message: 'Follows Verb + Object convention.',
+    message: 'Valid Verb + Object',
   };
 }

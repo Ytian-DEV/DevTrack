@@ -20,35 +20,35 @@ const STRATEGIES: {
   {
     value: 'direct',
     title: 'Direct Cutover',
-    badge: 'Fastest · Higher Risk',
-    description: 'Immediate switch to the new system on launch day. Ideal for greenfield apps.',
+    badge: 'Fast · Higher Risk',
+    description: 'Immediate switch on launch day.',
   },
   {
     value: 'parallel',
     title: 'Parallel Run',
-    badge: 'Safest · Higher Effort',
-    description: 'Legacy and new systems run side by side until output parity is confirmed.',
+    badge: 'Safe · Higher Effort',
+    description: 'Old and new run side by side.',
   },
   {
     value: 'phased',
-    title: 'Phased / Canary Rollout',
+    title: 'Phased / Canary',
     badge: 'Recommended',
-    description: 'Gradual cohort rollout (beta users → full production) with rollback checkpoints.',
+    description: 'Gradual rollout with rollback points.',
   },
 ];
 
 const SYSTEM_DOCS_ITEMS = [
-  { id: 'sys_arch', label: 'Architecture & Component Topology documented' },
-  { id: 'sys_api', label: 'API Routes, Auth Flow & Error Contracts documented' },
-  { id: 'sys_db', label: 'Database Schema, ERD, Migrations & RLS policies documented' },
-  { id: 'sys_env', label: 'Environment Variables, Deployment & Rollback Runbook verified' },
+  { id: 'sys_arch', label: 'Architecture & topology' },
+  { id: 'sys_api', label: 'API routes & auth flow' },
+  { id: 'sys_db', label: 'Database schema & RLS' },
+  { id: 'sys_env', label: 'Env vars & rollback runbook' },
 ];
 
 const USER_DOCS_ITEMS = [
-  { id: 'usr_oob', label: 'Out-of-the-Box Setup & Onboarding quickstart guide' },
-  { id: 'usr_io', label: 'Input / Output Operations & Core Workflows manual' },
-  { id: 'usr_errors', label: 'Error Handling, FAQ & Troubleshooting reference' },
-  { id: 'usr_training', label: 'Admin & End-User Training walkthroughs prepared' },
+  { id: 'usr_oob', label: 'Setup & quickstart guide' },
+  { id: 'usr_io', label: 'Core workflows manual' },
+  { id: 'usr_errors', label: 'FAQ & troubleshooting' },
+  { id: 'usr_training', label: 'User & admin walkthroughs' },
 ];
 
 export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
@@ -75,7 +75,7 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-3 flex items-center gap-2">
           <Rocket className="size-4 text-rose-600" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Installation &amp; Rollout Strategy</h3>
+          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Rollout Strategy</h3>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {STRATEGIES.map((opt) => {
@@ -104,12 +104,12 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
 
         <div className="mt-4 space-y-1.5">
           <Label htmlFor="rollout-tradeoffs" className="text-xs font-medium text-[#1F1F1F]">
-            Cutover Plan, Rollback Trigger &amp; Trade-Off Notes
+            Rollout &amp; Rollback Notes
           </Label>
           <Textarea
             id="rollout-tradeoffs"
             rows={2}
-            placeholder="Describe cohort stages, smoke test checks, and rollback criteria..."
+            placeholder="Rollout stages, smoke checks, rollback criteria..."
             value={data.tradeOffNotes}
             onChange={(e) => onChange({ ...data, tradeOffNotes: e.target.value })}
             className="border-[#E5E5E3] text-xs"
@@ -122,7 +122,7 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
           <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
             <BookText className="size-4" />
-            2. System Documentation
+            2. System Docs
           </h3>
           <div className="space-y-2">
             {SYSTEM_DOCS_ITEMS.map((item) => {
@@ -154,7 +154,7 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
           <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
             <BookText className="size-4" />
-            3. User Documentation &amp; Training
+            3. User Docs
           </h3>
           <div className="space-y-2">
             {USER_DOCS_ITEMS.map((item) => {

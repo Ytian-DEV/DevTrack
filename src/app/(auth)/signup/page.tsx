@@ -28,7 +28,7 @@ export default function SignupPage({ searchParams }: SignupPageProps) {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#F7F7F5] text-sm text-[#6B6B68]">
-          Loading workspace setup...
+          Loading...
         </div>
       }
     >

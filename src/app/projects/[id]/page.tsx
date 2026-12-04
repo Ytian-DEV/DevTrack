@@ -121,7 +121,7 @@ export default function ProjectWorkspacePage({
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#FFFFFF] text-sm text-[#6B6B68]">
-          Loading guided workspace...
+          Loading workspace...
         </div>
       }
     >

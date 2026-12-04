@@ -14,23 +14,23 @@ interface UiUxAuditToolProps {
 const ISO_ITEMS: { id: string; label: string; detail: string }[] = [
   {
     id: 'iso_usability',
-    label: 'Usability & Learnability',
-    detail: 'First-time users can navigate core flows without external documentation.',
+    label: 'Usability',
+    detail: 'Core flows are clear without docs.',
   },
   {
     id: 'iso_accessibility',
     label: 'Accessibility (WCAG AA)',
-    detail: 'Sufficient color contrast (>= 4.5:1), semantic landmarks, and keyboard navigation.',
+    detail: 'Contrast >= 4.5:1, semantic HTML, keyboard nav.',
   },
   {
     id: 'iso_aesthetics',
-    label: 'User Interface Aesthetics',
-    detail: 'Consistent spacing, restrained palette, and crisp typographic hierarchy.',
+    label: 'Aesthetics',
+    detail: 'Consistent spacing, restrained colors, clear type.',
   },
   {
     id: 'iso_error_protection',
-    label: 'User Error Protection',
-    detail: 'Inline validation, strict-gating guidance, and confirmation before destructive edits.',
+    label: 'Error Protection',
+    detail: 'Inline validation and confirm guards on deletes.',
   },
 ];
 
@@ -38,32 +38,32 @@ const LAWS_OF_UX_ITEMS: { id: string; label: string; detail: string }[] = [
   {
     id: 'ux_jakobs',
     label: "Jakob's Law",
-    detail: 'Uses familiar workspace conventions (left stepper sidebar + top progress header).',
+    detail: 'Familiar sidebar + header workspace layout.',
   },
   {
     id: 'ux_hicks',
     label: "Hick's Law",
-    detail: 'Reduces decision paralysis by surfacing focused actions and one primary CTA.',
+    detail: 'Focused options and one primary CTA.',
   },
   {
     id: 'ux_millers',
     label: "Miller's Law",
-    detail: 'Chunks complex SDLC phases into bite-sized step cards (2–4 steps per phase).',
+    detail: '2–4 steps per phase.',
   },
   {
     id: 'ux_fitts',
     label: "Fitts's Law",
-    detail: 'Key action buttons and navigation targets are sized and positioned for effortless clicks.',
+    detail: 'Clear, easy-to-click primary targets.',
   },
   {
     id: 'ux_murphys',
     label: "Murphy's Law",
-    detail: 'Anticipates invalid inputs, failed saves, and empty states with clear recovery paths.',
+    detail: 'Clear error, empty, and retry states.',
   },
   {
     id: 'ux_affordances',
     label: 'Affordances & Signifiers',
-    detail: 'Interactive controls look clickable (hover states, lock icons, status badges).',
+    detail: 'Interactive controls show clear hover/lock cues.',
   },
 ];
 
@@ -93,15 +93,10 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
       {/* Live Score Header */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Sparkles className="size-4 text-cyan-600" />
-              UI/UX Design Audit Score
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Evaluated against ISO/IEC 25010:2023 Interaction Capability and Laws of UX.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Sparkles className="size-4 text-cyan-600" />
+            UI/UX Audit
+          </h3>
           <div className="flex items-center gap-3">
             <span className="font-mono text-2xl font-semibold text-[#1F1F1F]">{scorePct}%</span>
             <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#6B6B68]">
@@ -191,12 +186,12 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
 
         <div className="mt-4 space-y-1.5 border-t border-[#E5E5E3] pt-4">
           <Label htmlFor="uiux-notes" className="text-xs font-semibold text-[#1F1F1F]">
-            Design Tokens, Wireframe &amp; Accessibility Remediation Notes
+            Notes
           </Label>
           <Textarea
             id="uiux-notes"
             rows={3}
-            placeholder="Record typography scale, responsive breakpoints, or audit fixes..."
+            placeholder="Spacing, contrast, or layout fixes..."
             value={data.notes}
             onChange={(e) => onChange({ ...data, notes: e.target.value })}
             className="border-[#E5E5E3] text-xs"

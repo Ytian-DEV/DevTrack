@@ -37,17 +37,17 @@ const DRIVING_FORCES: {
   {
     value: 'problem',
     title: 'Resolve a Problem',
-    description: 'Eliminate an existing workflow bottleneck, defect rate, or manual pain point.',
+    description: 'Fix an existing workflow bottleneck or defect.',
   },
   {
     value: 'directive',
     title: 'Conform to a Directive',
-    description: 'Satisfy a regulatory, academic, security, or organizational policy mandate.',
+    description: 'Meet a regulatory, security, or policy mandate.',
   },
   {
     value: 'opportunity',
     title: 'Respond to an Opportunity',
-    description: 'Capture a new market gap, automation leverage, or strategic capability.',
+    description: 'Capture a new market gap or automation gain.',
   },
 ];
 
@@ -63,28 +63,28 @@ const SWOT_QUADRANTS: {
     label: 'Strengths',
     tag: 'Internal · Positive',
     accent: 'border-emerald-200 bg-emerald-50/40',
-    placeholder: 'Core capabilities, domain expertise, reusable assets...',
+    placeholder: 'Core strengths, domain skills...',
   },
   {
     key: 'weaknesses',
     label: 'Weaknesses',
     tag: 'Internal · Negative',
     accent: 'border-amber-200 bg-amber-50/40',
-    placeholder: 'Skill gaps, tight deadlines, limited budget or bandwidth...',
+    placeholder: 'Skill gaps, tight budget, limited time...',
   },
   {
     key: 'opportunities',
     label: 'Opportunities',
     tag: 'External · Positive',
     accent: 'border-blue-200 bg-blue-50/40',
-    placeholder: 'Growing demand, ecosystem APIs, underserved segments...',
+    placeholder: 'Market demand, ecosystem APIs...',
   },
   {
     key: 'threats',
     label: 'Threats',
     tag: 'External · Negative',
     accent: 'border-rose-200 bg-rose-50/40',
-    placeholder: 'Incumbent competitors, API pricing shifts, compliance risk...',
+    placeholder: 'Competitors, pricing or compliance risks...',
   },
 ];
 
@@ -202,9 +202,6 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-3">
           <h3 className="text-sm font-semibold text-[#1F1F1F]">2. SWOT Matrix</h3>
-          <p className="text-xs text-[#6B6B68]">
-            Analyze internal capabilities alongside external market &amp; environmental factors.
-          </p>
         </div>
 
         <div className="grid gap-3 md:grid-cols-2">
@@ -241,11 +238,8 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
           <div>
             <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
               <Scale className="size-4" />
-              3. Weighted Scoring Model
+              3. Weighted Scoring
             </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Assign criterion weights summing to 100% and score each criterion from 0 to 100.
-            </p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -356,7 +350,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
           </Button>
           {totalWeight !== 100 && (
             <p className="text-[11px] text-amber-700">
-              Adjust weights so the total equals 100% (currently {totalWeight}%).
+              Total weight must be 100% (now {totalWeight}%).
             </p>
           )}
         </div>

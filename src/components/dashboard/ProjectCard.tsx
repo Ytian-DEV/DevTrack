@@ -57,7 +57,7 @@ export function ProjectCard({ project, steps }: ProjectCardProps) {
                 {project.name}
               </h3>
               <p className="mt-0.5 truncate text-xs text-[#6B6B68]">
-                {project.tagline || 'No tagline added yet'}
+                {project.tagline || 'No tagline'}
               </p>
             </div>
           </div>

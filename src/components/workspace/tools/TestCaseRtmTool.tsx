@@ -285,31 +285,31 @@ export function TestCaseRtmTool({
             {rtmStats.coveragePct}%
           </p>
           <p className="mt-0.5 text-[11px] text-[#6B6B68]">
-            {rtmStats.coveredCount} of {rtmStats.totalReqs} requirements covered
+            {rtmStats.coveredCount} of {rtmStats.totalReqs} covered
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
-            Execution Pass Rate
+            Pass Rate
           </p>
           <p className="mt-1 font-mono text-2xl font-semibold text-emerald-700">
             {rtmStats.passRatePct}%
           </p>
           <p className="mt-0.5 text-[11px] text-[#6B6B68]">
-            {rtmStats.passed} passed out of {rtmStats.totalCases} total cases
+            {rtmStats.passed} of {rtmStats.totalCases} passed
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
-            Test Case Inventory
+            Test Cases
           </p>
           <p className="mt-1 font-mono text-2xl font-semibold text-[#1F1F1F]">
             {rtmStats.totalCases}
           </p>
           <p className="mt-0.5 text-[11px] text-[#6B6B68]">
-            Synced to Supabase <code className="font-mono">test_cases</code>
+            Total logged
           </p>
         </div>
       </div>
@@ -317,21 +317,16 @@ export function TestCaseRtmTool({
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <Tabs defaultValue="cases">
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-                <ClipboardCheck className="size-4" />
-                Test Case Manager &amp; Traceability
-              </h3>
-              <p className="text-xs text-[#6B6B68]">
-                Author requirement-linked test cases and inspect live RTM coverage.
-              </p>
-            </div>
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+              <ClipboardCheck className="size-4" />
+              Test Cases &amp; RTM
+            </h3>
             <TabsList className="bg-[#F7F7F5]">
               <TabsTrigger value="cases" className="text-xs">
-                Test Suites &amp; Cases ({testCases.length})
+                Test Cases ({testCases.length})
               </TabsTrigger>
               <TabsTrigger value="rtm" className="text-xs">
-                Auto-Generated RTM
+                RTM
               </TabsTrigger>
             </TabsList>
           </div>
@@ -342,7 +337,7 @@ export function TestCaseRtmTool({
               onSubmit={handleCreateTestCase}
               className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
             >
-              <p className="text-xs font-semibold text-[#1F1F1F]">Create Test Case</p>
+              <p className="text-xs font-semibold text-[#1F1F1F]">Add Test Case</p>
 
               <div className="grid gap-2 sm:grid-cols-[110px_150px_1fr_140px]">
                 <div className="space-y-1">
@@ -403,11 +398,11 @@ export function TestCaseRtmTool({
 
               <div className="grid gap-2 sm:grid-cols-[1fr_160px]">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Test Case Summary</Label>
+                  <Label className="text-[11px] text-[#6B6B68]">Summary</Label>
                   <Input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g., Verify Strict Gating blocks Phase 2 until Phase 1 steps are completed"
+                    placeholder="e.g., Strict gating blocks Phase 2 until Phase 1 is done"
                     className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
                   />
                 </div>
@@ -509,7 +504,7 @@ export function TestCaseRtmTool({
                   {testCases.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
-                        No test cases created yet. Add your first <code className="font-mono">TC-001</code> above.
+                        No test cases yet.
                       </td>
                     </tr>
                   ) : (
@@ -580,8 +575,7 @@ export function TestCaseRtmTool({
             <div className="mb-3 flex items-center gap-2 text-xs text-[#6B6B68]">
               <GitCompare className="size-4 text-[#1F1F1F]" />
               <span>
-                Read-only Requirements Traceability Matrix generated automatically from{' '}
-                <code className="font-mono">requirements</code> × <code className="font-mono">test_cases</code>.
+                Auto-generated from requirements &amp; test cases.
               </span>
             </div>
 
@@ -600,7 +594,7 @@ export function TestCaseRtmTool({
                   {(functionalReqs.length > 0 ? functionalReqs : requirements).length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
-                        No Functional Requirements logged in Phase 2 yet.
+                        No requirements logged in Phase 2.
                       </td>
                     </tr>
                   ) : (

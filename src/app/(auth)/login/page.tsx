@@ -22,7 +22,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
 
   const initialError =
     params.error === 'auth_callback_failed'
-      ? 'Could not complete OAuth sign-in. Please try again.'
+      ? 'OAuth sign-in failed. Try again.'
       : undefined;
 
   return (
@@ -40,7 +40,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#F7F7F5] text-sm text-[#6B6B68]">
-          Loading sign-in...
+          Loading...
         </div>
       }
     >

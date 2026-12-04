@@ -180,9 +180,7 @@ export function StepEditor({
   const previousStep = getPreviousStep(stepDef.key);
   const nextStep = getNextStep(stepDef.key);
 
-  const [cheatSheetOpen, setCheatSheetOpen] = useState(
-    stepRecord.status === 'not_started'
-  );
+  const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const [gatingError, setGatingError] = useState<string | null>(null);
   const [uploadingFile, setUploadingFile] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -264,7 +262,7 @@ export function StepEditor({
   function handleStatusChange(nextStatus: StepStatus) {
     setGatingError(null);
     if (mode === 'full_se' && nextStatus === 'skipped') {
-      setGatingError('Skipped / N/A is only available in Solo / Indie Mode.');
+      setGatingError('Skipped / N/A is only available in Solo mode.');
       return;
     }
 
@@ -291,7 +289,7 @@ export function StepEditor({
     setUploadError(null);
 
     if (file.size > 10 * 1024 * 1024) {
-      setUploadError('Artifact file must be 10 MB or smaller.');
+      setUploadError('File must be 10 MB or less.');
       return;
     }
 
@@ -455,7 +453,7 @@ export function StepEditor({
 
         <div className="shrink-0">
           <Label className="mb-1 block text-[11px] font-medium text-[#6B6B68]">
-            Step Status
+            Status
           </Label>
           <Select
             value={stepRecord.status}
@@ -495,7 +493,7 @@ export function StepEditor({
           <div className="flex items-center gap-2">
             <BookOpen className="size-4 text-[#1F1F1F]" />
             <span className="text-xs font-semibold text-[#1F1F1F]">
-              Built-in SE Cheat Sheet
+              SE Cheat Sheet
             </span>
             {stepDef.cheatSheet.exampleIds && (
               <div className="hidden items-center gap-1 sm:flex">
@@ -536,7 +534,7 @@ export function StepEditor({
           <div className="mt-3.5 flex items-start gap-2 rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] p-3 text-xs text-[#1F1F1F]">
             <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-amber-500" />
             <span>
-              <strong className="font-medium">Pro Tip:</strong> {stepDef.cheatSheet.proTip}
+              <strong className="font-medium">Tip:</strong> {stepDef.cheatSheet.proTip}
             </span>
           </div>
         </CollapsibleContent>
@@ -746,12 +744,12 @@ export function StepEditor({
           <div className="space-y-5 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-[#1F1F1F]">
-                Step Deliverable &amp; Inputs
+                Inputs
               </h3>
               {mode === 'full_se' && (
                 <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-700">
                   <Lock className="size-3" />
-                  Strict Gating Active
+                  Strict Gating
                 </span>
               )}
             </div>
@@ -880,12 +878,12 @@ export function StepEditor({
 
             <div className="space-y-1.5 border-t border-[#E5E5E3] pt-4">
               <Label htmlFor="step-notes" className="text-xs font-medium text-[#1F1F1F]">
-                Working Notes &amp; Decisions
+                Notes
               </Label>
               <Textarea
                 id="step-notes"
                 rows={3}
-                placeholder="Capture rationale, open questions, or links to code/PRs..."
+                placeholder="Decisions, links, or open questions..."
                 value={payload.notes ?? ''}
                 onChange={(e) => handleNotesChange(e.target.value)}
                 className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-sm"
@@ -898,16 +896,10 @@ export function StepEditor({
       {/* Upgraded Dual Artifact Section: External Link AND File Upload */}
       <div className="mt-6 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1F1F1F]">
-              <Paperclip className="size-4" />
-              Deliverable Artifacts (External Link &amp; File Upload)
-            </h3>
-            <p className="mt-0.5 text-xs text-[#6B6B68]">
-              Paste a Figma, GitHub, Draw.io, or Google Drive link and/or upload a private PDF or
-              diagram image to your workspace storage.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1F1F1F]">
+            <Paperclip className="size-4" />
+            Artifacts
+          </h3>
         </div>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -915,14 +907,14 @@ export function StepEditor({
           <div className="space-y-1.5 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/50 p-3.5">
             <Label htmlFor="artifact-external-url" className="flex items-center gap-1.5 text-xs font-medium text-[#1F1F1F]">
               <Link2 className="size-3.5" />
-              External Artifact URL
+              Link
             </Label>
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
                 <Input
                   id="artifact-external-url"
                   type="url"
-                  placeholder="https://figma.com/... or https://drive.google.com/..."
+                  placeholder="https://..."
                   value={stepRecord.artifact_url ?? ''}
                   onChange={(e) => handleArtifactUrlChange(e.target.value)}
                   className="h-8 border-[#E5E5E3] bg-[#FFFFFF] pr-8 font-mono text-xs"
@@ -956,7 +948,7 @@ export function StepEditor({
           <div className="space-y-1.5 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/50 p-3.5">
             <Label className="flex items-center gap-1.5 text-xs font-medium text-[#1F1F1F]">
               <FileUp className="size-3.5" />
-              Upload File (PDF, PNG, JPG, SVG)
+              Upload
             </Label>
             <div className="flex flex-wrap items-center gap-2.5">
               <label className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F7F7F5]">
@@ -975,7 +967,7 @@ export function StepEditor({
                 />
               </label>
               <span className="text-[11px] text-[#6B6B68]">
-                Max 10 MB · Private to your account
+                PDF, PNG, JPG, SVG · max 10 MB
               </span>
             </div>
           </div>
@@ -1016,7 +1008,7 @@ export function StepEditor({
                 className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#1F1F1F] hover:bg-[#F7F7F5]"
               >
                 <Download className="size-3.5" />
-                Preview / Download
+                Open
               </a>
               <button
                 type="button"
@@ -1040,7 +1032,7 @@ export function StepEditor({
         <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
           <Lock className="mt-0.5 size-4 shrink-0 text-amber-700" />
           <div>
-            <p className="font-semibold">Strict Gating Requirement</p>
+            <p className="font-semibold">Required in Full SE Mode</p>
             <p className="mt-0.5">{gatingError}</p>
           </div>
         </div>
@@ -1056,7 +1048,7 @@ export function StepEditor({
           className="h-9 border-[#E5E5E3] bg-[#FFFFFF] text-xs text-[#1F1F1F] hover:bg-[#F7F7F5]"
         >
           <ArrowLeft className="size-3.5" />
-          Previous Step
+          Previous
         </Button>
 
         <Button
@@ -1066,12 +1058,12 @@ export function StepEditor({
         >
           {nextStep ? (
             <>
-              Save &amp; Continue to {nextStep.code}
+              Save &amp; Next ({nextStep.code})
               <ArrowRight className="size-3.5" />
             </>
           ) : (
             <>
-              Mark Project Phase 8 Complete
+              Complete Project
               <CheckCircle2 className="size-3.5" />
             </>
           )}

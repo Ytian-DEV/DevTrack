@@ -20,32 +20,32 @@ const SOFTWARE_ARCHITECTURES: {
   {
     id: 'layered',
     title: 'Layered (N-Layer)',
-    tagline: 'Presentation → Domain → Data',
-    description: 'Clean separation of UI, business/gating logic, and repository/database access.',
+    tagline: 'UI → Domain → Data',
+    description: 'Separates UI, business logic, and data access.',
   },
   {
     id: 'modular_monolith',
     title: 'Modular Monolith',
-    tagline: 'Single Deploy · Bounded Modules',
-    description: 'Cohesive feature modules in one codebase with zero distributed RPC overhead.',
+    tagline: 'Single Deploy · Modules',
+    description: 'Isolated modules in one codebase.',
   },
   {
     id: 'microservices',
     title: 'Microservices',
     tagline: 'Independent Services',
-    description: 'Autonomously deployed domain services communicating over HTTP/gRPC or queues.',
+    description: 'Separate services communicating over APIs or queues.',
   },
   {
     id: 'event_driven',
     title: 'Event-Driven',
-    tagline: 'Pub/Sub · Async Producers',
-    description: 'Decoupled producers and consumers reacting to domain events and webhooks.',
+    tagline: 'Pub/Sub · Async',
+    description: 'Producers and consumers reacting to events.',
   },
   {
     id: 'pipe_filter',
     title: 'Pipe & Filter',
-    tagline: 'Streaming Transformations',
-    description: 'Sequential processing stages ideal for ETL pipelines, compilers, and exports.',
+    tagline: 'Streaming Stages',
+    description: 'Sequential data stages for ETL or exports.',
   },
 ];
 
@@ -57,27 +57,27 @@ const SYSTEM_ARCHITECTURES: {
 }[] = [
   {
     id: 'web_system',
-    title: 'Web System (SSR + Edge/Cloud)',
-    tagline: 'Browser ↔ Next.js ↔ BaaS',
-    description: 'Modern full-stack web architecture deployed on Vercel + managed Postgres/Auth.',
+    title: 'Web System (SSR + Cloud)',
+    tagline: 'Browser ↔ Next.js ↔ DB',
+    description: 'Web app with managed Postgres and auth.',
   },
   {
     id: 'client_server',
     title: 'Client-Server',
     tagline: '2-Tier Request / Response',
-    description: 'Thick desktop/mobile client talking directly to a centralized API or database.',
+    description: 'Desktop or mobile client talking to one API.',
   },
   {
     id: 'n_tier',
-    title: 'N-Tier Enterprise',
-    tagline: 'Gateway → App Tier → DB Tier',
-    description: 'Physically separated presentation, application, caching, and persistence tiers.',
+    title: 'N-Tier',
+    tagline: 'Gateway → App → DB',
+    description: 'Separate web, app, cache, and database tiers.',
   },
   {
     id: 'distributed',
     title: 'Distributed / Multi-Region',
-    tagline: 'Replicated Nodes · Queues',
-    description: 'Geo-distributed edge workers, read replicas, and fault-tolerant consensus.',
+    tagline: 'Replicated · Queues',
+    description: 'Multi-region workers and read replicas.',
   },
 ];
 
@@ -96,7 +96,7 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
         <div className="mb-3 flex items-center gap-2">
           <Boxes className="size-4 text-[#1F1F1F]" />
           <h3 className="text-sm font-semibold text-[#1F1F1F]">
-            1. Software Architecture Pattern (Code Structure)
+            1. Software Architecture
           </h3>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -130,7 +130,7 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
         <div className="mb-3 flex items-center gap-2">
           <Network className="size-4 text-[#1F1F1F]" />
           <h3 className="text-sm font-semibold text-[#1F1F1F]">
-            2. System Architecture Topology (Runtime &amp; Infrastructure)
+            2. System Topology
           </h3>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -163,12 +163,12 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="arch-decisions" className="text-xs font-semibold text-[#1F1F1F]">
-            Architecture Decision Record (ADR) &amp; Component Boundaries
+            ADR &amp; Boundaries
           </Label>
           <Textarea
             id="arch-decisions"
             rows={3}
-            placeholder="Describe auth boundary (proxy.ts + SSR cookies), API/DB separation, and key runtime contracts..."
+            placeholder="Auth boundary, API/DB split, runtime contracts..."
             value={data.decisionNotes}
             onChange={(e) => onChange({ ...data, decisionNotes: e.target.value })}
             className="border-[#E5E5E3] text-xs"
@@ -177,12 +177,12 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
 
         <div className="space-y-1.5">
           <Label htmlFor="arch-tradeoffs" className="text-xs font-semibold text-[#1F1F1F]">
-            Scalability, Security &amp; Trade-Off Notes
+            Trade-Offs
           </Label>
           <Textarea
             id="arch-tradeoffs"
             rows={2}
-            placeholder="Why this topology fits team size, latency targets, and budget constraints..."
+            placeholder="Latency, team size, or cost trade-offs..."
             value={data.tradeOffNotes}
             onChange={(e) => onChange({ ...data, tradeOffNotes: e.target.value })}
             className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"

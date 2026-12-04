@@ -63,7 +63,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      setError('Logo file must be 5 MB or smaller.');
+      setError('Logo must be 5 MB or less.');
       return;
     }
     setError(null);
@@ -97,7 +97,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
     setError(null);
 
     if (!name.trim()) {
-      setError('Project Name is required to launch Phase 0.');
+      setError('Project name is required.');
       return;
     }
 
@@ -178,19 +178,16 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6B68] hover:text-[#1F1F1F]"
           >
             <ArrowLeft className="size-3.5" />
-            Back to Dashboard
+            Back
           </Link>
           <div className="mt-2 flex items-center gap-2.5">
             <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
-              P0 · Ideation &amp; Branding
+              P0 · Setup
             </span>
           </div>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#1F1F1F]">
-            New Project Setup Wizard
+            New Project
           </h1>
-          <p className="mt-1 text-sm text-[#6B6B68]">
-            Configure your project identity, gating strictness, lifecycle model, and stack.
-          </p>
         </div>
       </div>
 
@@ -203,11 +200,8 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
 
       {/* Section 1: Project Identity */}
       <section className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
-        <div className="mb-5">
-          <h2 className="text-base font-semibold text-[#1F1F1F]">1. Project Identity</h2>
-          <p className="text-xs text-[#6B6B68]">
-            Give your software project a recognizable name, tagline, and optional logo.
-          </p>
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-[#1F1F1F]">1. Identity</h2>
         </div>
 
         <div className="grid gap-6 md:grid-cols-[1fr_auto]">
@@ -219,7 +213,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
               <Input
                 id="project-name"
                 required
-                placeholder="e.g., DevTrack, CampusPulse, InvoiceFlow"
+                placeholder="e.g., DevTrack"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="h-9 scroll-mt-24 border-[#E5E5E3]"
@@ -232,7 +226,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
               </Label>
               <Input
                 id="project-tagline"
-                placeholder="A crisp one-liner describing what you are building"
+                placeholder="One-line summary"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
                 className="h-9 scroll-mt-24 border-[#E5E5E3]"
@@ -273,18 +267,15 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 </label>
               )}
             </div>
-            <p className="text-[11px] text-[#6B6B68]">PNG, JPG, WebP, or SVG up to 5 MB</p>
+            <p className="text-[11px] text-[#6B6B68]">PNG, JPG, WebP, SVG · max 5 MB</p>
           </div>
         </div>
       </section>
 
       {/* Section 2: Gating Mode */}
       <section className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
-        <div className="mb-5">
-          <h2 className="text-base font-semibold text-[#1F1F1F]">2. SDLC Workflow &amp; Gating Mode</h2>
-          <p className="text-xs text-[#6B6B68]">
-            Choose how strictly DevTrack enforces phase completion before advancing.
-          </p>
+        <div className="mb-4">
+          <h2 className="text-base font-semibold text-[#1F1F1F]">2. Gating Mode</h2>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -344,13 +335,10 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
 
       {/* Section 3: Classification & Tech Stack */}
       <section className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
-        <div className="mb-5">
+        <div className="mb-4">
           <h2 className="text-base font-semibold text-[#1F1F1F]">
-            3. Category, Lifecycle Model &amp; Tech Stack
+            3. Stack &amp; Model
           </h2>
-          <p className="text-xs text-[#6B6B68]">
-            Classify your software architecture and select technologies powering this build.
-          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -431,7 +419,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
 
           <div className="flex gap-2 pt-1">
             <Input
-              placeholder="Add custom technology (e.g., Stripe, GraphQL, Playwright)..."
+              placeholder="Add tech (e.g., Stripe, GraphQL)"
               value={customTech}
               onChange={(e) => setCustomTech(e.target.value)}
               onKeyDown={(e) => {
@@ -480,23 +468,20 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
       <section className="rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-6">
         <div className="mb-4">
           <h2 className="text-base font-semibold text-[#1F1F1F]">
-            4. Problem Statement &amp; Target Audience{' '}
-            <span className="font-normal text-xs text-[#6B6B68]">(Optional — pre-fills P0.2)</span>
+            4. Problem &amp; Audience{' '}
+            <span className="font-normal text-xs text-[#6B6B68]">(Optional · pre-fills P0.2)</span>
           </h2>
-          <p className="text-xs text-[#6B6B68]">
-            Fill these now to complete Phase 0 right away and unlock Phase 1 immediately.
-          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="problem-statement" className="text-xs font-medium text-[#1F1F1F]">
-              Problem Statement
+              Problem
             </Label>
             <Textarea
               id="problem-statement"
               rows={3}
-              placeholder="What core pain point does this project solve?"
+              placeholder="What problem does this solve?"
               value={problemStatement}
               onChange={(e) => setProblemStatement(e.target.value)}
               className="scroll-mt-24 border-[#E5E5E3] bg-[#FFFFFF]"
@@ -510,7 +495,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
             <Textarea
               id="target-audience"
               rows={3}
-              placeholder="Who are the primary users or stakeholders?"
+              placeholder="Who will use it?"
               value={targetAudience}
               onChange={(e) => setTargetAudience(e.target.value)}
               className="scroll-mt-24 border-[#E5E5E3] bg-[#FFFFFF]"
@@ -538,11 +523,11 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
           {submitting ? (
             <>
               <Loader2 className="size-4 animate-spin" />
-              Creating Project &amp; Seeding 9 Phases...
+              Creating...
             </>
           ) : (
             <>
-              Create Project &amp; Open Workspace
+              Create Project
               <ArrowRight className="size-4" />
             </>
           )}

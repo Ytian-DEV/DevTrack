@@ -199,7 +199,7 @@ export function AgileKanbanBurndownTool({
     setError(null);
 
     if (!storyTitle.trim()) {
-      setError('Enter a User Story title before adding to the Kanban board.');
+      setError('Enter a story title.');
       return;
     }
 
@@ -343,13 +343,13 @@ export function AgileKanbanBurndownTool({
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
-            Total Story Points
+            Total Points
           </p>
           <p className="mt-1 font-mono text-2xl font-semibold text-[#1F1F1F]">{totalPoints}</p>
         </div>
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
-            Completed Points
+            Completed
           </p>
           <p className="mt-1 font-mono text-2xl font-semibold text-emerald-700">
             {completedPoints}
@@ -357,7 +357,7 @@ export function AgileKanbanBurndownTool({
         </div>
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
-            Remaining Points
+            Remaining
           </p>
           <p className="mt-1 font-mono text-2xl font-semibold text-amber-700">
             {remainingPoints}
@@ -365,7 +365,7 @@ export function AgileKanbanBurndownTool({
         </div>
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
-            Sprint Velocity %
+            Velocity
           </p>
           <p className="mt-1 font-mono text-2xl font-semibold text-[#1F1F1F]">
             {completionPct}%
@@ -376,21 +376,16 @@ export function AgileKanbanBurndownTool({
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <Tabs defaultValue="kanban">
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-                <Kanban className="size-4" />
-                Agile Execution Board &amp; Burndown
-              </h3>
-              <p className="text-xs text-[#6B6B68]">
-                Cards stay synchronized with your Phase 3 <code className="font-mono">wbs_tasks</code>.
-              </p>
-            </div>
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+              <Kanban className="size-4" />
+              Kanban &amp; Burndown
+            </h3>
             <TabsList className="bg-[#F7F7F5]">
               <TabsTrigger value="kanban" className="text-xs">
-                Kanban Board ({tasks.length})
+                Kanban ({tasks.length})
               </TabsTrigger>
               <TabsTrigger value="burndown" className="text-xs">
-                Burndown Chart
+                Burndown
               </TabsTrigger>
             </TabsList>
           </div>
@@ -517,7 +512,7 @@ export function AgileKanbanBurndownTool({
                     <div className="flex-1 space-y-2 p-2.5">
                       {colTasks.length === 0 ? (
                         <p className="py-8 text-center text-[11px] text-[#9B9B96]">
-                          No cards in {col.label}
+                          Empty
                         </p>
                       ) : (
                         colTasks.map((task) => (
@@ -592,7 +587,7 @@ export function AgileKanbanBurndownTool({
               <div className="mb-3 flex items-center gap-2">
                 <TrendingDown className="size-4 text-[#1F1F1F]" />
                 <h4 className="text-xs font-semibold text-[#1F1F1F]">
-                  Sprint Story Point Burndown (Ideal vs. Actual)
+                  Story Point Burndown
                 </h4>
               </div>
 
