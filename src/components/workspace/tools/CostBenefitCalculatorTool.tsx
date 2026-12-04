@@ -305,7 +305,7 @@ export function CostBenefitCalculatorTool({
                       type="button"
                       onClick={() => removeRow('inflows', row.id)}
                       aria-label="Remove inflow"
-                      className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                      className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -360,7 +360,7 @@ export function CostBenefitCalculatorTool({
                       type="button"
                       onClick={() => removeRow('outflows', row.id)}
                       aria-label="Remove outflow"
-                      className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                      className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
                     >
                       <Trash2 className="size-3.5" />
                     </button>

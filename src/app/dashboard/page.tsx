@@ -4,7 +4,9 @@ import { redirect } from 'next/navigation';
 import { AlertCircle, FolderKanban, Lock, Plus, Sparkles } from 'lucide-react';
 import { ProjectCard } from '@/components/dashboard/ProjectCard';
 import { AppHeader } from '@/components/layout/AppHeader';
+import { DashboardSkeleton } from '@/components/layout/PageSkeletons';
 import { buttonVariants } from '@/components/ui/button';
+import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
 import { resolveProjectAssetUrl } from '@/lib/supabase/storage';
@@ -97,7 +99,9 @@ async function DashboardContent() {
               'h-9 bg-[#1F1F1F] px-4 text-white hover:bg-[#333333]'
             )}
           >
-            <Plus className="size-4" />
+            <LinkPendingIcon spinnerClassName="size-4">
+              <Plus className="size-4" />
+            </LinkPendingIcon>
             New Project
           </Link>
         </div>
@@ -157,7 +161,9 @@ async function DashboardContent() {
                     'h-9 bg-[#1F1F1F] px-5 text-white hover:bg-[#333333]'
                   )}
                 >
-                  <Plus className="size-4" />
+                  <LinkPendingIcon spinnerClassName="size-4">
+                    <Plus className="size-4" />
+                  </LinkPendingIcon>
                   New Project
                 </Link>
               </div>
@@ -181,16 +187,7 @@ async function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#FFFFFF]">
-          <AppHeader showNewProjectButton={false} />
-          <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#6B6B68] sm:px-6">
-            Loading projects...
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<DashboardSkeleton />}>
       <DashboardContent />
     </Suspense>
   );

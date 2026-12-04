@@ -249,7 +249,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                     type="button"
                     onClick={clearLogo}
                     aria-label="Remove logo"
-                    className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border border-[#E5E5E3] bg-[#FFFFFF] text-[#1F1F1F] shadow-xs hover:bg-[#F7F7F5]"
+                    className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border border-[#D4D4D0] bg-[#FFFFFF] text-[#1F1F1F] shadow-xs hover:bg-[#EAEAE6] active:bg-[#D8D8D2]"
                   >
                     <X className="size-3" />
                   </button>
@@ -290,7 +290,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                   'flex flex-col items-start rounded-xl border p-4 text-left transition-all',
                   selected
                     ? 'border-[#1F1F1F] bg-[#F7F7F5] ring-1 ring-[#1F1F1F]'
-                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:bg-[#F7F7F5]/60'
+                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 <div className="flex w-full items-center justify-between">
@@ -434,7 +434,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
               type="button"
               variant="outline"
               onClick={addCustomTech}
-              className="h-9 border-[#E5E5E3]"
+              className="h-9"
             >
               <Plus className="size-4" />
               Add
@@ -509,7 +509,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
           href="/dashboard"
           className={cn(
             buttonVariants({ variant: 'outline' }),
-            'h-9 border-[#E5E5E3] text-[#1F1F1F]'
+            'h-9'
           )}
         >
           Cancel

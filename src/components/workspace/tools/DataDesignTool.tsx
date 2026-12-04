@@ -133,7 +133,7 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
                   'flex flex-col items-start rounded-xl border p-3.5 text-left transition-all',
                   active
                     ? 'border-[#1F1F1F] bg-[#F7F7F5] ring-1 ring-[#1F1F1F]'
-                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:bg-[#F7F7F5]/60'
+                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 <span className="font-mono text-[10px] text-[#6B6B68]">{opt.subtitle}</span>
@@ -171,7 +171,7 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
                     ? 'border-emerald-200 bg-emerald-50/40'
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:bg-[#F7F7F5]'
+                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (

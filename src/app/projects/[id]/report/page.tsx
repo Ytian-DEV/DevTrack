@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
+import { ReportSkeleton } from '@/components/layout/PageSkeletons';
 import { ReportPrintView } from '@/components/workspace/ReportPrintView';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
@@ -118,13 +119,7 @@ export default function ProjectReportPage({
   searchParams,
 }: ProjectReportPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#FFFFFF] text-sm text-[#6B6B68]">
-          Loading report...
-        </div>
-      }
-    >
+    <Suspense fallback={<ReportSkeleton />}>
       <ProjectReportContent params={params} searchParams={searchParams} />
     </Suspense>
   );

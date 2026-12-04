@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { Compass, LogOut, Plus } from 'lucide-react';
+import { Compass, Plus } from 'lucide-react';
+import { SignOutButton } from '@/components/layout/SignOutButton';
 import { buttonVariants } from '@/components/ui/button';
+import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { cn } from '@/lib/utils';
 
 interface AppHeaderProps {
@@ -29,7 +31,7 @@ export function AppHeader({ userEmail, showNewProjectButton = true }: AppHeaderP
           <nav className="hidden items-center gap-1 sm:flex">
             <Link
               href="/dashboard"
-              className="rounded-md px-2.5 py-1.5 text-sm text-[#6B6B68] transition-colors hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
+              className="rounded-md px-2.5 py-1.5 text-sm text-[#52524E] transition-colors hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
             >
               Projects
             </Link>
@@ -45,7 +47,9 @@ export function AppHeader({ userEmail, showNewProjectButton = true }: AppHeaderP
                 'bg-[#1F1F1F] text-white hover:bg-[#333333]'
               )}
             >
-              <Plus className="size-3.5" />
+              <LinkPendingIcon spinnerClassName="size-3.5">
+                <Plus className="size-3.5" />
+              </LinkPendingIcon>
               New Project
             </Link>
           )}
@@ -55,19 +59,7 @@ export function AppHeader({ userEmail, showNewProjectButton = true }: AppHeaderP
               <span className="hidden max-w-[180px] truncate text-xs text-[#6B6B68] md:inline-block">
                 {userEmail}
               </span>
-              <form action="/auth/signout" method="post">
-                <button
-                  type="submit"
-                  title="Sign out"
-                  className={cn(
-                    buttonVariants({ variant: 'ghost', size: 'sm' }),
-                    'text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]'
-                  )}
-                >
-                  <LogOut className="size-3.5" />
-                  <span className="hidden sm:inline">Sign out</span>
-                </button>
-              </form>
+              <SignOutButton />
             </div>
           )}
         </div>

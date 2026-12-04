@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Kanban,
+  Loader2,
   Plus,
   Trash2,
   TrendingDown,
@@ -93,6 +94,7 @@ export function AgileKanbanBurndownTool({
 }: AgileKanbanBurndownToolProps) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [storyTitle, setStoryTitle] = useState('');
   const [storyPoints, setStoryPoints] = useState<number>(3);
@@ -313,6 +315,7 @@ export function AgileKanbanBurndownTool({
 
   async function deleteTask(id: string) {
     setError(null);
+    setDeletingId(id);
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -327,6 +330,8 @@ export function AgileKanbanBurndownTool({
       onTasksChange(tasks.filter((t) => t.id !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete card.');
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -467,8 +472,17 @@ export function AgileKanbanBurndownTool({
                     disabled={saving}
                     className="h-8 w-full bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
                   >
-                    <Plus className="size-3.5" />
-                    Add
+                    {saving ? (
+                      <>
+                        <Loader2 className="size-3.5 animate-spin" />
+                        Adding...
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="size-3.5" />
+                        Add
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>
@@ -530,11 +544,16 @@ export function AgileKanbanBurndownTool({
                                 </span>
                                 <button
                                   type="button"
+                                  disabled={deletingId === task.id}
                                   onClick={() => deleteTask(task.id)}
                                   aria-label="Delete story"
-                                  className="rounded p-0.5 text-[#9B9B96] hover:text-red-600"
+                                  className="rounded p-0.5 text-[#9B9B96] hover:text-red-600 disabled:opacity-50"
                                 >
-                                  <Trash2 className="size-3" />
+                                  {deletingId === task.id ? (
+                                    <Loader2 className="size-3 animate-spin text-red-600" />
+                                  ) : (
+                                    <Trash2 className="size-3" />
+                                  )}
                                 </button>
                               </div>
                             </div>
@@ -556,7 +575,7 @@ export function AgileKanbanBurndownTool({
                                 type="button"
                                 disabled={!prevCol}
                                 onClick={() => prevCol && moveTask(task, prevCol.key)}
-                                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F] disabled:opacity-30"
+                                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#52524E] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] disabled:opacity-30"
                               >
                                 <ChevronLeft className="size-3" />
                                 Back
@@ -565,7 +584,7 @@ export function AgileKanbanBurndownTool({
                                 type="button"
                                 disabled={!nextCol}
                                 onClick={() => nextCol && moveTask(task, nextCol.key)}
-                                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#1F1F1F] hover:bg-[#F7F7F5] disabled:opacity-30"
+                                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#1F1F1F] hover:bg-[#EAEAE6] active:bg-[#D8D8D2] disabled:opacity-30"
                               >
                                 Move
                                 <ChevronRight className="size-3" />

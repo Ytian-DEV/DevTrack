@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight, Lock, Sparkles } from 'lucide-react';
+import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { computeProjectProgress } from '@/lib/sdlc/gating';
 import { getLifecycleLabel, getPhaseByNumber } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
@@ -34,7 +35,7 @@ export function ProjectCard({ project, steps }: ProjectCardProps) {
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="group flex flex-col justify-between rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 transition-all hover:border-[#C9C9C5] hover:bg-[#F7F7F5]/50"
+      className="group flex flex-col justify-between rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 transition-all duration-150 hover:border-[#A3A39E] hover:bg-[#F2F2EE] hover:shadow-sm active:scale-[0.985] active:bg-[#EAEAE6]"
     >
       <div>
         <div className="flex items-start justify-between gap-3">
@@ -62,7 +63,9 @@ export function ProjectCard({ project, steps }: ProjectCardProps) {
             </div>
           </div>
 
-          <ArrowUpRight className="size-4 shrink-0 text-[#9B9B96] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1F1F1F]" />
+          <LinkPendingIcon spinnerClassName="size-4 shrink-0 text-[#1F1F1F]">
+            <ArrowUpRight className="size-4 shrink-0 text-[#9B9B96] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#1F1F1F]" />
+          </LinkPendingIcon>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-1.5">

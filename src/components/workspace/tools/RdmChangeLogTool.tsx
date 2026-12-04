@@ -6,6 +6,7 @@ import {
   CheckSquare,
   FileCheck2,
   History,
+  Loader2,
   Plus,
   Square,
   Trash2,
@@ -89,6 +90,7 @@ export function RdmChangeLogTool({
   const [version, setVersion] = useState('1.0.0');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   function toggleRdmStep(stepId: string) {
@@ -145,6 +147,7 @@ export function RdmChangeLogTool({
 
   async function handleDeleteLog(id: string) {
     setError(null);
+    setDeletingId(id);
     try {
       const supabase = createClient();
       const { error: delError } = await supabase
@@ -162,6 +165,8 @@ export function RdmChangeLogTool({
       onLogsChange?.(nextLogs);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete entry.');
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -191,7 +196,7 @@ export function RdmChangeLogTool({
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
                     ? 'border-emerald-200 bg-emerald-50/40'
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:bg-[#F7F7F5]'
+                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (
@@ -313,8 +318,17 @@ export function RdmChangeLogTool({
               disabled={submitting}
               className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
             >
-              <Plus className="size-3.5" />
-              Log Change
+              {submitting ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" />
+                  Logging...
+                </>
+              ) : (
+                <>
+                  <Plus className="size-3.5" />
+                  Log Change
+                </>
+              )}
             </Button>
           </div>
         </form>
@@ -359,11 +373,16 @@ export function RdmChangeLogTool({
                     <td className="px-2 py-2.5 text-right">
                       <button
                         type="button"
+                        disabled={deletingId === entry.id}
                         onClick={() => handleDeleteLog(entry.id)}
                         aria-label="Delete change log entry"
-                        className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                        className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
                       >
-                        <Trash2 className="size-3.5" />
+                        {deletingId === entry.id ? (
+                          <Loader2 className="size-3.5 animate-spin text-red-600" />
+                        ) : (
+                          <Trash2 className="size-3.5" />
+                        )}
                       </button>
                     </td>
                   </tr>

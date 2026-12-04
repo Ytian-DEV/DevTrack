@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { AlertCircle, Check, ListChecks, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { AlertCircle, Check, ListChecks, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -85,6 +85,7 @@ export function RequirementsMappingTool({
   const [rows, setRows] = useState<RequirementRow[]>(initialRequirements);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Functional (UR -> FR) form state
   const userReqs = useMemo(
@@ -320,6 +321,7 @@ export function RequirementsMappingTool({
 
   async function deleteRequirement(id: string) {
     setError(null);
+    setDeletingId(id);
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -335,6 +337,8 @@ export function RequirementsMappingTool({
       syncRows(nextRows);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Delete failed.');
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -535,8 +539,17 @@ export function RequirementsMappingTool({
                   disabled={saving}
                   className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
                 >
-                  <Plus className="size-3.5" />
-                  Add UR / FR
+                  {saving ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" />
+                      Adding...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="size-3.5" />
+                      Add UR / FR
+                    </>
+                  )}
                 </Button>
               </div>
             </form>
@@ -660,17 +673,23 @@ export function RequirementsMappingTool({
                                 <>
                                   <button
                                     type="button"
+                                    disabled={saving}
                                     onClick={() => saveEdit(fr)}
                                     aria-label="Save edit"
-                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50"
+                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50 disabled:opacity-50"
                                   >
-                                    <Check className="size-3.5" />
+                                    {saving ? (
+                                      <Loader2 className="size-3.5 animate-spin" />
+                                    ) : (
+                                      <Check className="size-3.5" />
+                                    )}
                                   </button>
                                   <button
                                     type="button"
+                                    disabled={saving}
                                     onClick={() => setEditingId(null)}
                                     aria-label="Cancel edit"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5]"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] active:bg-[#D8D8D2] disabled:opacity-50"
                                   >
                                     <X className="size-3.5" />
                                   </button>
@@ -681,17 +700,22 @@ export function RequirementsMappingTool({
                                     type="button"
                                     onClick={() => startEdit(fr)}
                                     aria-label="Edit requirement"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
                                   >
                                     <Pencil className="size-3.5" />
                                   </button>
                                   <button
                                     type="button"
+                                    disabled={deletingId === fr.id}
                                     onClick={() => deleteRequirement(fr.id)}
                                     aria-label="Delete requirement"
-                                    className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                                    className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
                                   >
-                                    <Trash2 className="size-3.5" />
+                                    {deletingId === fr.id ? (
+                                      <Loader2 className="size-3.5 animate-spin text-red-600" />
+                                    ) : (
+                                      <Trash2 className="size-3.5" />
+                                    )}
                                   </button>
                                 </>
                               )}
@@ -795,8 +819,17 @@ export function RequirementsMappingTool({
                   disabled={saving}
                   className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
                 >
-                  <Plus className="size-3.5" />
-                  Add NFR
+                  {saving ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" />
+                      Adding...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="size-3.5" />
+                      Add NFR
+                    </>
+                  )}
                 </Button>
               </div>
             </form>
@@ -896,17 +929,23 @@ export function RequirementsMappingTool({
                                 <>
                                   <button
                                     type="button"
+                                    disabled={saving}
                                     onClick={() => saveEdit(nfr)}
                                     aria-label="Save edit"
-                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50"
+                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50 disabled:opacity-50"
                                   >
-                                    <Check className="size-3.5" />
+                                    {saving ? (
+                                      <Loader2 className="size-3.5 animate-spin" />
+                                    ) : (
+                                      <Check className="size-3.5" />
+                                    )}
                                   </button>
                                   <button
                                     type="button"
+                                    disabled={saving}
                                     onClick={() => setEditingId(null)}
                                     aria-label="Cancel edit"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5]"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] active:bg-[#D8D8D2] disabled:opacity-50"
                                   >
                                     <X className="size-3.5" />
                                   </button>
@@ -917,17 +956,22 @@ export function RequirementsMappingTool({
                                     type="button"
                                     onClick={() => startEdit(nfr)}
                                     aria-label="Edit NFR"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
                                   >
                                     <Pencil className="size-3.5" />
                                   </button>
                                   <button
                                     type="button"
+                                    disabled={deletingId === nfr.id}
                                     onClick={() => deleteRequirement(nfr.id)}
                                     aria-label="Delete NFR"
-                                    className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                                    className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
                                   >
-                                    <Trash2 className="size-3.5" />
+                                    {deletingId === nfr.id ? (
+                                      <Loader2 className="size-3.5 animate-spin text-red-600" />
+                                    ) : (
+                                      <Trash2 className="size-3.5" />
+                                    )}
                                   </button>
                                 </>
                               )}

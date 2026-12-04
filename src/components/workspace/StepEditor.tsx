@@ -183,6 +183,7 @@ export function StepEditor({
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const [gatingError, setGatingError] = useState<string | null>(null);
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [removingFile, setRemovingFile] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
   const payload: StepDataPayload = stepRecord.data_payload ?? { fields: {}, notes: '' };
@@ -343,26 +344,31 @@ export function StepEditor({
     const targetPath =
       uploadedArtifact?.storagePath ?? extractProjectAssetPath(uploadedArtifact?.url);
 
-    if (targetPath) {
-      try {
-        const supabase = createClient();
-        await supabase.storage.from(PROJECT_ASSETS_BUCKET).remove([targetPath]);
-      } catch {
-        // Non-blocking storage cleanup
+    setRemovingFile(true);
+    try {
+      if (targetPath) {
+        try {
+          const supabase = createClient();
+          await supabase.storage.from(PROJECT_ASSETS_BUCKET).remove([targetPath]);
+        } catch {
+          // Non-blocking storage cleanup
+        }
       }
-    }
 
-    onUpdateStep(
-      stepDef.key,
-      {
-        data_payload: {
-          ...payload,
-          artifact_name: undefined,
-          uploaded_artifact: null,
+      onUpdateStep(
+        stepDef.key,
+        {
+          data_payload: {
+            ...payload,
+            artifact_name: undefined,
+            uploaded_artifact: null,
+          },
         },
-      },
-      true
-    );
+        true
+      );
+    } finally {
+      setRemovingFile(false);
+    }
   }
 
   function handleSaveAndContinue() {
@@ -856,7 +862,7 @@ export function StepEditor({
                               'flex w-full items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors',
                               checked
                                 ? 'border-emerald-200 bg-emerald-50/40 text-[#1F1F1F]'
-                                : 'border-[#E5E5E3] bg-[#F7F7F5]/50 text-[#1F1F1F] hover:bg-[#F7F7F5]'
+                                : 'border-[#E5E5E3] bg-[#F7F7F5]/50 text-[#1F1F1F] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                             )}
                           >
                             {checked ? (
@@ -924,7 +930,7 @@ export function StepEditor({
                     type="button"
                     onClick={() => handleArtifactUrlChange('')}
                     aria-label="Clear artifact URL"
-                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
+                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
                   >
                     <X className="size-3.5" />
                   </button>
@@ -935,7 +941,7 @@ export function StepEditor({
                   href={stepRecord.artifact_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#1F1F1F] hover:bg-[#F7F7F5]"
+                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#1F1F1F] shadow-2xs transition-all hover:border-[#A3A39E] hover:bg-[#EAEAE6] active:scale-[0.96] active:border-[#787872] active:bg-[#D8D8D2]"
                 >
                   Open
                   <ExternalLink className="size-3" />
@@ -951,7 +957,7 @@ export function StepEditor({
               Upload
             </Label>
             <div className="flex flex-wrap items-center gap-2.5">
-              <label className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1F1F] transition-colors hover:bg-[#F7F7F5]">
+              <label className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1F1F] shadow-2xs transition-all hover:border-[#A3A39E] hover:bg-[#EAEAE6] active:scale-[0.96] active:border-[#787872] active:bg-[#D8D8D2]">
                 {uploadingFile ? (
                   <Loader2 className="size-3.5 animate-spin" />
                 ) : (
@@ -1005,18 +1011,23 @@ export function StepEditor({
                 href={uploadedArtifact.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#1F1F1F] hover:bg-[#F7F7F5]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#1F1F1F] shadow-2xs transition-all hover:border-[#A3A39E] hover:bg-[#EAEAE6] active:scale-[0.96] active:border-[#787872] active:bg-[#D8D8D2]"
               >
                 <Download className="size-3.5" />
                 Open
               </a>
               <button
                 type="button"
+                disabled={removingFile}
                 onClick={handleRemoveUploadedFile}
                 aria-label="Remove uploaded file"
-                className="inline-flex h-8 items-center rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-2 text-xs text-[#6B6B68] hover:text-red-600"
+                className="inline-flex h-8 items-center rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-2 text-xs text-[#6B6B68] shadow-2xs transition-all hover:border-red-300 hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
               >
-                <X className="size-3.5" />
+                {removingFile ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <X className="size-3.5" />
+                )}
               </button>
             </div>
           </div>
@@ -1045,7 +1056,7 @@ export function StepEditor({
           variant="outline"
           disabled={!previousStep}
           onClick={() => previousStep && onNavigateStep(previousStep.key)}
-          className="h-9 border-[#E5E5E3] bg-[#FFFFFF] text-xs text-[#1F1F1F] hover:bg-[#F7F7F5]"
+          className="h-9 text-xs"
         >
           <ArrowLeft className="size-3.5" />
           Previous
@@ -1059,12 +1070,20 @@ export function StepEditor({
           {nextStep ? (
             <>
               Save &amp; Next ({nextStep.code})
-              <ArrowRight className="size-3.5" />
+              {saveState === 'saving' ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <ArrowRight className="size-3.5" />
+              )}
             </>
           ) : (
             <>
               Complete Project
-              <CheckCircle2 className="size-3.5" />
+              {saveState === 'saving' ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="size-3.5" />
+              )}
             </>
           )}
         </Button>
