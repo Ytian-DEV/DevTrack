@@ -113,30 +113,30 @@ export function CostBenefitCalculatorTool({
       {/* KPI Cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Net Present Value (NPV)
           </p>
           <p
             className={cn(
-              'mt-1.5 font-mono text-xl font-semibold',
-              summary.npv >= 0 ? 'text-emerald-700' : 'text-red-600'
+              'mt-1.5 text-xl font-semibold tracking-tight tabular-nums',
+              summary.npv >= 0 ? 'text-[#228564]' : 'text-[#C84A4A]'
             )}
           >
             {formatCurrency(Math.round(summary.npv))}
           </p>
-          <p className="mt-1 text-[11px] text-[#6B6B68]">
+          <p className="mt-1 text-[11px] text-[#6B6B68] tabular-nums">
             Discounted at {data.discountRate}% / yr
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Payback Period
           </p>
-          <p className="mt-1.5 font-mono text-xl font-semibold text-[#1F1F1F]">
+          <p className="mt-1.5 text-xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
             {summary.payback.formatted}
           </p>
-          <p className="mt-1 font-mono text-[10px] text-[#6B6B68]">
+          <p className="mt-1 font-mono text-[10px] text-[#6B6B68] tabular-nums">
             {summary.payback.n !== undefined &&
             summary.payback.absA !== undefined &&
             summary.payback.b !== undefined
@@ -146,27 +146,27 @@ export function CostBenefitCalculatorTool({
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             5-Yr Cumulative NCF
           </p>
           <p
             className={cn(
-              'mt-1.5 font-mono text-xl font-semibold',
-              summary.totalNcf >= 0 ? 'text-[#1F1F1F]' : 'text-red-600'
+              'mt-1.5 text-xl font-semibold tracking-tight tabular-nums',
+              summary.totalNcf >= 0 ? 'text-[#1F1F1F]' : 'text-[#C84A4A]'
             )}
           >
             {formatCurrency(Math.round(summary.totalNcf))}
           </p>
-          <p className="mt-1 text-[11px] text-[#6B6B68]">
+          <p className="mt-1 text-[11px] text-[#6B6B68] tabular-nums">
             In: {formatCurrency(summary.totalInflows)} · Out: {formatCurrency(summary.totalOutflows)}
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             5-Year ROI
           </p>
-          <p className="mt-1.5 font-mono text-xl font-semibold text-[#1F1F1F]">
+          <p className="mt-1.5 text-xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
             {summary.roiPercent !== null ? `${summary.roiPercent.toFixed(1)}%` : 'N/A'}
           </p>
           <p className="mt-1 text-[11px] text-[#6B6B68]">
@@ -264,7 +264,7 @@ export function CostBenefitCalculatorTool({
               <tr>
                 <th className="w-52 px-3 py-2 font-medium">Line Item</th>
                 {YEAR_HEADERS.map((h) => (
-                  <th key={h} className="px-2 py-2 text-right font-mono font-medium">
+                  <th key={h} className="px-2 py-2 text-right font-medium tabular-nums">
                     {h}
                   </th>
                 ))}
@@ -275,7 +275,7 @@ export function CostBenefitCalculatorTool({
             <tbody className="divide-y divide-[#E5E5E3]">
               {/* Inflows Section Header */}
               <tr className="bg-[#F7F7F5]">
-                <td colSpan={8} className="border-l-[3px] border-l-[#228564] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider">
+                <td colSpan={8} className="border-l-[3px] border-l-[#228564] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider">
                   <span className="inline-block rounded bg-[#228564] px-2 py-0.5 text-white">Inflows</span>
                 </td>
               </tr>
@@ -297,7 +297,7 @@ export function CostBenefitCalculatorTool({
                         onChange={(e) =>
                           updateRowYear('inflows', row.id, idx, Number(e.target.value) || 0)
                         }
-                        className="h-7 border-[#E5E5E3] text-right font-mono text-xs"
+                        className="h-7 border-[#E5E5E3] text-right font-mono text-xs tabular-nums"
                       />
                     </td>
                   ))}
@@ -330,7 +330,7 @@ export function CostBenefitCalculatorTool({
 
               {/* Outflows Section Header */}
               <tr className="bg-[#F7F7F5]">
-                <td colSpan={8} className="border-l-[3px] border-l-[#C44B65] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider">
+                <td colSpan={8} className="border-l-[3px] border-l-[#C44B65] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider">
                   <span className="inline-block rounded bg-[#C44B65] px-2 py-0.5 text-white">Outflows</span>
                 </td>
               </tr>
@@ -352,7 +352,7 @@ export function CostBenefitCalculatorTool({
                         onChange={(e) =>
                           updateRowYear('outflows', row.id, idx, Number(e.target.value) || 0)
                         }
-                        className="h-7 border-[#E5E5E3] text-right font-mono text-xs"
+                        className="h-7 border-[#E5E5E3] text-right font-mono text-xs tabular-nums"
                       />
                     </td>
                   ))}
@@ -393,13 +393,13 @@ export function CostBenefitCalculatorTool({
               <tr>
                 <th className="w-52 px-3 py-2 text-left font-medium">Calculated Metric</th>
                 {summary.yearly.map((y) => (
-                  <th key={y.year} className="px-2 py-2 font-mono font-medium">
+                  <th key={y.year} className="px-2 py-2 font-medium tabular-nums">
                     {y.label}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E3] font-mono">
+            <tbody className="divide-y divide-[#E5E5E3] font-mono tabular-nums">
               <tr>
                 <td className="px-3 py-2 text-left font-sans font-medium text-[#1F1F1F]">
                   Net Cash Flow (NCF)

@@ -128,7 +128,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 capitalize text-[#1F1F1F]">
               Lifecycle: {project.lifecycle_model.replace('_', '-')}
             </span>
-            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 text-[#1F1F1F]">
+            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 tabular-nums text-[#1F1F1F]">
               Completion: {progress.percentage}% ({progress.completedCount}/{progress.totalCount})
             </span>
           </div>
@@ -143,7 +143,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
 
         {/* Phases Summary */}
         <section className="mt-8 space-y-6">
-          <h2 className="text-lg font-semibold text-[#1F1F1F]">
+          <h2 className="text-lg font-semibold tracking-tight text-[#1F1F1F]">
             1. SDLC Phase Deliverables (Phases 0–8)
           </h2>
 
@@ -192,7 +192,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
 
         {/* Requirements Register */}
         <section className="mt-8 break-inside-avoid">
-          <h2 className="mb-3 text-lg font-semibold text-[#1F1F1F]">
+          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">
             2. Requirements Register ({requirements.length})
           </h2>
           {requirements.length === 0 ? (
@@ -230,7 +230,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
 
         {/* WBS Tasks */}
         <section className="mt-8 break-inside-avoid">
-          <h2 className="mb-3 text-lg font-semibold text-[#1F1F1F]">
+          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">
             3. WBS &amp; Agile Tasks ({wbsTasks.length})
           </h2>
           {wbsTasks.length === 0 ? (
@@ -254,12 +254,12 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
                     </td>
                     <td className="border border-[#E5E5E3] px-2.5 py-1.5">{t.title}</td>
                     <td className="border border-[#E5E5E3] px-2.5 py-1.5">{t.kanban_status}</td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono text-[11px]">
+                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono text-[11px] tabular-nums">
                       {t.start_date || t.end_date
                         ? `${t.start_date ?? '?'} → ${t.end_date ?? '?'}`
                         : '—'}
                     </td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 text-right font-mono">
+                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 text-right font-mono tabular-nums">
                       {t.story_points ?? 0}
                     </td>
                   </tr>
@@ -271,7 +271,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
 
         {/* RTM */}
         <section className="mt-8 break-inside-avoid">
-          <h2 className="mb-3 text-lg font-semibold text-[#1F1F1F]">
+          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">
             4. Requirements Traceability Matrix (RTM)
           </h2>
           {reqsToTrace.length === 0 ? (
@@ -309,7 +309,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
 
         {/* Defects */}
         <section className="mt-8 break-inside-avoid">
-          <h2 className="mb-3 text-lg font-semibold text-[#1F1F1F]">
+          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">
             5. Defect Register (RPN Sorted) &amp; Change Log ({changeLogs.length})
           </h2>
           {sortedDefects.length === 0 ? (
@@ -332,10 +332,10 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
                       {d.defect_code}
                     </td>
                     <td className="border border-[#E5E5E3] px-2.5 py-1.5">{d.title}</td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono">
+                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono tabular-nums">
                       {d.severity}×{d.likelihood}×{d.repeatability}
                     </td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono font-semibold">
+                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono font-semibold tabular-nums">
                       {d.rpn}
                     </td>
                     <td className="border border-[#E5E5E3] px-2.5 py-1.5">{d.status}</td>

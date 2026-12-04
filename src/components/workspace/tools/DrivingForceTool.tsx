@@ -229,7 +229,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                 >
                   {quad.label}
                 </Label>
-                <span className="font-mono text-[10px] text-[#6B6B68]">{quad.tag}</span>
+                <span className="text-[10px] font-medium text-[#6B6B68]">{quad.tag}</span>
               </div>
               <Textarea
                 id={`swot-${quad.key}`}
@@ -257,7 +257,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
           <div className="flex items-center gap-2">
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium',
+                'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums',
                 totalWeight === 100 ? MATTE_BADGE.emerald : MATTE_BADGE.amber
               )}
             >
@@ -269,7 +269,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
               Weights: {totalWeight}%
             </span>
 
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1F1F1F]">
+            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F1F1F] tabular-nums">
               Total: {weightedTotal.toFixed(1)} / 100
             </span>
           </div>
@@ -310,7 +310,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                             weight: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                           })
                         }
-                        className="h-8 border-[#E5E5E3] font-mono text-xs"
+                        className="h-8 border-[#E5E5E3] font-mono text-xs tabular-nums"
                       />
                     </td>
                     <td className="px-3 py-2">
@@ -324,10 +324,10 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                             score: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                           })
                         }
-                        className="h-8 border-[#E5E5E3] font-mono text-xs"
+                        className="h-8 border-[#E5E5E3] font-mono text-xs tabular-nums"
                       />
                     </td>
-                    <td className="px-3 py-2 text-right font-mono font-medium text-[#1F1F1F]">
+                    <td className="px-3 py-2 text-right font-mono font-medium text-[#1F1F1F] tabular-nums">
                       {weighted.toFixed(1)}
                     </td>
                     <td className="px-2 py-2 text-right">

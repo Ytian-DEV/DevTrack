@@ -67,7 +67,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
             <Flag className="size-4 text-rose-600" />
             1. Closure Checklist
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
             {checkedCount} / {CLOSURE_ITEMS.length}
           </span>
         </div>
@@ -123,7 +123,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
               type="date"
               value={data.signOffDate}
               onChange={(e) => onChange({ ...data, signOffDate: e.target.value })}
-              className="h-8 border-[#E5E5E3] font-mono text-xs"
+              className="h-8 border-[#E5E5E3] font-mono text-xs tabular-nums"
             />
           </div>
         </div>

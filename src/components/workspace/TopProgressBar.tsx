@@ -97,7 +97,7 @@ export const TopProgressBar = memo(function TopProgressBar({
                 className="size-7 shrink-0 rounded-md border border-[#E5E5E3] bg-[#F7F7F5] object-cover"
               />
             ) : (
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-[#E5E5E3] bg-[#F7F7F5] font-mono text-[11px] font-semibold text-[#1F1F1F]">
+              <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-[#E5E5E3] bg-[#F7F7F5] text-[11px] font-semibold text-[#1F1F1F]">
                 {initials || 'DT'}
               </div>
             )}
@@ -154,10 +154,10 @@ export const TopProgressBar = memo(function TopProgressBar({
                   style={{ width: `${progress.percentage}%` }}
                 />
               </div>
-              <span className="font-mono text-xs font-medium text-[#1F1F1F] tabular-nums">
+              <span className="text-xs font-semibold text-[#1F1F1F] tabular-nums">
                 {progress.percentage}%
               </span>
-              <span className="font-mono text-[11px] text-[#6B6B68] tabular-nums">
+              <span className="text-[11px] text-[#6B6B68] tabular-nums">
                 ({progress.completedCount}/{progress.totalCount})
               </span>
             </div>

@@ -324,34 +324,34 @@ export function TestCaseRtmTool({
       {/* RTM Metrics Strip */}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Test Coverage
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-[#1F1F1F]">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
             {rtmStats.coveragePct}%
           </p>
-          <p className="mt-0.5 text-[11px] text-[#6B6B68]">
+          <p className="mt-0.5 text-[11px] text-[#6B6B68] tabular-nums">
             {rtmStats.coveredCount} of {rtmStats.totalReqs} covered
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Pass Rate
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-emerald-700">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#228564] tabular-nums">
             {rtmStats.passRatePct}%
           </p>
-          <p className="mt-0.5 text-[11px] text-[#6B6B68]">
+          <p className="mt-0.5 text-[11px] text-[#6B6B68] tabular-nums">
             {rtmStats.passed} of {rtmStats.totalCases} passed
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Test Cases
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-[#1F1F1F]">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
             {rtmStats.totalCases}
           </p>
           <p className="mt-0.5 text-[11px] text-[#6B6B68]">

@@ -143,7 +143,7 @@ export function MaintenanceChangelogTool({
                   type="date"
                   value={rel.releaseDate}
                   onChange={(e) => updateRelease(rel.id, { releaseDate: e.target.value })}
-                  className="h-8 w-40 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                  className="h-8 w-40 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs tabular-nums"
                 />
                 <button
                   type="button"

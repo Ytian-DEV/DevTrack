@@ -51,7 +51,7 @@ export function ProjectCard({ project, steps }: ProjectCardProps) {
                 className="size-10 shrink-0 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5] object-cover"
               />
             ) : (
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-[#E5E5E3] bg-[#F7F7F5] font-mono text-xs font-semibold text-[#1F1F1F]">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-[#E5E5E3] bg-[#F7F7F5] text-xs font-semibold text-[#1F1F1F]">
                 {initials || 'DT'}
               </div>
             )}
@@ -126,10 +126,10 @@ export function ProjectCard({ project, steps }: ProjectCardProps) {
 
       <div className="mt-5 border-t border-[#E5E5E3] pt-3.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-medium text-[#1F1F1F]">
+          <span className="font-medium text-[#1F1F1F] tabular-nums">
             {progress.percentage}% complete
           </span>
-          <span className="font-mono text-[11px] text-[#6B6B68]">
+          <span className="font-mono text-[11px] text-[#6B6B68] tabular-nums">
             {progress.completedCount}/{progress.totalCount} steps · {formattedUpdated}
           </span>
         </div>

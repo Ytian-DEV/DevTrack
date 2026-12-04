@@ -93,7 +93,7 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
                     : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
-                <span className="font-mono text-[10px] text-[#6B6B68]">{opt.badge}</span>
+                <span className="text-[10px] font-medium text-[#6B6B68]">{opt.badge}</span>
                 <span className="mt-1 text-xs font-semibold text-[#1F1F1F]">{opt.title}</span>
                 <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B68]">
                   {opt.description}

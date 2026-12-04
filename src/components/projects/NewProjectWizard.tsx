@@ -305,7 +305,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                   </span>
                   <span
                     className={cn(
-                      'rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium',
+                      'rounded-full border px-2 py-0.5 text-[10px] font-medium',
                       option.value === 'full_se'
                         ? MATTE_BADGE.indigo
                         : 'border-[#E5E5E3] bg-[#FFFFFF] text-[#6B6B68]'

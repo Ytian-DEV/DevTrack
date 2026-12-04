@@ -67,47 +67,47 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
       {/* KPI Summary Cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Function Points
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-[#1F1F1F]">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
             {result.adjustedFp.toFixed(1)}
           </p>
-          <p className="mt-1 font-mono text-[11px] text-[#6B6B68]">
+          <p className="mt-1 font-mono text-[11px] text-[#6B6B68] tabular-nums">
             UFP {result.ufp.toFixed(1)} × VAF {result.vaf.toFixed(2)}
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Effort (Hours)
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-violet-700">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#7A5AC8] tabular-nums">
             {Math.round(result.personHours)} h
           </p>
-          <p className="mt-1 text-[11px] text-[#6B6B68]">
+          <p className="mt-1 text-[11px] text-[#6B6B68] tabular-nums">
             {data.hoursPerFp} hrs / FP
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Person-Days
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-[#1F1F1F]">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
             {result.personDays.toFixed(1)} d
           </p>
-          <p className="mt-1 text-[11px] text-[#6B6B68]">8 hrs / day</p>
+          <p className="mt-1 text-[11px] text-[#6B6B68] tabular-nums">8 hrs / day</p>
         </div>
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Person-Months
           </p>
-          <p className="mt-1.5 font-mono text-2xl font-semibold text-[#1F1F1F]">
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
             {result.personMonths.toFixed(2)} pm
           </p>
-          <p className="mt-1 font-mono text-[11px] text-[#6B6B68]">
+          <p className="mt-1 font-mono text-[11px] text-[#6B6B68] tabular-nums">
             COCOMO: {result.cocomoMonths.toFixed(2)} pm
           </p>
         </div>
@@ -142,12 +142,12 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
             <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
               <tr>
                 <th className="px-3 py-2 font-medium">Component</th>
-                <th className="w-24 px-2 py-2 text-right font-mono font-medium">Opt (O)</th>
-                <th className="w-24 px-2 py-2 text-right font-mono font-medium">Likely (M)</th>
-                <th className="w-24 px-2 py-2 text-right font-mono font-medium">Pess (P)</th>
-                <th className="w-24 px-2 py-2 text-right font-mono font-medium">Exp</th>
+                <th className="w-24 px-2 py-2 text-right font-medium tabular-nums">Opt (O)</th>
+                <th className="w-24 px-2 py-2 text-right font-medium tabular-nums">Likely (M)</th>
+                <th className="w-24 px-2 py-2 text-right font-medium tabular-nums">Pess (P)</th>
+                <th className="w-24 px-2 py-2 text-right font-medium tabular-nums">Exp</th>
                 <th className="w-36 px-3 py-2 font-medium">Complexity</th>
-                <th className="w-24 px-3 py-2 text-right font-mono font-medium">Row UFP</th>
+                <th className="w-24 px-3 py-2 text-right font-medium tabular-nums">Row UFP</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E5E5E3]">
@@ -168,7 +168,7 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
                         onChange={(e) =>
                           updateRow(row.key, { optimistic: Math.max(0, Number(e.target.value) || 0) })
                         }
-                        className="h-8 border-[#E5E5E3] text-right font-mono text-xs"
+                        className="h-8 border-[#E5E5E3] text-right font-mono text-xs tabular-nums"
                       />
                     </td>
                     <td className="px-2 py-2.5">
@@ -179,7 +179,7 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
                         onChange={(e) =>
                           updateRow(row.key, { likely: Math.max(0, Number(e.target.value) || 0) })
                         }
-                        className="h-8 border-[#E5E5E3] text-right font-mono text-xs"
+                        className="h-8 border-[#E5E5E3] text-right font-mono text-xs tabular-nums"
                       />
                     </td>
                     <td className="px-2 py-2.5">
@@ -190,10 +190,10 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
                         onChange={(e) =>
                           updateRow(row.key, { pessimistic: Math.max(0, Number(e.target.value) || 0) })
                         }
-                        className="h-8 border-[#E5E5E3] text-right font-mono text-xs"
+                        className="h-8 border-[#E5E5E3] text-right font-mono text-xs tabular-nums"
                       />
                     </td>
-                    <td className="px-2 py-2.5 text-right font-mono text-[#6B6B68]">
+                    <td className="px-2 py-2.5 text-right font-mono text-[#6B6B68] tabular-nums">
                       {calc.expectedCount.toFixed(1)}
                     </td>
                     <td className="px-3 py-2.5">
@@ -211,7 +211,7 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
                         </SelectContent>
                       </Select>
                     </td>
-                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-[#1F1F1F]">
+                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-[#1F1F1F] tabular-nums">
                       {calc.ufp.toFixed(1)}
                     </td>
                   </tr>
@@ -248,7 +248,7 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
                   tdi: Math.max(0, Math.min(70, Number(e.target.value) || 0)),
                 })
               }
-              className="h-9 border-[#E5E5E3] font-mono text-xs"
+              className="h-9 border-[#E5E5E3] font-mono text-xs tabular-nums"
             />
           </div>
 
@@ -268,7 +268,7 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
                   hoursPerFp: Math.max(1, Number(e.target.value) || 8),
                 })
               }
-              className="h-9 border-[#E5E5E3] font-mono text-xs"
+              className="h-9 border-[#E5E5E3] font-mono text-xs tabular-nums"
             />
           </div>
 
@@ -307,12 +307,12 @@ export function FpaEstimatorTool({ value, onChange }: FpaEstimatorToolProps) {
                   locPerFp: Math.max(10, Number(e.target.value) || 53),
                 })
               }
-              className="h-9 border-[#E5E5E3] font-mono text-xs"
+              className="h-9 border-[#E5E5E3] font-mono text-xs tabular-nums"
             />
           </div>
         </div>
 
-        <div className="mt-4 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5] p-3 font-mono text-xs text-[#1F1F1F]">
+        <div className="mt-4 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5] p-3 font-mono text-xs text-[#1F1F1F] tabular-nums">
           COCOMO Formula: E = {result.cocomoA} × ({result.kloc.toFixed(2)} KLOC) ^ {result.cocomoB} ={' '}
           <strong>{result.cocomoMonths.toFixed(2)} Person-Months</strong> ({Math.round(result.cocomoDays)} days ·{' '}
           {Math.round(result.cocomoHours)} hrs)

@@ -89,7 +89,7 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
             <Puzzle className="size-4" />
             1. Design Patterns (GoF)
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
             {data.patterns.length} selected
           </span>
         </div>
@@ -99,7 +99,7 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
             <div key={group.category} className="space-y-2">
               <span
                 className={cn(
-                  'inline-block rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold',
+                  'inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold',
                   group.badgeClass
                 )}
               >

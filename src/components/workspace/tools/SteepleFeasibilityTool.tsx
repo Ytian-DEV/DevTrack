@@ -222,7 +222,7 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
             <Globe2 className="size-4" />
             1. STEEPLE Analysis
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
             {riskCount} Risk
           </span>
         </div>
@@ -285,7 +285,7 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
             <ShieldAlert className="size-4" />
             2. Feasibility (6 Areas)
           </h3>
-          <span className={cn('rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium', MATTE_BADGE.emerald)}>
+          <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums', MATTE_BADGE.emerald)}>
             {feasibleCount} / 6 Feasible
           </span>
         </div>

@@ -94,7 +94,7 @@ export const PhaseSidebar = memo(function PhaseSidebar({
   return (
     <aside className="flex h-full flex-col border-r border-[#E4E4DF] bg-[#F3F3EF]">
       <div className="border-b border-[#E4E4DF] px-4 py-3">
-        <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
           Phases 0–8
         </p>
       </div>
@@ -148,7 +148,7 @@ export const PhaseSidebar = memo(function PhaseSidebar({
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
-                    <span className="font-mono text-[10px] text-[#6B6B68]">
+                    <span className="text-[11px] font-medium text-[#6B6B68] tabular-nums">
                       {phaseStats.done}/{phaseStats.total}
                     </span>
                     {!unlocked ? (
@@ -212,7 +212,7 @@ export const PhaseSidebar = memo(function PhaseSidebar({
                 <p className="text-[11px] text-[#6B6B68]">ISO 25010 &amp; Ethics</p>
               </div>
             </div>
-            <span className="rounded-full border border-[#E4E4DF] bg-[#F6F6F3] px-2 py-0.5 font-mono text-[10px] font-medium text-[#1F1F1F]">
+            <span className="rounded-full border border-[#E4E4DF] bg-[#F6F6F3] px-2 py-0.5 text-[10px] font-medium text-[#1F1F1F] tabular-nums">
               {checkedCompass}/{totalCompass}
             </span>
           </div>

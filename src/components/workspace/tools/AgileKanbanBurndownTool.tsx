@@ -390,32 +390,32 @@ export function AgileKanbanBurndownTool({
       {/* KPI Strip */}
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Total Points
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-[#1F1F1F]">{totalPoints}</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">{totalPoints}</p>
         </div>
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Completed
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-emerald-700">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#228564] tabular-nums">
             {completedPoints}
           </p>
         </div>
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Remaining
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-amber-700">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#A86A24] tabular-nums">
             {remainingPoints}
           </p>
         </div>
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Velocity
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-[#1F1F1F]">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
             {completionPct}%
           </p>
         </div>
@@ -561,7 +561,7 @@ export function AgileKanbanBurndownTool({
                       >
                         {col.label}
                       </span>
-                      <span className="font-mono text-[10px] text-[#6B6B68]">
+                      <span className="text-[11px] font-medium text-[#6B6B68] tabular-nums">
                         {colTasks.length} · {colPoints} pts
                       </span>
                     </div>
@@ -582,7 +582,7 @@ export function AgileKanbanBurndownTool({
                                 {task.wbs_code}
                               </span>
                               <div className="flex items-center gap-1">
-                                <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-1.5 py-0.5 font-mono text-[10px] text-[#1F1F1F]">
+                                <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-1.5 py-0.5 text-[10px] font-medium text-[#1F1F1F] tabular-nums">
                                   {task.story_points ?? 0} pts
                                 </span>
                                 <button
@@ -606,7 +606,7 @@ export function AgileKanbanBurndownTool({
                             </p>
 
                             {(task.assignee || task.end_date) && (
-                              <p className="mt-2 font-mono text-[10px] text-[#6B6B68]">
+                              <p className="mt-2 font-mono text-[10px] text-[#6B6B68] tabular-nums">
                                 {task.assignee ? `${task.assignee}` : ''}
                                 {task.assignee && task.end_date ? ' · ' : ''}
                                 {task.end_date ?? ''}

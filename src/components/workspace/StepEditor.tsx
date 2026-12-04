@@ -849,7 +849,7 @@ export function StepEditor({
                 Inputs
               </h3>
               {mode === 'full_se' && (
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-indigo-700">
+                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#5562CE]">
                   <Lock className="size-3" />
                   Strict Gating
                 </span>
@@ -942,7 +942,7 @@ export function StepEditor({
                           <span className="text-red-500">*</span>
                         )}
                       </Label>
-                      <span className="font-mono text-[11px] text-[#6B6B68]">
+                      <span className="text-[11px] font-medium text-[#6B6B68] tabular-nums">
                         {selectedItems.length}/{field.options.length}
                       </span>
                     </div>

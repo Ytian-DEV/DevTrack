@@ -137,7 +137,7 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
                     : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
-                <span className="font-mono text-[10px] text-[#6B6B68]">{opt.subtitle}</span>
+                <span className="text-[10px] font-medium text-[#6B6B68]">{opt.subtitle}</span>
                 <span className="mt-1 text-xs font-semibold text-[#1F1F1F]">{opt.title}</span>
                 <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B68]">
                   {opt.description}
@@ -155,7 +155,7 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
             <Layers className="size-4" />
             2. Normalization (1NF–5NF)
           </h3>
-          <span className={cn('rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium', MATTE_BADGE.cyan)}>
+          <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums', MATTE_BADGE.cyan)}>
             {checkedCount} / 6
           </span>
         </div>

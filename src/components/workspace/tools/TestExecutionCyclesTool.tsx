@@ -110,7 +110,7 @@ export function TestExecutionCyclesTool({
           <RefreshCw className="size-4" />
           Test Cycles
         </h3>
-        <span className={cn('rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium', MATTE_BADGE.emerald)}>
+        <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums', MATTE_BADGE.emerald)}>
           {passedCount} / {cycles.length} passed
         </span>
       </div>
@@ -142,7 +142,7 @@ export function TestExecutionCyclesTool({
                   type="date"
                   value={cycle.executedDate}
                   onChange={(e) => updateCycle(cycle.key, { executedDate: e.target.value })}
-                  className="h-8 w-36 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                  className="h-8 w-36 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs tabular-nums"
                 />
                 <Select
                   value={cycle.status}

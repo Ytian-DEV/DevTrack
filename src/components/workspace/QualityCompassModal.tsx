@@ -74,7 +74,7 @@ export function QualityCompassModal({
                 Quality Compass
               </DialogTitle>
             </div>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-xs text-[#1F1F1F]">
+            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-xs font-medium text-[#1F1F1F] tabular-nums">
               {checkedItems}/{totalItems}
             </span>
           </div>
@@ -85,11 +85,11 @@ export function QualityCompassModal({
 
         <Tabs defaultValue="iso" className="mt-2">
           <TabsList className="grid w-full grid-cols-2 bg-[#F7F7F5]">
-            <TabsTrigger value="iso" className="text-xs">
+            <TabsTrigger value="iso" className="text-xs tabular-nums">
               ISO/IEC 25010:2023 ({QUALITY_ISO_ATTRIBUTES.filter((i) => isoMap[i.id]).length}/
               {QUALITY_ISO_ATTRIBUTES.length})
             </TabsTrigger>
-            <TabsTrigger value="ethics" className="text-xs">
+            <TabsTrigger value="ethics" className="text-xs tabular-nums">
               Ethics &amp; Privacy ({QUALITY_ETHICS_CHECKS.filter((i) => ethicsMap[i.id]).length}/
               {QUALITY_ETHICS_CHECKS.length})
             </TabsTrigger>

@@ -286,7 +286,7 @@ export function DefectRpnTrackerTool({
             <BarChart3 className="size-4" />
             Defect Severity (Pareto)
           </h3>
-          <div className="flex items-center gap-2 font-mono text-[11px]">
+          <div className="flex items-center gap-2 text-[11px] font-medium tabular-nums">
             <span className={cn('rounded-full border px-2.5 py-0.5', MATTE_BADGE.red)}>
               {openCount} Open
             </span>
@@ -396,7 +396,7 @@ export function DefectRpnTrackerTool({
         >
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-[#1F1F1F]">Log Defect</p>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1F1F1F]">
+            <span className="rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F1F1F] tabular-nums">
               Preview RPN: {previewRpn}
             </span>
           </div>
@@ -535,7 +535,7 @@ export function DefectRpnTrackerTool({
                 <th className="w-24 px-3 py-2 font-medium">Bug ID</th>
                 <th className="px-3 py-2 font-medium">Title &amp; Reproduction Steps</th>
                 <th className="w-24 px-3 py-2 font-medium">Test Case</th>
-                <th className="w-28 px-3 py-2 font-mono font-medium">S × L × R</th>
+                <th className="w-28 px-3 py-2 font-medium">S × L × R</th>
                 <th className="w-28 px-3 py-2 font-medium">RPN Priority</th>
                 <th className="w-32 px-3 py-2 font-medium">Status</th>
                 <th className="w-10 px-2 py-2" />
@@ -569,13 +569,13 @@ export function DefectRpnTrackerTool({
                       <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68]">
                         {linkedTc?.test_code ?? '—'}
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68]">
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68] tabular-nums">
                         {bug.severity} × {bug.likelihood} × {bug.repeatability}
                       </td>
                       <td className="px-3 py-2.5">
                         <span
                           className={cn(
-                            'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold',
+                            'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums',
                             priority.cls
                           )}
                         >

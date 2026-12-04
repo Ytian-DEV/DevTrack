@@ -99,8 +99,8 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
             UI/UX Audit
           </h3>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-2xl font-semibold text-[#1F1F1F]">{scorePct}%</span>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#6B6B68]">
+            <span className="text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">{scorePct}%</span>
+            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#6B6B68] tabular-nums">
               {checkedCount}/{ALL_AUDIT_ITEMS.length} passed
             </span>
           </div>

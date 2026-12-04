@@ -117,12 +117,12 @@ export default function HomePage() {
           <section className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-[#E4E4DF] border-t-[3px] border-t-[#1F1F1F] bg-[#FFFFFF] p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <span className="rounded-md border border-[#E4E4DF] bg-[#F3F3EF] px-2.5 py-0.5 font-mono text-xs font-medium text-[#1F1F1F]">
+                <span className="rounded-md border border-[#E4E4DF] bg-[#F3F3EF] px-2.5 py-0.5 text-xs font-medium text-[#1F1F1F]">
                   Soft Gating
                 </span>
                 <FileText className="size-4 text-[#6B6B68]" />
               </div>
-              <h2 className="mt-3 text-lg font-semibold text-[#1F1F1F]">Solo / Indie</h2>
+              <h2 className="mt-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">Solo / Indie</h2>
               <p className="mt-1 text-sm text-[#6B6B68]">
                 Jump to any phase freely or skip steps that don&apos;t apply.
               </p>
@@ -130,12 +130,12 @@ export default function HomePage() {
 
             <div className="rounded-xl border border-[#E4E4DF] border-t-[3px] border-t-[#5562CE] bg-[#FFFFFF] p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <span className={cn('rounded-md border px-2.5 py-0.5 font-mono text-xs font-medium', MATTE_BADGE.indigo)}>
+                <span className={cn('rounded-md border px-2.5 py-0.5 text-xs font-medium', MATTE_BADGE.indigo)}>
                   Strict Gating
                 </span>
                 <Lock className="size-4 text-[#5562CE]" />
               </div>
-              <h2 className="mt-3 text-lg font-semibold text-[#1F1F1F]">Full SE Standard</h2>
+              <h2 className="mt-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">Full SE Standard</h2>
               <p className="mt-1 text-sm text-[#6B6B68]">
                 Phases unlock in order once deliverables are logged.
               </p>
@@ -144,7 +144,7 @@ export default function HomePage() {
 
           <section className="mt-12">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-[#1F1F1F]">9 Phases</h2>
+              <h2 className="text-lg font-semibold tracking-tight text-[#1F1F1F]">9 Phases</h2>
               <div className="hidden items-center gap-1.5 text-xs text-[#6B6B68] sm:flex">
                 <ShieldCheck className="size-4 text-[#228564]" />
                 <span>ISO 25010 + Ethics</span>
@@ -171,7 +171,7 @@ export default function HomePage() {
                         <span className="size-1.5 rounded-full bg-white/80" />
                         {phase.code}
                       </span>
-                      <span className="font-mono text-[11px] text-[#6B6B68]">
+                      <span className="text-[11px] font-medium text-[#6B6B68] tabular-nums">
                         {phase.steps.length} steps
                       </span>
                     </div>

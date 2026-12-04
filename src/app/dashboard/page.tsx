@@ -107,7 +107,7 @@ async function DashboardContent() {
               Projects
             </h1>
             {projects.length > 0 && (
-              <span className="rounded-full border border-[#E4E4DF] bg-[#FFFFFF] px-2.5 py-0.5 font-mono text-[11px] text-[#52524E] shadow-2xs">
+              <span className="rounded-full border border-[#E4E4DF] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-medium text-[#52524E] tabular-nums shadow-2xs">
                 {projects.length} total · {avgCompletion}% avg
               </span>
             )}
@@ -146,7 +146,7 @@ async function DashboardContent() {
               <div className="mx-auto flex size-12 items-center justify-center rounded-xl border border-[#E4E4DF] bg-[#F3F3EF]">
                 <FolderKanban className="size-5 text-[#1F1F1F]" />
               </div>
-              <h2 className="mt-4 text-lg font-semibold text-[#1F1F1F]">
+              <h2 className="mt-4 text-lg font-semibold tracking-tight text-[#1F1F1F]">
                 No projects yet
               </h2>
               <p className="mt-1.5 text-sm text-[#6B6B68]">

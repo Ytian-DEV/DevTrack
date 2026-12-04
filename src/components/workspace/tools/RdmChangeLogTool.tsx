@@ -207,7 +207,7 @@ export function RdmChangeLogTool({
             <FileCheck2 className="size-4" />
             1. RDM Checklist
           </h3>
-          <span className={cn('rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium', MATTE_BADGE.indigo)}>
+          <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums', MATTE_BADGE.indigo)}>
             {data.completedSteps.length} / {RDM_STEPS.length}
           </span>
         </div>
@@ -284,7 +284,7 @@ export function RdmChangeLogTool({
             <History className="size-4" />
             2. Change Log
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
             {logs.length} entries
           </span>
         </div>
@@ -391,7 +391,7 @@ export function RdmChangeLogTool({
                     <td className="px-3 py-2.5 text-[11px] text-[#6B6B68]">
                       {entry.approved_by || '—'}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[10px] text-[#6B6B68]">
+                    <td className="px-3 py-2.5 font-mono text-[10px] text-[#6B6B68] tabular-nums">
                       {new Date(entry.created_at).toLocaleDateString('en-US', {
                         month: 'short',
                         day: 'numeric',
