@@ -1,6 +1,8 @@
 import { ALL_STEPS, SDLC_PHASES, type StepDefinition } from '@/lib/sdlc/phases';
 import type { ProjectMode, ProjectStep, StepDataPayload, StepStatus } from '@/types/database';
 
+export type StepStatusRecord = Pick<ProjectStep, 'step_key' | 'status'>;
+
 export function isStepDoneForMode(status: StepStatus | undefined, mode: ProjectMode): boolean {
   if (!status) return false;
   if (mode === 'solo') {
@@ -12,7 +14,7 @@ export function isStepDoneForMode(status: StepStatus | undefined, mode: ProjectM
 export function isPhaseUnlocked(
   phaseNumber: number,
   mode: ProjectMode,
-  stepsByKey: Record<string, ProjectStep>
+  stepsByKey: Record<string, StepStatusRecord>
 ): boolean {
   if (mode === 'solo' || phaseNumber <= 0) {
     return true;
@@ -36,7 +38,7 @@ export function isPhaseUnlocked(
 export function getBlockingPhaseNumber(
   phaseNumber: number,
   mode: ProjectMode,
-  stepsByKey: Record<string, ProjectStep>
+  stepsByKey: Record<string, StepStatusRecord>
 ): number | null {
   if (mode === 'solo' || phaseNumber <= 0) return null;
   for (let prevPhase = 0; prevPhase < phaseNumber; prevPhase += 1) {
@@ -494,10 +496,10 @@ export interface ProjectProgressSummary {
 }
 
 export function computeProjectProgress(
-  steps: ProjectStep[],
+  steps: StepStatusRecord[],
   mode: ProjectMode
 ): ProjectProgressSummary {
-  const stepsByKey: Record<string, ProjectStep> = {};
+  const stepsByKey: Record<string, StepStatusRecord> = {};
   for (const step of steps) {
     stepsByKey[step.step_key] = step;
   }
@@ -547,7 +549,7 @@ export function computeProjectProgress(
 
 export function computePhaseProgress(
   phaseNumber: number,
-  stepsByKey: Record<string, ProjectStep>,
+  stepsByKey: Record<string, StepStatusRecord>,
   mode: ProjectMode
 ): { done: number; total: number; isComplete: boolean } {
   const phase = SDLC_PHASES.find((p) => p.number === phaseNumber);

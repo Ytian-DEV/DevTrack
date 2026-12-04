@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   AlertCircle,
   ArrowLeft,
@@ -36,31 +37,120 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
-import { AgileKanbanBurndownTool } from '@/components/workspace/tools/AgileKanbanBurndownTool';
-import { AnalysisModelsTool } from '@/components/workspace/tools/AnalysisModelsTool';
-import { ArchitectureDesignTool } from '@/components/workspace/tools/ArchitectureDesignTool';
-import { ClosurePostmortemTool } from '@/components/workspace/tools/ClosurePostmortemTool';
-import { ComponentDesignTool } from '@/components/workspace/tools/ComponentDesignTool';
-import { CostBenefitCalculatorTool } from '@/components/workspace/tools/CostBenefitCalculatorTool';
-import { DataDesignTool } from '@/components/workspace/tools/DataDesignTool';
-import { DefectRpnTrackerTool } from '@/components/workspace/tools/DefectRpnTrackerTool';
-import { DefensiveCicdTool } from '@/components/workspace/tools/DefensiveCicdTool';
-import { DrivingForceTool } from '@/components/workspace/tools/DrivingForceTool';
-import { FpaEstimatorTool } from '@/components/workspace/tools/FpaEstimatorTool';
-import { MaintenanceBacklogTool } from '@/components/workspace/tools/MaintenanceBacklogTool';
-import { MaintenanceChangelogTool } from '@/components/workspace/tools/MaintenanceChangelogTool';
-import { PitchDeckTool } from '@/components/workspace/tools/PitchDeckTool';
-import { RdmChangeLogTool } from '@/components/workspace/tools/RdmChangeLogTool';
-import { RequirementsMappingTool } from '@/components/workspace/tools/RequirementsMappingTool';
-import { RolloutDocsTool } from '@/components/workspace/tools/RolloutDocsTool';
-import { ScopeStatementTool } from '@/components/workspace/tools/ScopeStatementTool';
-import { StakeholdersSurveyTool } from '@/components/workspace/tools/StakeholdersSurveyTool';
-import { SteepleFeasibilityTool } from '@/components/workspace/tools/SteepleFeasibilityTool';
-import { TestCaseRtmTool } from '@/components/workspace/tools/TestCaseRtmTool';
-import { TestExecutionCyclesTool } from '@/components/workspace/tools/TestExecutionCyclesTool';
-import { UiUxAuditTool } from '@/components/workspace/tools/UiUxAuditTool';
-import { WbsGanttTool } from '@/components/workspace/tools/WbsGanttTool';
+
+function ToolLoadingSkeleton() {
+  return (
+    <div className="space-y-4">
+      <div className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+        <Skeleton className="h-5 w-44" />
+        <Skeleton className="h-24 w-full" />
+      </div>
+      <div className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+        <Skeleton className="h-5 w-36" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    </div>
+  );
+}
+
+const AgileKanbanBurndownTool = dynamic(
+  () => import('@/components/workspace/tools/AgileKanbanBurndownTool').then((m) => m.AgileKanbanBurndownTool),
+  { loading: ToolLoadingSkeleton }
+);
+const AnalysisModelsTool = dynamic(
+  () => import('@/components/workspace/tools/AnalysisModelsTool').then((m) => m.AnalysisModelsTool),
+  { loading: ToolLoadingSkeleton }
+);
+const ArchitectureDesignTool = dynamic(
+  () => import('@/components/workspace/tools/ArchitectureDesignTool').then((m) => m.ArchitectureDesignTool),
+  { loading: ToolLoadingSkeleton }
+);
+const ClosurePostmortemTool = dynamic(
+  () => import('@/components/workspace/tools/ClosurePostmortemTool').then((m) => m.ClosurePostmortemTool),
+  { loading: ToolLoadingSkeleton }
+);
+const ComponentDesignTool = dynamic(
+  () => import('@/components/workspace/tools/ComponentDesignTool').then((m) => m.ComponentDesignTool),
+  { loading: ToolLoadingSkeleton }
+);
+const CostBenefitCalculatorTool = dynamic(
+  () => import('@/components/workspace/tools/CostBenefitCalculatorTool').then((m) => m.CostBenefitCalculatorTool),
+  { loading: ToolLoadingSkeleton }
+);
+const DataDesignTool = dynamic(
+  () => import('@/components/workspace/tools/DataDesignTool').then((m) => m.DataDesignTool),
+  { loading: ToolLoadingSkeleton }
+);
+const DefectRpnTrackerTool = dynamic(
+  () => import('@/components/workspace/tools/DefectRpnTrackerTool').then((m) => m.DefectRpnTrackerTool),
+  { loading: ToolLoadingSkeleton }
+);
+const DefensiveCicdTool = dynamic(
+  () => import('@/components/workspace/tools/DefensiveCicdTool').then((m) => m.DefensiveCicdTool),
+  { loading: ToolLoadingSkeleton }
+);
+const DrivingForceTool = dynamic(
+  () => import('@/components/workspace/tools/DrivingForceTool').then((m) => m.DrivingForceTool),
+  { loading: ToolLoadingSkeleton }
+);
+const FpaEstimatorTool = dynamic(
+  () => import('@/components/workspace/tools/FpaEstimatorTool').then((m) => m.FpaEstimatorTool),
+  { loading: ToolLoadingSkeleton }
+);
+const MaintenanceBacklogTool = dynamic(
+  () => import('@/components/workspace/tools/MaintenanceBacklogTool').then((m) => m.MaintenanceBacklogTool),
+  { loading: ToolLoadingSkeleton }
+);
+const MaintenanceChangelogTool = dynamic(
+  () => import('@/components/workspace/tools/MaintenanceChangelogTool').then((m) => m.MaintenanceChangelogTool),
+  { loading: ToolLoadingSkeleton }
+);
+const PitchDeckTool = dynamic(
+  () => import('@/components/workspace/tools/PitchDeckTool').then((m) => m.PitchDeckTool),
+  { loading: ToolLoadingSkeleton }
+);
+const RdmChangeLogTool = dynamic(
+  () => import('@/components/workspace/tools/RdmChangeLogTool').then((m) => m.RdmChangeLogTool),
+  { loading: ToolLoadingSkeleton }
+);
+const RequirementsMappingTool = dynamic(
+  () => import('@/components/workspace/tools/RequirementsMappingTool').then((m) => m.RequirementsMappingTool),
+  { loading: ToolLoadingSkeleton }
+);
+const RolloutDocsTool = dynamic(
+  () => import('@/components/workspace/tools/RolloutDocsTool').then((m) => m.RolloutDocsTool),
+  { loading: ToolLoadingSkeleton }
+);
+const ScopeStatementTool = dynamic(
+  () => import('@/components/workspace/tools/ScopeStatementTool').then((m) => m.ScopeStatementTool),
+  { loading: ToolLoadingSkeleton }
+);
+const StakeholdersSurveyTool = dynamic(
+  () => import('@/components/workspace/tools/StakeholdersSurveyTool').then((m) => m.StakeholdersSurveyTool),
+  { loading: ToolLoadingSkeleton }
+);
+const SteepleFeasibilityTool = dynamic(
+  () => import('@/components/workspace/tools/SteepleFeasibilityTool').then((m) => m.SteepleFeasibilityTool),
+  { loading: ToolLoadingSkeleton }
+);
+const TestCaseRtmTool = dynamic(
+  () => import('@/components/workspace/tools/TestCaseRtmTool').then((m) => m.TestCaseRtmTool),
+  { loading: ToolLoadingSkeleton }
+);
+const TestExecutionCyclesTool = dynamic(
+  () => import('@/components/workspace/tools/TestExecutionCyclesTool').then((m) => m.TestExecutionCyclesTool),
+  { loading: ToolLoadingSkeleton }
+);
+const UiUxAuditTool = dynamic(
+  () => import('@/components/workspace/tools/UiUxAuditTool').then((m) => m.UiUxAuditTool),
+  { loading: ToolLoadingSkeleton }
+);
+const WbsGanttTool = dynamic(
+  () => import('@/components/workspace/tools/WbsGanttTool').then((m) => m.WbsGanttTool),
+  { loading: ToolLoadingSkeleton }
+);
 import { validateStepForCompletion, type StepLiveCounts } from '@/lib/sdlc/gating';
 import {
   getNextStep,

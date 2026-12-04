@@ -8,10 +8,11 @@ import { DashboardSkeleton } from '@/components/layout/PageSkeletons';
 import { buttonVariants } from '@/components/ui/button';
 import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { getSupabaseEnv } from '@/lib/supabase/env';
-import { createClient } from '@/lib/supabase/server';
-import { resolveProjectAssetUrl } from '@/lib/supabase/storage';
+import { createClient, getServerUser } from '@/lib/supabase/server';
+import { applyResolvedAssetUrl, batchResolveProjectAssetUrls } from '@/lib/supabase/storage';
+import type { StepStatusRecord } from '@/lib/sdlc/gating';
 import { cn } from '@/lib/utils';
-import type { Project, ProjectStep } from '@/types/database';
+import type { Project } from '@/types/database';
 
 async function DashboardContent() {
   const { isConfigured } = getSupabaseEnv();
@@ -43,9 +44,7 @@ async function DashboardContent() {
     redirect('/login');
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getServerUser(supabase);
 
   if (!user) {
     redirect('/login?next=/dashboard');
@@ -58,28 +57,32 @@ async function DashboardContent() {
     .order('updated_at', { ascending: false });
 
   const rawProjects = (projectsData ?? []) as Project[];
-  const projects = await Promise.all(
-    rawProjects.map(async (project) => ({
-      ...project,
-      logo_url: await resolveProjectAssetUrl(supabase, project.logo_url),
-    }))
-  );
+  const projectIds = rawProjects.map((p) => p.id);
+  const stepsByProject: Record<string, StepStatusRecord[]> = {};
 
-  const projectIds = projects.map((p) => p.id);
-  const stepsByProject: Record<string, ProjectStep[]> = {};
+  const [signedLogosMap, stepsResult] = await Promise.all([
+    batchResolveProjectAssetUrls(
+      supabase,
+      rawProjects.map((p) => p.logo_url)
+    ),
+    projectIds.length > 0
+      ? supabase
+          .from('project_steps')
+          .select('project_id, step_key, status')
+          .in('project_id', projectIds)
+      : Promise.resolve({ data: null }),
+  ]);
 
-  if (projectIds.length > 0) {
-    const { data: stepsData } = await supabase
-      .from('project_steps')
-      .select('id, project_id, phase_number, step_key, status, data_payload, artifact_url, updated_at')
-      .in('project_id', projectIds);
+  const projects = rawProjects.map((project) => ({
+    ...project,
+    logo_url: applyResolvedAssetUrl(project.logo_url, signedLogosMap),
+  }));
 
-    for (const row of (stepsData ?? []) as ProjectStep[]) {
-      if (!stepsByProject[row.project_id]) {
-        stepsByProject[row.project_id] = [];
-      }
-      stepsByProject[row.project_id].push(row);
+  for (const row of (stepsResult.data ?? []) as (StepStatusRecord & { project_id: string })[]) {
+    if (!stepsByProject[row.project_id]) {
+      stepsByProject[row.project_id] = [];
     }
+    stepsByProject[row.project_id].push(row);
   }
 
   return (

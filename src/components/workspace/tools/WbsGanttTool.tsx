@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CalendarRange,
@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type { RequirementRow, WbsTaskLevel, WbsTaskRow } from '@/types/database';
@@ -81,8 +82,17 @@ export function WbsGanttTool({
   onTasksChange,
 }: WbsGanttToolProps) {
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [saving] = useState(false);
+  const [deletingId] = useState<string | null>(null);
+  const tasksRef = useRef(tasks);
+  useEffect(() => {
+    tasksRef.current = tasks;
+  }, [tasks]);
+
+  function syncTasks(nextTasks: WbsTaskRow[]) {
+    tasksRef.current = nextTasks;
+    onTasksChange(nextTasks);
+  }
 
   const [parentId, setParentId] = useState<string>('none');
   const [wbsCode, setWbsCode] = useState<string>(() => getNextWbsCode(tasks, 'none'));
@@ -120,7 +130,9 @@ export function WbsGanttTool({
     e.preventDefault();
     setError(null);
 
-    if (!wbsCode.trim() || !title.trim()) {
+    const trimmedCode = wbsCode.trim();
+    const trimmedTitle = title.trim();
+    if (!trimmedCode || !trimmedTitle) {
       setError('WBS Code and Task Title are required.');
       return;
     }
@@ -129,30 +141,49 @@ export function WbsGanttTool({
       return;
     }
 
-    setSaving(true);
+    const tempId = nextClientId('temp-wbs');
+    const nowIso = new Date().toISOString();
+    const computedStatus =
+      progressPct >= 100 ? 'done' : progressPct > 0 ? 'in_progress' : 'open';
+
+    const baseInsert = {
+      project_id: projectId,
+      parent_task_id: parentId === 'none' ? null : parentId,
+      wbs_code: trimmedCode,
+      task_level: taskLevel,
+      title: trimmedTitle,
+      description: '',
+      kanban_status: computedStatus,
+      start_date: startDate || null,
+      end_date: endDate || null,
+      estimated_hours: 8,
+      story_points: storyPoints,
+      requirement_id: requirementId === 'none' ? null : requirementId,
+    } as const;
+
+    const optimisticTask: WbsTaskRow = {
+      ...baseInsert,
+      id: tempId,
+      assignee: assignee.trim(),
+      progress_pct: progressPct,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+
+    const optimisticNext = [...tasksRef.current, optimisticTask];
+    syncTasks(optimisticNext);
+    setWbsCode(getNextWbsCode(optimisticNext, parentId));
+    setTitle('');
+    setProgressPct(0);
+
     try {
       const supabase = createClient();
-      const baseInsert = {
-        project_id: projectId,
-        parent_task_id: parentId === 'none' ? null : parentId,
-        wbs_code: wbsCode.trim(),
-        task_level: taskLevel,
-        title: title.trim(),
-        description: '',
-        kanban_status: progressPct >= 100 ? 'done' : progressPct > 0 ? 'in_progress' : 'open',
-        start_date: startDate || null,
-        end_date: endDate || null,
-        estimated_hours: 8,
-        story_points: storyPoints,
-        requirement_id: requirementId === 'none' ? null : requirementId,
-      };
-
       let { data, error: insertErr } = await supabase
         .from('wbs_tasks')
         .insert({
           ...baseInsert,
-          assignee: assignee.trim(),
-          progress_pct: progressPct,
+          assignee: optimisticTask.assignee,
+          progress_pct: optimisticTask.progress_pct,
         })
         .select('*')
         .single();
@@ -169,19 +200,15 @@ export function WbsGanttTool({
       }
 
       if (insertErr || !data) {
+        syncTasks(tasksRef.current.filter((t) => t.id !== tempId));
         setError(insertErr?.message ?? 'Could not create WBS task.');
         return;
       }
 
-      const nextTasks = [...tasks, data as WbsTaskRow];
-      onTasksChange(nextTasks);
-      setWbsCode(getNextWbsCode(nextTasks, parentId));
-      setTitle('');
-      setProgressPct(0);
+      syncTasks(tasksRef.current.map((t) => (t.id === tempId ? (data as WbsTaskRow) : t)));
     } catch (err) {
+      syncTasks(tasksRef.current.filter((t) => t.id !== tempId));
       setError(err instanceof Error ? err.message : 'Failed to create task.');
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -201,27 +228,42 @@ export function WbsGanttTool({
       return;
     }
 
-    setSaving(true);
+    const prevTask = task;
+    const clampedProgress = Math.max(0, Math.min(100, editProgress));
+    const basePatch = {
+      title: editTitle.trim() || task.title,
+      start_date: editStart || null,
+      end_date: editEnd || null,
+      kanban_status:
+        clampedProgress >= 100
+          ? 'done'
+          : clampedProgress > 0 && task.kanban_status === 'open'
+            ? 'in_progress'
+            : task.kanban_status,
+    } as const;
+
+    syncTasks(
+      tasksRef.current.map((t) =>
+        t.id === task.id
+          ? {
+              ...t,
+              ...basePatch,
+              assignee: editAssignee.trim(),
+              progress_pct: clampedProgress,
+            }
+          : t
+      )
+    );
+    setEditingId(null);
+
     try {
       const supabase = createClient();
-      const basePatch = {
-        title: editTitle.trim() || task.title,
-        start_date: editStart || null,
-        end_date: editEnd || null,
-        kanban_status:
-          editProgress >= 100
-            ? 'done'
-            : editProgress > 0 && task.kanban_status === 'open'
-              ? 'in_progress'
-              : task.kanban_status,
-      };
-
       let { data, error: updateErr } = await supabase
         .from('wbs_tasks')
         .update({
           ...basePatch,
           assignee: editAssignee.trim(),
-          progress_pct: Math.max(0, Math.min(100, editProgress)),
+          progress_pct: clampedProgress,
         })
         .eq('id', task.id)
         .eq('project_id', projectId)
@@ -241,22 +283,25 @@ export function WbsGanttTool({
       }
 
       if (updateErr || !data) {
+        syncTasks(tasksRef.current.map((t) => (t.id === task.id ? prevTask : t)));
         setError(updateErr?.message ?? 'Could not update WBS task.');
         return;
       }
 
-      onTasksChange(tasks.map((t) => (t.id === task.id ? (data as WbsTaskRow) : t)));
-      setEditingId(null);
+      syncTasks(tasksRef.current.map((t) => (t.id === task.id ? (data as WbsTaskRow) : t)));
     } catch (err) {
+      syncTasks(tasksRef.current.map((t) => (t.id === task.id ? prevTask : t)));
       setError(err instanceof Error ? err.message : 'Failed to update task.');
-    } finally {
-      setSaving(false);
     }
   }
 
   async function deleteTask(id: string) {
     setError(null);
-    setDeletingId(id);
+    const snapshot = tasksRef.current;
+    syncTasks(snapshot.filter((t) => t.id !== id && t.parent_task_id !== id));
+
+    if (id.startsWith('temp-')) return;
+
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -265,14 +310,12 @@ export function WbsGanttTool({
         .eq('id', id)
         .eq('project_id', projectId);
       if (delErr) {
+        syncTasks(snapshot);
         setError(delErr.message);
-        return;
       }
-      onTasksChange(tasks.filter((t) => t.id !== id && t.parent_task_id !== id));
     } catch (err) {
+      syncTasks(snapshot);
       setError(err instanceof Error ? err.message : 'Failed to delete task.');
-    } finally {
-      setDeletingId(null);
     }
   }
 
@@ -629,15 +672,16 @@ export function WbsGanttTool({
                                 <>
                                   <button
                                     type="button"
+                                    disabled={task.id.startsWith('temp-')}
                                     onClick={() => startEdit(task)}
                                     aria-label="Edit WBS task"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] disabled:opacity-40"
                                   >
                                     <Pencil className="size-3.5" />
                                   </button>
                                   <button
                                     type="button"
-                                    disabled={deletingId === task.id}
+                                    disabled={deletingId === task.id || task.id.startsWith('temp-')}
                                     onClick={() => deleteTask(task.id)}
                                     aria-label="Delete WBS task"
                                     className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"

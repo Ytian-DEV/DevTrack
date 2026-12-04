@@ -14,7 +14,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { SDLC_PHASES } from '@/lib/sdlc/phases';
 import { getSupabaseEnv } from '@/lib/supabase/env';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getServerUser } from '@/lib/supabase/server';
 import { cn } from '@/lib/utils';
 
 async function AuthRedirectGate() {
@@ -22,8 +22,8 @@ async function AuthRedirectGate() {
 
   if (isConfigured) {
     const supabase = await createClient();
-    const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-    if (data.user) {
+    const user = supabase ? await getServerUser(supabase) : null;
+    if (user) {
       redirect('/dashboard');
     }
   }

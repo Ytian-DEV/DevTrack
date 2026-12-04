@@ -28,3 +28,21 @@ export async function createClient() {
     },
   });
 }
+
+export interface ServerAuthUser {
+  id: string;
+  email?: string;
+}
+
+export async function getServerUser(
+  supabase: NonNullable<Awaited<ReturnType<typeof createClient>>>
+): Promise<ServerAuthUser | null> {
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims?.sub) {
+    return null;
+  }
+  return {
+    id: data.claims.sub,
+    email: typeof data.claims.email === 'string' ? data.claims.email : undefined,
+  };
+}

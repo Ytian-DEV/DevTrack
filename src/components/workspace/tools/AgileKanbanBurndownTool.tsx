@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ChevronLeft,
@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type { KanbanStatus, WbsTaskRow } from '@/types/database';
@@ -93,8 +94,17 @@ export function AgileKanbanBurndownTool({
   onTasksChange,
 }: AgileKanbanBurndownToolProps) {
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [saving] = useState(false);
+  const [deletingId] = useState<string | null>(null);
+  const tasksRef = useRef(tasks);
+  useEffect(() => {
+    tasksRef.current = tasks;
+  }, [tasks]);
+
+  function syncTasks(nextTasks: WbsTaskRow[]) {
+    tasksRef.current = nextTasks;
+    onTasksChange(nextTasks);
+  }
 
   const [storyTitle, setStoryTitle] = useState('');
   const [storyPoints, setStoryPoints] = useState<number>(3);
@@ -200,44 +210,59 @@ export function AgileKanbanBurndownTool({
     e.preventDefault();
     setError(null);
 
-    if (!storyTitle.trim()) {
+    const trimmedTitle = storyTitle.trim();
+    if (!trimmedTitle) {
       setError('Enter a story title.');
       return;
     }
 
-    setSaving(true);
+    const tempId = nextClientId('temp-story');
+    const nowIso = new Date().toISOString();
+    const nextCode = getNextStoryCode(tasksRef.current);
+    const progressVal =
+      targetColumn === 'done'
+        ? 100
+        : targetColumn === 'code_review'
+          ? 80
+          : targetColumn === 'in_progress'
+            ? 40
+            : 0;
+
+    const baseInsert = {
+      project_id: projectId,
+      parent_task_id: null,
+      wbs_code: nextCode,
+      task_level: 'story' as const,
+      title: trimmedTitle,
+      description: '',
+      kanban_status: targetColumn,
+      start_date: dueDate || null,
+      end_date: dueDate || null,
+      estimated_hours: storyPoints * 4,
+      story_points: storyPoints,
+      requirement_id: null,
+    };
+
+    const optimisticStory: WbsTaskRow = {
+      ...baseInsert,
+      id: tempId,
+      assignee: assignee.trim(),
+      progress_pct: progressVal,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+
+    syncTasks([...tasksRef.current, optimisticStory]);
+    setStoryTitle('');
+    setDueDate('');
+
     try {
       const supabase = createClient();
-      const nextCode = getNextStoryCode(tasks);
-      const progressVal =
-        targetColumn === 'done'
-          ? 100
-          : targetColumn === 'code_review'
-            ? 80
-            : targetColumn === 'in_progress'
-              ? 40
-              : 0;
-
-      const baseInsert = {
-        project_id: projectId,
-        parent_task_id: null,
-        wbs_code: nextCode,
-        task_level: 'story' as const,
-        title: storyTitle.trim(),
-        description: '',
-        kanban_status: targetColumn,
-        start_date: dueDate || null,
-        end_date: dueDate || null,
-        estimated_hours: storyPoints * 4,
-        story_points: storyPoints,
-        requirement_id: null,
-      };
-
       let { data, error: insertErr } = await supabase
         .from('wbs_tasks')
         .insert({
           ...baseInsert,
-          assignee: assignee.trim(),
+          assignee: optimisticStory.assignee,
           progress_pct: progressVal,
         })
         .select('*')
@@ -254,22 +279,22 @@ export function AgileKanbanBurndownTool({
       }
 
       if (insertErr || !data) {
+        syncTasks(tasksRef.current.filter((t) => t.id !== tempId));
         setError(insertErr?.message ?? 'Could not add User Story.');
         return;
       }
 
-      onTasksChange([...tasks, data as WbsTaskRow]);
-      setStoryTitle('');
-      setDueDate('');
+      syncTasks(tasksRef.current.map((t) => (t.id === tempId ? (data as WbsTaskRow) : t)));
     } catch (err) {
+      syncTasks(tasksRef.current.filter((t) => t.id !== tempId));
       setError(err instanceof Error ? err.message : 'Failed to create story.');
-    } finally {
-      setSaving(false);
     }
   }
 
   async function moveTask(task: WbsTaskRow, nextStatus: KanbanStatus) {
     setError(null);
+    const prevStatus = task.kanban_status;
+    const prevProgress = task.progress_pct;
     const nextProgress =
       nextStatus === 'done'
         ? 100
@@ -279,14 +304,15 @@ export function AgileKanbanBurndownTool({
             ? 45
             : 0;
 
-    // Optimistic update
-    onTasksChange(
-      tasks.map((t) =>
+    syncTasks(
+      tasksRef.current.map((t) =>
         t.id === task.id
           ? { ...t, kanban_status: nextStatus, progress_pct: nextProgress }
           : t
       )
     );
+
+    if (task.id.startsWith('temp-')) return;
 
     try {
       const supabase = createClient();
@@ -306,16 +332,34 @@ export function AgileKanbanBurndownTool({
       }
 
       if (upErr) {
+        syncTasks(
+          tasksRef.current.map((t) =>
+            t.id === task.id
+              ? { ...t, kanban_status: prevStatus, progress_pct: prevProgress }
+              : t
+          )
+        );
         setError(upErr.message);
       }
     } catch (err) {
+      syncTasks(
+        tasksRef.current.map((t) =>
+          t.id === task.id
+            ? { ...t, kanban_status: prevStatus, progress_pct: prevProgress }
+            : t
+        )
+      );
       setError(err instanceof Error ? err.message : 'Failed to move card.');
     }
   }
 
   async function deleteTask(id: string) {
     setError(null);
-    setDeletingId(id);
+    const snapshot = tasksRef.current;
+    syncTasks(snapshot.filter((t) => t.id !== id));
+
+    if (id.startsWith('temp-')) return;
+
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -324,14 +368,12 @@ export function AgileKanbanBurndownTool({
         .eq('id', id)
         .eq('project_id', projectId);
       if (delErr) {
+        syncTasks(snapshot);
         setError(delErr.message);
-        return;
       }
-      onTasksChange(tasks.filter((t) => t.id !== id));
     } catch (err) {
+      syncTasks(snapshot);
       setError(err instanceof Error ? err.message : 'Failed to delete card.');
-    } finally {
-      setDeletingId(null);
     }
   }
 
@@ -544,7 +586,7 @@ export function AgileKanbanBurndownTool({
                                 </span>
                                 <button
                                   type="button"
-                                  disabled={deletingId === task.id}
+                                  disabled={deletingId === task.id || task.id.startsWith('temp-')}
                                   onClick={() => deleteTask(task.id)}
                                   aria-label="Delete story"
                                   className="rounded p-0.5 text-[#9B9B96] hover:text-red-600 disabled:opacity-50"

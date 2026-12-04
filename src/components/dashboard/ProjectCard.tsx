@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { ArrowUpRight, Lock, Sparkles } from 'lucide-react';
 import { LinkPendingIcon } from '@/components/ui/link-pending';
-import { computeProjectProgress } from '@/lib/sdlc/gating';
+import { computeProjectProgress, type StepStatusRecord } from '@/lib/sdlc/gating';
 import { getLifecycleLabel, getPhaseByNumber } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
-import type { Project, ProjectStep } from '@/types/database';
+import type { Project } from '@/types/database';
 
 interface ProjectCardProps {
   project: Project;
-  steps: ProjectStep[];
+  steps: StepStatusRecord[];
 }
 
 export function ProjectCard({ project, steps }: ProjectCardProps) {

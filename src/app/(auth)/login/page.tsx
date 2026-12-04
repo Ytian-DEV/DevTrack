@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { AuthForm } from '@/components/auth/AuthForm';
 import { AuthSkeleton } from '@/components/layout/PageSkeletons';
 import { getSupabaseEnv } from '@/lib/supabase/env';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getServerUser } from '@/lib/supabase/server';
 
 interface LoginPageProps {
   searchParams: Promise<{ next?: string; error?: string }>;
@@ -15,8 +15,8 @@ async function LoginContent({ searchParams }: LoginPageProps) {
 
   if (isConfigured) {
     const supabase = await createClient();
-    const { data } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
-    if (data.user) {
+    const user = supabase ? await getServerUser(supabase) : null;
+    if (user) {
       redirect('/dashboard');
     }
   }

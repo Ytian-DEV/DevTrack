@@ -1,7 +1,13 @@
 import { createBrowserClient } from '@supabase/ssr';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 
+let cachedClient: ReturnType<typeof createBrowserClient> | null = null;
+
 export function createClient() {
+  if (cachedClient) {
+    return cachedClient;
+  }
+
   const { url, anonKey, isConfigured } = getSupabaseEnv();
 
   if (!isConfigured) {
@@ -10,5 +16,6 @@ export function createClient() {
     );
   }
 
-  return createBrowserClient(url, anonKey);
+  cachedClient = createBrowserClient(url, anonKey);
+  return cachedClient;
 }

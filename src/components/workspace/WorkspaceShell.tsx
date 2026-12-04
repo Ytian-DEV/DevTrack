@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { PhaseSidebar } from '@/components/workspace/PhaseSidebar';
 import { QualityCompassModal } from '@/components/workspace/QualityCompassModal';
 import { StepEditor } from '@/components/workspace/StepEditor';
 import { TopProgressBar } from '@/components/workspace/TopProgressBar';
-import { computeProjectProgress, isPhaseUnlocked } from '@/lib/sdlc/gating';
+import { computeProjectProgress, isPhaseUnlocked, type StepStatusRecord } from '@/lib/sdlc/gating';
 import { ALL_STEPS, getStepByKey } from '@/lib/sdlc/phases';
 import { downloadMarkdownReport } from '@/lib/sdlc/report-generator';
 import { createClient } from '@/lib/supabase/client';
@@ -17,6 +17,7 @@ import type {
   ProjectStep,
   QualityCompassState,
   RequirementRow,
+  StepStatus,
   TestCaseRow,
   WbsTaskRow,
 } from '@/types/database';
@@ -84,11 +85,36 @@ export function WorkspaceShell({
 
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingStepRef = useRef<ProjectStep | null>(null);
+  const stepsMapRef = useRef(stepsMap);
+  const projectRef = useRef(project);
 
-  const stepsList = useMemo(() => Object.values(stepsMap), [stepsMap]);
+  useEffect(() => {
+    stepsMapRef.current = stepsMap;
+  }, [stepsMap]);
+
+  useEffect(() => {
+    projectRef.current = project;
+  }, [project]);
+
+  const statusSignature = ALL_STEPS.map(
+    (s) => stepsMap[s.key]?.status ?? 'not_started'
+  ).join('|');
+
+  const stepStatusMap = useMemo(() => {
+    const statuses = statusSignature.split('|');
+    const map: Record<string, StepStatusRecord> = {};
+    ALL_STEPS.forEach((s, idx) => {
+      map[s.key] = {
+        step_key: s.key,
+        status: (statuses[idx] as StepStatus) || 'not_started',
+      };
+    });
+    return map;
+  }, [statusSignature]);
+
   const progress = useMemo(
-    () => computeProjectProgress(stepsList, project.mode),
-    [stepsList, project.mode]
+    () => computeProjectProgress(Object.values(stepStatusMap), project.mode),
+    [stepStatusMap, project.mode]
   );
 
   const activeStepDef = getStepByKey(activeStepKey) ?? ALL_STEPS[0];
@@ -111,104 +137,113 @@ export function WorkspaceShell({
     };
   }, []);
 
-  async function persistStep(stepToSave: ProjectStep, nextStepsMap: Record<string, ProjectStep>) {
-    setSaveState('saving');
-    setSaveError(null);
-    try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from('project_steps')
-        .upsert(
-          {
-            project_id: project.id,
-            phase_number: stepToSave.phase_number,
-            step_key: stepToSave.step_key,
-            status: stepToSave.status,
-            data_payload: stepToSave.data_payload,
-            artifact_url: stepToSave.artifact_url,
-          },
-          { onConflict: 'project_id,step_key' }
+  const persistStep = useCallback(
+    async (stepToSave: ProjectStep, nextStepsMap: Record<string, ProjectStep>) => {
+      setSaveState('saving');
+      setSaveError(null);
+      try {
+        const supabase = createClient();
+        const currentProject = projectRef.current;
+        const { error } = await supabase
+          .from('project_steps')
+          .upsert(
+            {
+              project_id: currentProject.id,
+              phase_number: stepToSave.phase_number,
+              step_key: stepToSave.step_key,
+              status: stepToSave.status,
+              data_payload: stepToSave.data_payload,
+              artifact_url: stepToSave.artifact_url,
+            },
+            { onConflict: 'project_id,step_key' }
+          );
+
+        if (error) {
+          setSaveState('error');
+          setSaveError(error.message);
+          return;
+        }
+
+        const updatedProgress = computeProjectProgress(
+          Object.values(nextStepsMap),
+          currentProject.mode
         );
 
-      if (error) {
+        if (updatedProgress.computedCurrentPhase !== currentProject.current_phase) {
+          await supabase
+            .from('projects')
+            .update({ current_phase: updatedProgress.computedCurrentPhase })
+            .eq('id', currentProject.id)
+            .eq('user_id', userId);
+
+          setProject((prev) => ({
+            ...prev,
+            current_phase: updatedProgress.computedCurrentPhase,
+          }));
+        }
+
+        setSaveState('saved');
+      } catch (err) {
         setSaveState('error');
-        setSaveError(error.message);
-        return;
+        setSaveError(err instanceof Error ? err.message : 'Failed to save step.');
+      }
+    },
+    [userId]
+  );
+
+  const handleUpdateStep = useCallback(
+    (
+      stepKey: string,
+      patch: Partial<Pick<ProjectStep, 'status' | 'data_payload' | 'artifact_url'>>,
+      immediate = false
+    ) => {
+      const currentMap = stepsMapRef.current;
+      const existing = currentMap[stepKey] ?? {
+        id: `temp-${stepKey}`,
+        project_id: projectRef.current.id,
+        phase_number: getStepByKey(stepKey)?.phaseNumber ?? 0,
+        step_key: stepKey,
+        status: 'not_started' as const,
+        data_payload: { fields: {}, notes: '' },
+        artifact_url: null,
+        updated_at: new Date().toISOString(),
+      };
+
+      const updatedStep: ProjectStep = {
+        ...existing,
+        ...patch,
+        updated_at: new Date().toISOString(),
+      };
+
+      const nextMap: Record<string, ProjectStep> = {
+        ...currentMap,
+        [stepKey]: updatedStep,
+      };
+
+      stepsMapRef.current = nextMap;
+      setStepsMap(nextMap);
+      pendingStepRef.current = updatedStep;
+
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
       }
 
-      const updatedProgress = computeProjectProgress(
-        Object.values(nextStepsMap),
-        project.mode
-      );
-
-      if (updatedProgress.computedCurrentPhase !== project.current_phase) {
-        await supabase
-          .from('projects')
-          .update({ current_phase: updatedProgress.computedCurrentPhase })
-          .eq('id', project.id)
-          .eq('user_id', userId);
-
-        setProject((prev) => ({
-          ...prev,
-          current_phase: updatedProgress.computedCurrentPhase,
-        }));
-      }
-
-      setSaveState('saved');
-    } catch (err) {
-      setSaveState('error');
-      setSaveError(err instanceof Error ? err.message : 'Failed to save step.');
-    }
-  }
-
-  function handleUpdateStep(
-    stepKey: string,
-    patch: Partial<Pick<ProjectStep, 'status' | 'data_payload' | 'artifact_url'>>,
-    immediate = false
-  ) {
-    const existing = stepsMap[stepKey] ?? {
-      id: `temp-${stepKey}`,
-      project_id: project.id,
-      phase_number: getStepByKey(stepKey)?.phaseNumber ?? 0,
-      step_key: stepKey,
-      status: 'not_started' as const,
-      data_payload: { fields: {}, notes: '' },
-      artifact_url: null,
-      updated_at: new Date().toISOString(),
-    };
-
-    const updatedStep: ProjectStep = {
-      ...existing,
-      ...patch,
-      updated_at: new Date().toISOString(),
-    };
-
-    const nextMap: Record<string, ProjectStep> = {
-      ...stepsMap,
-      [stepKey]: updatedStep,
-    };
-
-    setStepsMap(nextMap);
-    pendingStepRef.current = updatedStep;
-
-    if (saveTimerRef.current) {
-      clearTimeout(saveTimerRef.current);
-    }
-
-    if (immediate) {
-      void persistStep(updatedStep, nextMap);
-    } else {
-      setSaveState('saving');
-      saveTimerRef.current = setTimeout(() => {
+      if (immediate) {
         void persistStep(updatedStep, nextMap);
-      }, 750);
-    }
-  }
+      } else {
+        setSaveState('saving');
+        saveTimerRef.current = setTimeout(() => {
+          void persistStep(updatedStep, nextMap);
+        }, 750);
+      }
+    },
+    [persistStep]
+  );
 
-  function handleSelectStep(stepKey: string) {
+  const handleSelectStep = useCallback((stepKey: string) => {
     const target = getStepByKey(stepKey);
     if (!target) return;
-    if (!isPhaseUnlocked(target.phaseNumber, project.mode, stepsMap)) {
+    if (!isPhaseUnlocked(target.phaseNumber, projectRef.current.mode, stepsMapRef.current)) {
       return;
     }
     setActiveStepKey(stepKey);
@@ -220,7 +255,7 @@ export function WorkspaceShell({
       window.history.replaceState({}, '', nextUrl.toString());
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }
+  }, []);
 
   async function handleUpdateCompass(nextCompass: QualityCompassState) {
     setProject((prev) => ({
@@ -240,25 +275,37 @@ export function WorkspaceShell({
     }
   }
 
-  function handleExportMarkdown() {
+  const handleExportMarkdown = useCallback(() => {
     downloadMarkdownReport({
-      project,
-      steps: stepsList,
+      project: projectRef.current,
+      steps: Object.values(stepsMapRef.current),
       requirements,
       changeLogs,
       wbsTasks,
       testCases,
       defects,
     });
-  }
+  }, [requirements, changeLogs, wbsTasks, testCases, defects]);
+
+  const handleJumpToNextStep = useCallback(() => {
+    handleSelectStep(progress.nextStepKey);
+  }, [handleSelectStep, progress.nextStepKey]);
+
+  const handleToggleMobileSidebar = useCallback(() => {
+    setMobileSidebarOpen((v) => !v);
+  }, []);
+
+  const handleOpenCompass = useCallback(() => {
+    setCompassOpen(true);
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FFFFFF]">
       <TopProgressBar
         project={project}
         progress={progress}
-        onJumpToNextStep={() => handleSelectStep(progress.nextStepKey)}
-        onToggleMobileSidebar={() => setMobileSidebarOpen((v) => !v)}
+        onJumpToNextStep={handleJumpToNextStep}
+        onToggleMobileSidebar={handleToggleMobileSidebar}
         onExportMarkdown={handleExportMarkdown}
       />
 
@@ -269,10 +316,10 @@ export function WorkspaceShell({
             <PhaseSidebar
               mode={project.mode}
               activeStepKey={activeStepKey}
-              stepsByKey={stepsMap}
+              stepsByKey={stepStatusMap}
               compass={project.quality_compass ?? {}}
               onSelectStep={handleSelectStep}
-              onOpenCompass={() => setCompassOpen(true)}
+              onOpenCompass={handleOpenCompass}
             />
           </div>
         </div>
@@ -300,7 +347,7 @@ export function WorkspaceShell({
                 <PhaseSidebar
                   mode={project.mode}
                   activeStepKey={activeStepKey}
-                  stepsByKey={stepsMap}
+                  stepsByKey={stepStatusMap}
                   compass={project.quality_compass ?? {}}
                   onSelectStep={handleSelectStep}
                   onOpenCompass={() => {

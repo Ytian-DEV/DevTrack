@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckSquare,
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type { ChangeLogRow, RdmChecklistPayload } from '@/types/database';
@@ -85,13 +86,24 @@ export function RdmChangeLogTool({
   };
 
   const [logs, setLogs] = useState<ChangeLogRow[]>(initialChangeLogs);
+  const logsRef = useRef(logs);
+  useEffect(() => {
+    logsRef.current = logs;
+  }, [logs]);
   const [editorName, setEditorName] = useState(userEmail || 'Lead Developer');
   const [sectionChanged, setSectionChanged] = useState('');
   const [version, setVersion] = useState('1.0.0');
   const [description, setDescription] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [submitting] = useState(false);
+  const [deletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  function syncLogs(nextLogs: ChangeLogRow[]) {
+    logsRef.current = nextLogs;
+    setLogs(nextLogs);
+    onChangeLogsCountChange(nextLogs.length);
+    onLogsChange?.(nextLogs);
+  }
 
   function toggleRdmStep(stepId: string) {
     const exists = data.completedSteps.includes(stepId);
@@ -105,12 +117,33 @@ export function RdmChangeLogTool({
     e.preventDefault();
     setError(null);
 
-    if (!sectionChanged.trim() || !description.trim()) {
+    const trimmedSection = sectionChanged.trim();
+    const trimmedDesc = description.trim();
+    const trimmedVersion = version.trim() || '1.0.0';
+    const trimmedEditor = editorName.trim() || userEmail || 'Owner';
+
+    if (!trimmedSection || !trimmedDesc) {
       setError('Section Changed and Change Description are required.');
       return;
     }
 
-    setSubmitting(true);
+    const tempId = nextClientId('temp-log');
+    const optimisticEntry: ChangeLogRow = {
+      id: tempId,
+      project_id: projectId,
+      phase_number: 2,
+      version: trimmedVersion,
+      change_type: 'requirement',
+      summary: trimmedSection,
+      rationale: trimmedDesc,
+      approved_by: trimmedEditor,
+      created_at: new Date().toISOString(),
+    };
+
+    syncLogs([optimisticEntry, ...logsRef.current]);
+    setSectionChanged('');
+    setDescription('');
+
     try {
       const supabase = createClient();
       const { data: inserted, error: insertError } = await supabase
@@ -118,36 +151,35 @@ export function RdmChangeLogTool({
         .insert({
           project_id: projectId,
           phase_number: 2,
-          version: version.trim() || '1.0.0',
+          version: trimmedVersion,
           change_type: 'requirement',
-          summary: sectionChanged.trim(),
-          rationale: description.trim(),
-          approved_by: editorName.trim() || userEmail || 'Owner',
+          summary: trimmedSection,
+          rationale: trimmedDesc,
+          approved_by: trimmedEditor,
         })
         .select('*')
         .single();
 
       if (insertError || !inserted) {
+        syncLogs(logsRef.current.filter((l) => l.id !== tempId));
         setError(insertError?.message ?? 'Failed to add change log.');
         return;
       }
 
-      const nextLogs = [inserted as ChangeLogRow, ...logs];
-      setLogs(nextLogs);
-      onChangeLogsCountChange(nextLogs.length);
-      onLogsChange?.(nextLogs);
-      setSectionChanged('');
-      setDescription('');
+      syncLogs(logsRef.current.map((l) => (l.id === tempId ? (inserted as ChangeLogRow) : l)));
     } catch (err) {
+      syncLogs(logsRef.current.filter((l) => l.id !== tempId));
       setError(err instanceof Error ? err.message : 'Could not log change.');
-    } finally {
-      setSubmitting(false);
     }
   }
 
   async function handleDeleteLog(id: string) {
     setError(null);
-    setDeletingId(id);
+    const snapshot = logsRef.current;
+    syncLogs(snapshot.filter((l) => l.id !== id));
+
+    if (id.startsWith('temp-')) return;
+
     try {
       const supabase = createClient();
       const { error: delError } = await supabase
@@ -156,17 +188,12 @@ export function RdmChangeLogTool({
         .eq('id', id)
         .eq('project_id', projectId);
       if (delError) {
+        syncLogs(snapshot);
         setError(delError.message);
-        return;
       }
-      const nextLogs = logs.filter((l) => l.id !== id);
-      setLogs(nextLogs);
-      onChangeLogsCountChange(nextLogs.length);
-      onLogsChange?.(nextLogs);
     } catch (err) {
+      syncLogs(snapshot);
       setError(err instanceof Error ? err.message : 'Could not delete entry.');
-    } finally {
-      setDeletingId(null);
     }
   }
 
@@ -373,7 +400,7 @@ export function RdmChangeLogTool({
                     <td className="px-2 py-2.5 text-right">
                       <button
                         type="button"
-                        disabled={deletingId === entry.id}
+                        disabled={deletingId === entry.id || entry.id.startsWith('temp-')}
                         onClick={() => handleDeleteLog(entry.id)}
                         aria-label="Delete change log entry"
                         className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"

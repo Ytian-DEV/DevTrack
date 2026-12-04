@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -35,7 +35,7 @@ interface TopProgressBarProps {
   onExportMarkdown: () => void;
 }
 
-export function TopProgressBar({
+export const TopProgressBar = memo(function TopProgressBar({
   project,
   progress,
   onJumpToNextStep,
@@ -214,4 +214,4 @@ export function TopProgressBar({
       </div>
     </header>
   );
-}
+});
