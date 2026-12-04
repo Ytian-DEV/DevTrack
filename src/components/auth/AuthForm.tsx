@@ -124,14 +124,14 @@ export function AuthForm({
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#F7F7F5] px-4 py-12">
+    <div className="bg-brand-grid flex min-h-screen flex-col justify-center px-4 py-12">
       <div className="mx-auto w-full max-w-[420px]">
         <div className="mb-6 flex flex-col items-center text-center">
           <Link
             href="/"
-            className="mb-3 flex size-10 items-center justify-center rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] shadow-2xs"
+            className="mb-3 flex size-11 items-center justify-center rounded-xl bg-[#1F1F1F] text-white shadow-sm"
           >
-            <Compass className="size-5 text-[#1F1F1F]" />
+            <Compass className="size-5" />
           </Link>
           <h1 className="text-xl font-semibold tracking-tight text-[#1F1F1F]">
             {isLogin ? 'Sign in' : 'Create account'}
@@ -141,7 +141,7 @@ export function AuthForm({
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6 shadow-2xs">
+        <div className="rounded-2xl border border-[#E2E2DD] bg-[#FFFFFF] p-6 shadow-sm">
           {!supabaseConfigured && (
             <div className="mb-4 flex items-start gap-2.5 rounded-lg bg-[#A86A24] p-3 text-xs text-white">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
@@ -281,7 +281,7 @@ export function AuthForm({
             <Button
               type="submit"
               disabled={loading || oauthLoading !== null}
-              className="h-9 w-full bg-[#1F1F1F] text-white hover:bg-[#333333]"
+              className="h-9 w-full bg-[#3574C8] text-white shadow-xs hover:bg-[#2B62AE] active:bg-[#245396]"
             >
               {loading ? (
                 <Loader2 className="size-4 animate-spin" />

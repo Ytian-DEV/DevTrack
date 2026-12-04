@@ -62,7 +62,7 @@ export const TopProgressBar = memo(function TopProgressBar({
     .join('');
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E5E5E3] bg-[#FFFFFF]/95 backdrop-blur-xs">
+    <header className="sticky top-0 z-30 border-b border-[#E4E4DF] bg-[#FFFFFF]/95 shadow-[0_1px_2px_rgba(31,31,31,0.04)] backdrop-blur-xs">
       <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <Button
@@ -145,9 +145,12 @@ export const TopProgressBar = memo(function TopProgressBar({
             </span>
 
             <div className="flex items-center gap-2">
-              <div className="h-1.5 w-28 overflow-hidden rounded-full bg-[#EFEFEC]">
+              <div className="h-1.5 w-28 overflow-hidden rounded-full bg-[#EAEAE5]">
                 <div
-                  className="h-full rounded-full bg-[#1F1F1F] transition-all"
+                  className={cn(
+                    'h-full rounded-full transition-all',
+                    progress.percentage === 100 ? 'bg-[#228564]' : 'bg-[#3574C8]'
+                  )}
                   style={{ width: `${progress.percentage}%` }}
                 />
               </div>
@@ -173,7 +176,7 @@ export const TopProgressBar = memo(function TopProgressBar({
               }
             >
               {exported ? (
-                <Check className="size-3.5 text-emerald-600" />
+                <Check className="size-3.5 text-[#228564]" />
               ) : (
                 <FileDown className="size-3.5" />
               )}
@@ -202,11 +205,11 @@ export const TopProgressBar = memo(function TopProgressBar({
 
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             size="sm"
             onClick={onJumpToNextStep}
             aria-label={`Next (${progress.percentage}% complete)`}
-            className="h-8 shrink-0 text-xs"
+            className="h-8 shrink-0 bg-[#3574C8] text-xs text-white shadow-2xs hover:bg-[#2B62AE] active:bg-[#245396]"
           >
             <span>Next</span>
             <ArrowRight className="size-3.5" />

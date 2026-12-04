@@ -300,7 +300,7 @@ export function WorkspaceShell({
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FFFFFF]">
+    <div className="flex min-h-screen flex-col bg-[#F6F6F3]">
       <TopProgressBar
         project={project}
         progress={progress}
@@ -331,7 +331,7 @@ export function WorkspaceShell({
               className="fixed inset-0 bg-black/20"
               onClick={() => setMobileSidebarOpen(false)}
             />
-            <div className="relative z-50 flex h-full w-80 max-w-[85vw] flex-col bg-[#F7F7F5] shadow-xl">
+            <div className="relative z-50 flex h-full w-80 max-w-[85vw] flex-col bg-[#F3F3EF] shadow-xl">
               <div className="flex items-center justify-between border-b border-[#E5E5E3] px-4 py-3">
                 <span className="text-xs font-semibold text-[#1F1F1F]">Phases 0–8</span>
                 <button
@@ -361,7 +361,7 @@ export function WorkspaceShell({
         )}
 
         {/* Main Step Canvas */}
-        <main className="flex-1 overflow-y-auto bg-[#FFFFFF]">
+        <main className="flex-1 overflow-y-auto bg-[#F6F6F3]">
           <StepEditor
             key={activeStepDef.key}
             project={project}

@@ -501,75 +501,78 @@ export function StepEditor({
       )}
     >
       {/* Step Header */}
-      <div className="flex flex-col gap-4 border-b border-[#E5E5E3] pb-6 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
-                phase.badgeBg,
-                phase.badgeText,
-                phase.badgeBorder
-              )}
-            >
-              <span className="font-mono text-[10px] font-semibold">{phase.code}</span>
-              <span>{phase.title}</span>
-            </span>
-            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1F1F1F]">
-              {stepDef.code}
-            </span>
-
-            {saveState === 'saving' && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6B68]">
-                <Loader2 className="size-3 animate-spin" />
-                Saving...
-              </span>
-            )}
-            {saveState === 'saved' && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700">
-                <CheckCircle2 className="size-3" />
-                Saved
-              </span>
-            )}
-            {saveState === 'error' && (
-              <button
-                type="button"
-                onClick={onRetrySave}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-red-600 underline"
+      <div className="overflow-hidden rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
+        <div className={cn('h-1 w-full', phase.badgeBg)} />
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                  phase.badgeBg,
+                  phase.badgeText,
+                  phase.badgeBorder
+                )}
               >
-                Save failed — Retry
-              </button>
-            )}
+                <span className="font-mono text-[10px] font-semibold">{phase.code}</span>
+                <span>{phase.title}</span>
+              </span>
+              <span className="rounded border border-[#E4E4DF] bg-[#F6F6F3] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1F1F1F]">
+                {stepDef.code}
+              </span>
+
+              {saveState === 'saving' && (
+                <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6B68]">
+                  <Loader2 className="size-3 animate-spin" />
+                  Saving...
+                </span>
+              )}
+              {saveState === 'saved' && (
+                <span className="inline-flex items-center gap-1 text-[11px] text-[#228564]">
+                  <CheckCircle2 className="size-3" />
+                  Saved
+                </span>
+              )}
+              {saveState === 'error' && (
+                <button
+                  type="button"
+                  onClick={onRetrySave}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C84A4A] underline"
+                >
+                  Save failed — Retry
+                </button>
+              )}
+            </div>
+
+            <h2 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#1F1F1F]">
+              {stepDef.title}
+            </h2>
+            <p className="mt-1 text-sm text-[#6B6B68]">{stepDef.subtitle}</p>
           </div>
 
-          <h2 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#1F1F1F]">
-            {stepDef.title}
-          </h2>
-          <p className="mt-1 text-sm text-[#6B6B68]">{stepDef.subtitle}</p>
-        </div>
-
-        <div className="shrink-0">
-          <Label className="mb-1 block text-[11px] font-medium text-[#6B6B68]">
-            Status
-          </Label>
-          <Select
-            value={stepRecord.status}
-            onValueChange={(val) => {
-              if (val) handleStatusChange(val as StepStatus);
-            }}
-          >
-            <SelectTrigger className="h-8 w-[165px] border-[#E5E5E3] bg-[#FFFFFF] text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="not_started">Not Started</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              {mode === 'solo' && (
-                <SelectItem value="skipped">Skipped / N/A</SelectItem>
-              )}
-            </SelectContent>
-          </Select>
+          <div className="shrink-0">
+            <Label className="mb-1 block text-[11px] font-medium text-[#6B6B68]">
+              Status
+            </Label>
+            <Select
+              value={stepRecord.status}
+              onValueChange={(val) => {
+                if (val) handleStatusChange(val as StepStatus);
+              }}
+            >
+              <SelectTrigger className="h-8 w-[165px] border-[#E4E4DF] bg-[#FFFFFF] text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="not_started">Not Started</SelectItem>
+                <SelectItem value="in_progress">In Progress</SelectItem>
+                <SelectItem value="completed">Completed</SelectItem>
+                {mode === 'solo' && (
+                  <SelectItem value="skipped">Skipped / N/A</SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </div>
 
@@ -584,11 +587,13 @@ export function StepEditor({
       <Collapsible
         open={cheatSheetOpen}
         onOpenChange={setCheatSheetOpen}
-        className="mt-6 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]"
+        className="mt-5 rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(31,31,31,0.04)]"
       >
         <CollapsibleTrigger className="flex w-full items-center justify-between px-4 py-3 text-left">
-          <div className="flex items-center gap-2">
-            <BookOpen className="size-4 text-[#1F1F1F]" />
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-6 items-center justify-center rounded-md bg-[#1F1F1F] text-white">
+              <BookOpen className="size-3.5" />
+            </span>
             <span className="text-xs font-semibold text-[#1F1F1F]">
               SE Cheat Sheet
             </span>
@@ -597,7 +602,7 @@ export function StepEditor({
                 {stepDef.cheatSheet.exampleIds.map((ex) => (
                   <span
                     key={ex}
-                    className="rounded border border-[#E5E5E3] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px] text-[#6B6B68]"
+                    className="rounded border border-[#E4E4DF] bg-[#F6F6F3] px-1.5 py-0.5 font-mono text-[10px] text-[#6B6B68]"
                   >
                     {ex}
                   </span>
@@ -1125,7 +1130,7 @@ export function StepEditor({
         )}
 
         {uploadError && (
-          <p className="mt-2 text-xs text-red-600">{uploadError}</p>
+          <p className="mt-2 text-xs text-[#C84A4A]">{uploadError}</p>
         )}
       </div>
 
@@ -1156,7 +1161,7 @@ export function StepEditor({
         <Button
           type="button"
           onClick={handleSaveAndContinue}
-          className="h-9 bg-[#1F1F1F] px-4 text-xs text-white hover:bg-[#333333]"
+          className="h-9 bg-[#3574C8] px-4 text-xs text-white shadow-xs hover:bg-[#2B62AE] active:bg-[#245396]"
         >
           {nextStep ? (
             <>

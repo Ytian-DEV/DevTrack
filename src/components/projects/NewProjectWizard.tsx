@@ -200,7 +200,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
       )}
 
       {/* Section 1: Project Identity */}
-      <section className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
+      <section className="rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] p-6 shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
         <div className="mb-4">
           <h2 className="text-base font-semibold text-[#1F1F1F]">1. Identity</h2>
         </div>
@@ -274,7 +274,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
       </section>
 
       {/* Section 2: Gating Mode */}
-      <section className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
+      <section className="rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] p-6 shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
         <div className="mb-4">
           <h2 className="text-base font-semibold text-[#1F1F1F]">2. Gating Mode</h2>
         </div>
@@ -297,7 +297,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 <div className="flex w-full items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F1F1F]">
                     {option.value === 'full_se' ? (
-                      <Lock className="size-4 text-indigo-600" />
+                      <Lock className="size-4 text-[#5562CE]" />
                     ) : (
                       <Sparkles className="size-4 text-[#1F1F1F]" />
                     )}
@@ -323,7 +323,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                       key={item}
                       className="flex items-start gap-1.5 text-xs text-[#1F1F1F]"
                     >
-                      <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-[#228564]" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -335,7 +335,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
       </section>
 
       {/* Section 3: Classification & Tech Stack */}
-      <section className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
+      <section className="rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] p-6 shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
         <div className="mb-4">
           <h2 className="text-base font-semibold text-[#1F1F1F]">
             3. Stack &amp; Model
@@ -466,7 +466,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
       </section>
 
       {/* Section 4: Optional Quick-Start Problem & Audience */}
-      <section className="rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-6">
+      <section className="rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] p-6 shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
         <div className="mb-4">
           <h2 className="text-base font-semibold text-[#1F1F1F]">
             4. Problem &amp; Audience{' '}
@@ -519,7 +519,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
         <Button
           type="submit"
           disabled={submitting}
-          className="h-9 bg-[#1F1F1F] px-5 text-white hover:bg-[#333333]"
+          className="h-9 bg-[#3574C8] px-5 text-white shadow-xs hover:bg-[#2B62AE] active:bg-[#245396]"
         >
           {submitting ? (
             <>

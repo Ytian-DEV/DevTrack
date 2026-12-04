@@ -24,7 +24,7 @@ async function NewProjectContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF]">
+    <div className="min-h-screen bg-[#F6F6F3]">
       <AppHeader userEmail={user.email} showNewProjectButton={false} />
       <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
         <NewProjectWizard userId={user.id} />

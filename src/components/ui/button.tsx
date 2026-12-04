@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-2xs hover:bg-primary/85 hover:shadow-sm active:bg-primary/95",
+          "bg-[#1F1F1F] text-white shadow-xs hover:bg-[#333333] hover:shadow-sm active:bg-[#141414]",
         outline:
           "border-[#D4D4D0] bg-[#FFFFFF] text-[#1F1F1F] shadow-2xs hover:border-[#A3A39E] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] hover:shadow-xs active:border-[#787872] active:bg-[#D8D8D2] active:shadow-inner aria-expanded:bg-[#EAEAE6] aria-expanded:text-[#1F1F1F] dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
@@ -17,7 +17,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] aria-expanded:bg-[#EAEAE6] aria-expanded:text-[#1F1F1F] dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 active:bg-destructive/25 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "bg-[#C84A4A] text-white shadow-2xs hover:bg-[#B23E3E] active:bg-[#9E3535] focus-visible:border-[#C84A4A] focus-visible:ring-[#C84A4A]/25",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

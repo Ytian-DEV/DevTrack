@@ -36,8 +36,10 @@ export function ProjectCard({ project, steps }: ProjectCardProps) {
   return (
     <Link
       href={`/projects/${project.id}`}
-      className="group flex flex-col justify-between rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 transition-all duration-150 hover:border-[#A3A39E] hover:bg-[#F2F2EE] hover:shadow-sm active:scale-[0.985] active:bg-[#EAEAE6]"
+      className="group flex flex-col overflow-hidden rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(31,31,31,0.05)] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#3574C8]/60 hover:shadow-md active:scale-[0.985]"
     >
+      <div className={cn('h-1 w-full', currentPhase.badgeBg)} />
+      <div className="flex flex-1 flex-col justify-between p-5">
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -131,12 +133,16 @@ export function ProjectCard({ project, steps }: ProjectCardProps) {
             {progress.completedCount}/{progress.totalCount} steps · {formattedUpdated}
           </span>
         </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EFEFEC]">
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#EAEAE5]">
           <div
-            className="h-full rounded-full bg-[#1F1F1F] transition-all"
+            className={cn(
+              'h-full rounded-full transition-all',
+              progress.percentage === 100 ? 'bg-[#228564]' : 'bg-[#3574C8]'
+            )}
             style={{ width: `${progress.percentage}%` }}
           />
         </div>
+      </div>
       </div>
     </Link>
   );

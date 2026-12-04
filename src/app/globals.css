@@ -56,19 +56,19 @@
   --muted-foreground: #6b6b68;
   --accent: #f7f7f5;
   --accent-foreground: #1f1f1f;
-  --destructive: #dc2626;
-  --border: #e5e5e3;
-  --input: #e5e5e3;
-  --ring: #a3a39e;
+  --destructive: #c84a4a;
+  --border: #e5e5e0;
+  --input: #d8d8d3;
+  --ring: #3574c8;
   --radius: 0.5rem;
-  --sidebar: #f7f7f5;
+  --sidebar: #f3f3ef;
   --sidebar-foreground: #1f1f1f;
   --sidebar-primary: #1f1f1f;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #efefec;
   --sidebar-accent-foreground: #1f1f1f;
-  --sidebar-border: #e5e5e3;
-  --sidebar-ring: #a3a39e;
+  --sidebar-border: #e4e4df;
+  --sidebar-ring: #3574c8;
 }
 
 @layer base {
@@ -111,6 +111,12 @@
   a[href]:active {
     scale: 0.98;
   }
+}
+
+.bg-brand-grid {
+  background-color: #f6f6f3;
+  background-image: radial-gradient(#d8d8d2 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 @media print {

@@ -92,8 +92,8 @@ export const PhaseSidebar = memo(function PhaseSidebar({
   }
 
   return (
-    <aside className="flex h-full flex-col border-r border-[#E5E5E3] bg-[#F7F7F5]">
-      <div className="border-b border-[#E5E5E3] px-4 py-3">
+    <aside className="flex h-full flex-col border-r border-[#E4E4DF] bg-[#F3F3EF]">
+      <div className="border-b border-[#E4E4DF] px-4 py-3">
         <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B6B68]">
           Phases 0–8
         </p>
@@ -125,8 +125,8 @@ export const PhaseSidebar = memo(function PhaseSidebar({
                     'group flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors',
                     unlocked
                       ? isActivePhase
-                        ? 'bg-[#FFFFFF] shadow-2xs ring-1 ring-[#E5E5E3]'
-                        : 'hover:bg-[#EFEFEC]'
+                        ? 'border border-[#E4E4DF] bg-[#FFFFFF] shadow-2xs'
+                        : 'hover:bg-[#E9E9E4]'
                       : 'cursor-not-allowed opacity-60'
                   )}
                 >
@@ -177,8 +177,8 @@ export const PhaseSidebar = memo(function PhaseSidebar({
                           className={cn(
                             'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors',
                             isCurrent
-                              ? 'bg-[#1F1F1F] font-medium text-white'
-                              : 'text-[#6B6B68] hover:bg-[#EFEFEC] hover:text-[#1F1F1F]'
+                              ? 'border-l-2 border-l-[#3574C8] bg-[#1F1F1F] font-medium text-white shadow-2xs'
+                              : 'text-[#6B6B68] hover:bg-[#E9E9E4] hover:text-[#1F1F1F]'
                           )}
                         >
                           <StepStatusIcon status={stepRecord?.status} />
@@ -196,24 +196,34 @@ export const PhaseSidebar = memo(function PhaseSidebar({
       </div>
 
       {/* Persistent Quality in Mind Compass Trigger */}
-      <div className="border-t border-[#E5E5E3] p-3">
+      <div className="border-t border-[#E4E4DF] p-3">
         <button
           type="button"
           onClick={onOpenCompass}
-          className="flex w-full items-center justify-between rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-3 text-left transition-colors hover:border-[#C9C9C5] hover:bg-[#FFFFFF]/80"
+          className="w-full rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] p-3 text-left shadow-2xs transition-all hover:border-[#228564]/60 hover:bg-[#FFFFFF] hover:shadow-xs"
         >
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-7 items-center justify-center rounded-md bg-[#228564] text-white">
-              <ShieldCheck className="size-4" />
-            </span>
-            <div>
-              <p className="text-xs font-semibold text-[#1F1F1F]">Quality Compass</p>
-              <p className="text-[11px] text-[#6B6B68]">ISO 25010 &amp; Ethics</p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-7 items-center justify-center rounded-md bg-[#228564] text-white">
+                <ShieldCheck className="size-4" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-[#1F1F1F]">Quality Compass</p>
+                <p className="text-[11px] text-[#6B6B68]">ISO 25010 &amp; Ethics</p>
+              </div>
             </div>
+            <span className="rounded-full border border-[#E4E4DF] bg-[#F6F6F3] px-2 py-0.5 font-mono text-[10px] font-medium text-[#1F1F1F]">
+              {checkedCompass}/{totalCompass}
+            </span>
           </div>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 font-mono text-[10px] font-medium text-[#1F1F1F]">
-            {checkedCompass}/{totalCompass}
-          </span>
+          <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-[#EAEAE5]">
+            <div
+              className="h-full rounded-full bg-[#228564] transition-all"
+              style={{
+                width: `${totalCompass > 0 ? Math.round((checkedCompass / totalCompass) * 100) : 0}%`,
+              }}
+            />
+          </div>
         </button>
       </div>
     </aside>
