@@ -15,6 +15,7 @@ import {
   QUALITY_ISO_ATTRIBUTES,
 } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
+import { MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type { QualityCompassState } from '@/types/database';
 
 interface QualityCompassModalProps {
@@ -66,14 +67,14 @@ export function QualityCompassModal({
         <DialogHeader>
           <div className="flex items-center justify-between gap-2 pr-6">
             <div className="flex items-center gap-2">
-              <span className="flex size-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-[#228564] text-white">
                 <ShieldCheck className="size-4" />
               </span>
               <DialogTitle className="text-base font-semibold text-[#1F1F1F]">
                 Quality Compass
               </DialogTitle>
             </div>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-xs text-[#1F1F1F]">
+            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-xs font-medium text-[#1F1F1F] tabular-nums">
               {checkedItems}/{totalItems}
             </span>
           </div>
@@ -84,11 +85,11 @@ export function QualityCompassModal({
 
         <Tabs defaultValue="iso" className="mt-2">
           <TabsList className="grid w-full grid-cols-2 bg-[#F7F7F5]">
-            <TabsTrigger value="iso" className="text-xs">
+            <TabsTrigger value="iso" className="text-xs tabular-nums">
               ISO/IEC 25010:2023 ({QUALITY_ISO_ATTRIBUTES.filter((i) => isoMap[i.id]).length}/
               {QUALITY_ISO_ATTRIBUTES.length})
             </TabsTrigger>
-            <TabsTrigger value="ethics" className="text-xs">
+            <TabsTrigger value="ethics" className="text-xs tabular-nums">
               Ethics &amp; Privacy ({QUALITY_ETHICS_CHECKS.filter((i) => ethicsMap[i.id]).length}/
               {QUALITY_ETHICS_CHECKS.length})
             </TabsTrigger>
@@ -105,12 +106,12 @@ export function QualityCompassModal({
                   className={cn(
                     'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                     checked
-                      ? 'border-emerald-200 bg-emerald-50/50'
+                      ? MATTE_CHECKED_CARD
                       : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                   ) : (
                     <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                   )}
@@ -134,12 +135,12 @@ export function QualityCompassModal({
                   className={cn(
                     'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                     checked
-                      ? 'border-emerald-200 bg-emerald-50/50'
+                      ? MATTE_CHECKED_CARD
                       : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                   ) : (
                     <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                   )}

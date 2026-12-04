@@ -158,7 +158,7 @@ export function PitchDeckTool({
         <DialogContent className="border-[#E5E5E3] bg-[#FFFFFF] p-6 sm:max-w-2xl">
           <DialogHeader>
             <div className="flex items-center justify-between pr-6">
-              <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1F1F1F]">
+              <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F1F1F] tabular-nums">
                 Slide {currentSlide.number} / {slides.length}
               </span>
             </div>

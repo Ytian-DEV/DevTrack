@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type { ClosurePostmortemPayload } from '@/types/database';
 
 interface ClosurePostmortemToolProps {
@@ -66,7 +67,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
             <Flag className="size-4 text-rose-600" />
             1. Closure Checklist
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
             {checkedCount} / {CLOSURE_ITEMS.length}
           </span>
         </div>
@@ -82,12 +83,12 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
                 className={cn(
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
-                    ? 'border-emerald-200 bg-emerald-50/40'
+                    ? MATTE_CHECKED_CARD
                     : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                 ) : (
                   <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                 )}
@@ -122,7 +123,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
               type="date"
               value={data.signOffDate}
               onChange={(e) => onChange({ ...data, signOffDate: e.target.value })}
-              className="h-8 border-[#E5E5E3] font-mono text-xs"
+              className="h-8 border-[#E5E5E3] font-mono text-xs tabular-nums"
             />
           </div>
         </div>
@@ -136,7 +137,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="pm-well" className="text-xs font-medium text-emerald-800">
+            <Label htmlFor="pm-well" className="inline-block rounded bg-[#228564] px-2 py-0.5 text-xs font-medium text-white">
               What Went Well
             </Label>
             <Textarea
@@ -145,12 +146,12 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
               placeholder="What worked well..."
               value={data.wentWell}
               onChange={(e) => onChange({ ...data, wentWell: e.target.value })}
-              className="border-[#E5E5E3] bg-emerald-50/20 text-xs"
+              className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="pm-didnt" className="text-xs font-medium text-amber-800">
+            <Label htmlFor="pm-didnt" className="inline-block rounded bg-[#A86A24] px-2 py-0.5 text-xs font-medium text-white">
               What Didn&apos;t Go Well
             </Label>
             <Textarea
@@ -159,7 +160,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
               placeholder="Blockers or misses..."
               value={data.didntGoWell}
               onChange={(e) => onChange({ ...data, didntGoWell: e.target.value })}
-              className="border-[#E5E5E3] bg-amber-50/20 text-xs"
+              className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
             />
           </div>
         </div>

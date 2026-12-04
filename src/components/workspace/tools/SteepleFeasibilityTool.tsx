@@ -4,6 +4,7 @@ import { Globe2, ShieldAlert } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE } from '@/lib/ui/tones';
 import type {
   FeasibilityAreaKey,
   FeasibilityStatus,
@@ -112,17 +113,17 @@ const STEEPLE_STATUS_OPTIONS: {
   {
     value: 'favorable',
     label: 'Favorable',
-    activeClass: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+    activeClass: MATTE_BADGE.emerald,
   },
   {
     value: 'monitor',
     label: 'Monitor',
-    activeClass: 'border-amber-300 bg-amber-50 text-amber-800',
+    activeClass: MATTE_BADGE.amber,
   },
   {
     value: 'risk',
     label: 'Risk',
-    activeClass: 'border-red-300 bg-red-50 text-red-700',
+    activeClass: MATTE_BADGE.red,
   },
 ];
 
@@ -134,17 +135,17 @@ const FEASIBILITY_STATUS_OPTIONS: {
   {
     value: 'feasible',
     label: 'Feasible',
-    activeClass: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+    activeClass: MATTE_BADGE.emerald,
   },
   {
     value: 'at_risk',
     label: 'At Risk',
-    activeClass: 'border-amber-300 bg-amber-50 text-amber-800',
+    activeClass: MATTE_BADGE.amber,
   },
   {
     value: 'not_feasible',
     label: 'Not Feasible',
-    activeClass: 'border-red-300 bg-red-50 text-red-700',
+    activeClass: MATTE_BADGE.red,
   },
 ];
 
@@ -221,7 +222,7 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
             <Globe2 className="size-4" />
             1. STEEPLE Analysis
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
             {riskCount} Risk
           </span>
         </div>
@@ -284,7 +285,7 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
             <ShieldAlert className="size-4" />
             2. Feasibility (6 Areas)
           </h3>
-          <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
+          <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums', MATTE_BADGE.emerald)}>
             {feasibleCount} / 6 Feasible
           </span>
         </div>

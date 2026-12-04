@@ -18,6 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_BANNER, MATTE_CHECKED_CARD, MATTE_DELETE_BTN } from '@/lib/ui/tones';
 import type { ChangeLogRow, RdmChecklistPayload } from '@/types/database';
 
 interface RdmChangeLogToolProps {
@@ -206,7 +207,7 @@ export function RdmChangeLogTool({
             <FileCheck2 className="size-4" />
             1. RDM Checklist
           </h3>
-          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-indigo-700">
+          <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums', MATTE_BADGE.indigo)}>
             {data.completedSteps.length} / {RDM_STEPS.length}
           </span>
         </div>
@@ -222,12 +223,12 @@ export function RdmChangeLogTool({
                 className={cn(
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
-                    ? 'border-emerald-200 bg-emerald-50/40'
+                    ? MATTE_CHECKED_CARD
                     : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                 ) : (
                   <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                 )}
@@ -283,13 +284,13 @@ export function RdmChangeLogTool({
             <History className="size-4" />
             2. Change Log
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
             {logs.length} entries
           </span>
         </div>
 
         {error && (
-          <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          <div className={cn('mb-4 flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -390,7 +391,7 @@ export function RdmChangeLogTool({
                     <td className="px-3 py-2.5 text-[11px] text-[#6B6B68]">
                       {entry.approved_by || '—'}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[10px] text-[#6B6B68]">
+                    <td className="px-3 py-2.5 font-mono text-[10px] text-[#6B6B68] tabular-nums">
                       {new Date(entry.created_at).toLocaleDateString('en-US', {
                         month: 'short',
                         day: 'numeric',
@@ -403,7 +404,7 @@ export function RdmChangeLogTool({
                         disabled={deletingId === entry.id || entry.id.startsWith('temp-')}
                         onClick={() => handleDeleteLog(entry.id)}
                         aria-label="Delete change log entry"
-                        className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
+                        className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                       >
                         {deletingId === entry.id ? (
                           <Loader2 className="size-3.5 animate-spin text-red-600" />

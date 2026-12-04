@@ -10,7 +10,7 @@ import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient, getServerUser } from '@/lib/supabase/server';
 import { applyResolvedAssetUrl, batchResolveProjectAssetUrls } from '@/lib/supabase/storage';
-import type { StepStatusRecord } from '@/lib/sdlc/gating';
+import { computeProjectProgress, type StepStatusRecord } from '@/lib/sdlc/gating';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/types/database';
 
@@ -19,15 +19,15 @@ async function DashboardContent() {
 
   if (!isConfigured) {
     return (
-      <div className="min-h-screen bg-[#FFFFFF]">
+      <div className="min-h-screen bg-[#F6F6F3]">
         <AppHeader showNewProjectButton={false} />
         <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+          <div className="rounded-xl bg-[#A86A24] p-6 text-sm text-white">
             <div className="flex items-center gap-2 font-semibold">
               <AlertCircle className="size-4" />
               Supabase configuration required
             </div>
-            <p className="mt-2 text-amber-800">
+            <p className="mt-2 text-white/85">
               Copy <code className="font-mono">.env.local.example</code> to{' '}
               <code className="font-mono">.env.local</code>, add your Supabase URL and anon key,
               and run <code className="font-mono">supabase/schema.sql</code> in your Supabase SQL
@@ -85,21 +85,39 @@ async function DashboardContent() {
     stepsByProject[row.project_id].push(row);
   }
 
+  const avgCompletion =
+    projects.length > 0
+      ? Math.round(
+          projects.reduce(
+            (sum, p) =>
+              sum + computeProjectProgress(stepsByProject[p.id] ?? [], p.mode).percentage,
+            0
+          ) / projects.length
+        )
+      : 0;
+
   return (
-    <div className="min-h-screen bg-[#FFFFFF]">
+    <div className="min-h-screen bg-[#F6F6F3]">
       <AppHeader userEmail={user.email} />
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="flex flex-col gap-4 border-b border-[#E5E5E3] pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <h1 className="text-2xl font-semibold tracking-tight text-[#1F1F1F]">
-            Projects
-          </h1>
+        <div className="flex flex-col gap-4 border-b border-[#E4E4DF] pb-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#1F1F1F]">
+              Projects
+            </h1>
+            {projects.length > 0 && (
+              <span className="rounded-full border border-[#E4E4DF] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-medium text-[#52524E] tabular-nums shadow-2xs">
+                {projects.length} total · {avgCompletion}% avg
+              </span>
+            )}
+          </div>
 
           <Link
             href="/projects/new"
             className={cn(
               buttonVariants({ variant: 'default', size: 'default' }),
-              'h-9 bg-[#1F1F1F] px-4 text-white hover:bg-[#333333]'
+              'h-9 bg-[#3574C8] px-4 text-white shadow-xs hover:bg-[#2B62AE] active:bg-[#245396]'
             )}
           >
             <LinkPendingIcon spinnerClassName="size-4">
@@ -110,11 +128,11 @@ async function DashboardContent() {
         </div>
 
         {projectsError && (
-          <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="mt-6 flex items-start gap-2.5 rounded-xl bg-[#C84A4A] p-4 text-sm text-white">
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <div>
               <p className="font-medium">Could not load projects</p>
-              <p className="mt-0.5 text-xs text-red-700">
+              <p className="mt-0.5 text-xs text-white/85">
                 {projectsError.message}. Verify that <code className="font-mono">supabase/schema.sql</code>{' '}
                 has been executed on your Supabase database.
               </p>
@@ -123,12 +141,12 @@ async function DashboardContent() {
         )}
 
         {!projectsError && projects.length === 0 ? (
-          <div className="mt-10 rounded-xl border border-dashed border-[#E5E5E3] bg-[#F7F7F5]/60 p-8 sm:p-12">
+          <div className="mt-10 rounded-xl border border-dashed border-[#DFDFDA] bg-[#FFFFFF] p-8 shadow-xs sm:p-12">
             <div className="mx-auto max-w-xl text-center">
-              <div className="mx-auto flex size-12 items-center justify-center rounded-xl border border-[#E5E5E3] bg-[#FFFFFF]">
+              <div className="mx-auto flex size-12 items-center justify-center rounded-xl border border-[#E4E4DF] bg-[#F3F3EF]">
                 <FolderKanban className="size-5 text-[#1F1F1F]" />
               </div>
-              <h2 className="mt-4 text-lg font-semibold text-[#1F1F1F]">
+              <h2 className="mt-4 text-lg font-semibold tracking-tight text-[#1F1F1F]">
                 No projects yet
               </h2>
               <p className="mt-1.5 text-sm text-[#6B6B68]">
@@ -136,7 +154,7 @@ async function DashboardContent() {
               </p>
 
               <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
-                <div className="rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] p-3.5">
+                <div className="rounded-lg border border-[#E4E4DF] bg-[#F6F6F3] p-3.5">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1F1F1F]">
                     <Sparkles className="size-3.5" />
                     Solo / Indie
@@ -145,8 +163,8 @@ async function DashboardContent() {
                     Flexible flow. Skip steps anytime.
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] p-3.5">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700">
+                <div className="rounded-lg border border-[#E4E4DF] bg-[#F6F6F3] p-3.5">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#5562CE]">
                     <Lock className="size-3.5" />
                     Full SE Standard
                   </div>
@@ -161,7 +179,7 @@ async function DashboardContent() {
                   href="/projects/new"
                   className={cn(
                     buttonVariants({ variant: 'default', size: 'default' }),
-                    'h-9 bg-[#1F1F1F] px-5 text-white hover:bg-[#333333]'
+                    'h-9 bg-[#3574C8] px-5 text-white shadow-xs hover:bg-[#2B62AE] active:bg-[#245396]'
                   )}
                 >
                   <LinkPendingIcon spinnerClassName="size-4">

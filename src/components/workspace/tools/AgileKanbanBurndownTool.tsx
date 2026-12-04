@@ -35,6 +35,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_BANNER } from '@/lib/ui/tones';
 import type { KanbanStatus, WbsTaskRow } from '@/types/database';
 
 interface AgileKanbanBurndownToolProps {
@@ -52,26 +53,26 @@ const COLUMNS: {
   {
     key: 'open',
     label: 'Open',
-    badgeClass: 'border-slate-200 bg-slate-100 text-slate-700',
-    headerBg: 'bg-slate-50/80',
+    badgeClass: MATTE_BADGE.slate,
+    headerBg: 'border-t-2 border-t-[#556070] bg-[#FFFFFF]',
   },
   {
     key: 'in_progress',
     label: 'In Progress',
-    badgeClass: 'border-amber-200 bg-amber-50 text-amber-800',
-    headerBg: 'bg-amber-50/50',
+    badgeClass: MATTE_BADGE.amber,
+    headerBg: 'border-t-2 border-t-[#A86A24] bg-[#FFFFFF]',
   },
   {
     key: 'code_review',
     label: 'Code Review',
-    badgeClass: 'border-indigo-200 bg-indigo-50 text-indigo-700',
-    headerBg: 'bg-indigo-50/50',
+    badgeClass: MATTE_BADGE.indigo,
+    headerBg: 'border-t-2 border-t-[#5562CE] bg-[#FFFFFF]',
   },
   {
     key: 'done',
     label: 'Done',
-    badgeClass: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    headerBg: 'bg-emerald-50/50',
+    badgeClass: MATTE_BADGE.emerald,
+    headerBg: 'border-t-2 border-t-[#228564] bg-[#FFFFFF]',
   },
 ];
 
@@ -380,7 +381,7 @@ export function AgileKanbanBurndownTool({
   return (
     <div className="space-y-5">
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div className={cn('flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -389,32 +390,32 @@ export function AgileKanbanBurndownTool({
       {/* KPI Strip */}
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Total Points
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-[#1F1F1F]">{totalPoints}</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">{totalPoints}</p>
         </div>
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Completed
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-emerald-700">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#228564] tabular-nums">
             {completedPoints}
           </p>
         </div>
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Remaining
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-amber-700">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#A86A24] tabular-nums">
             {remainingPoints}
           </p>
         </div>
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#6B6B68]">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
             Velocity
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold text-[#1F1F1F]">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
             {completionPct}%
           </p>
         </div>
@@ -560,7 +561,7 @@ export function AgileKanbanBurndownTool({
                       >
                         {col.label}
                       </span>
-                      <span className="font-mono text-[10px] text-[#6B6B68]">
+                      <span className="text-[11px] font-medium text-[#6B6B68] tabular-nums">
                         {colTasks.length} · {colPoints} pts
                       </span>
                     </div>
@@ -581,7 +582,7 @@ export function AgileKanbanBurndownTool({
                                 {task.wbs_code}
                               </span>
                               <div className="flex items-center gap-1">
-                                <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-1.5 py-0.5 font-mono text-[10px] text-[#1F1F1F]">
+                                <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-1.5 py-0.5 text-[10px] font-medium text-[#1F1F1F] tabular-nums">
                                   {task.story_points ?? 0} pts
                                 </span>
                                 <button
@@ -605,7 +606,7 @@ export function AgileKanbanBurndownTool({
                             </p>
 
                             {(task.assignee || task.end_date) && (
-                              <p className="mt-2 font-mono text-[10px] text-[#6B6B68]">
+                              <p className="mt-2 font-mono text-[10px] text-[#6B6B68] tabular-nums">
                                 {task.assignee ? `${task.assignee}` : ''}
                                 {task.assignee && task.end_date ? ' · ' : ''}
                                 {task.end_date ?? ''}

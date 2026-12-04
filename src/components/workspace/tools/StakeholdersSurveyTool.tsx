@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { nextClientId } from '@/lib/sdlc/id';
+import { MATTE_DELETE_BTN } from '@/lib/ui/tones';
 import type {
   InfluenceLevel,
   StakeholderEntry,
@@ -267,7 +268,7 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
                         type="button"
                         onClick={() => removeStakeholder(st.id)}
                         aria-label="Remove stakeholder"
-                        className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
+                        className={MATTE_DELETE_BTN}
                       >
                         <Trash2 className="size-3.5" />
                       </button>

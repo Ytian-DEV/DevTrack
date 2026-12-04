@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { MATTE_BANNER, MATTE_DELETE_BTN, MATTE_SAVE_BTN } from '@/lib/ui/tones';
 import type { RequirementRow, WbsTaskLevel, WbsTaskRow } from '@/types/database';
 
 interface WbsGanttToolProps {
@@ -350,7 +351,7 @@ export function WbsGanttTool({
   return (
     <div className="space-y-5">
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div className={cn('flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -362,7 +363,7 @@ export function WbsGanttTool({
             <FolderTree className="size-4" />
             WBS &amp; Gantt
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
+          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
             {tasks.length} tasks
           </span>
         </div>
@@ -599,31 +600,31 @@ export function WbsGanttTool({
                               task.assignee || '—'
                             )}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68]">
+                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68] tabular-nums">
                             {isEditing ? (
                               <Input
                                 type="date"
                                 value={editStart}
                                 onChange={(e) => setEditStart(e.target.value)}
-                                className="h-7 border-[#E5E5E3] font-mono text-[11px]"
+                                className="h-7 border-[#E5E5E3] font-mono text-[11px] tabular-nums"
                               />
                             ) : (
                               task.start_date || '—'
                             )}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68]">
+                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68] tabular-nums">
                             {isEditing ? (
                               <Input
                                 type="date"
                                 value={editEnd}
                                 onChange={(e) => setEditEnd(e.target.value)}
-                                className="h-7 border-[#E5E5E3] font-mono text-[11px]"
+                                className="h-7 border-[#E5E5E3] font-mono text-[11px] tabular-nums"
                               />
                             ) : (
                               task.end_date || '—'
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono text-[11px]">
+                          <td className="px-3 py-2.5 text-right text-[11px] tabular-nums">
                             {isEditing ? (
                               <Input
                                 type="number"
@@ -635,7 +636,7 @@ export function WbsGanttTool({
                                     Math.max(0, Math.min(100, Number(e.target.value) || 0))
                                   )
                                 }
-                                className="h-7 border-[#E5E5E3] text-right font-mono text-xs"
+                                className="h-7 border-[#E5E5E3] text-right font-mono text-xs tabular-nums"
                               />
                             ) : (
                               <span className="font-semibold text-[#1F1F1F]">{pct}%</span>
@@ -650,7 +651,7 @@ export function WbsGanttTool({
                                     disabled={saving}
                                     onClick={() => saveEdit(task)}
                                     aria-label="Save WBS edit"
-                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50 disabled:opacity-50"
+                                    className={cn(MATTE_SAVE_BTN, 'disabled:opacity-50')}
                                   >
                                     {saving ? (
                                       <Loader2 className="size-3.5 animate-spin" />
@@ -684,7 +685,7 @@ export function WbsGanttTool({
                                     disabled={deletingId === task.id || task.id.startsWith('temp-')}
                                     onClick={() => deleteTask(task.id)}
                                     aria-label="Delete WBS task"
-                                    className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
+                                    className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                                   >
                                     {deletingId === task.id ? (
                                       <Loader2 className="size-3.5 animate-spin text-red-600" />
@@ -727,7 +728,7 @@ export function WbsGanttTool({
                       {ganttData.ticks.map((tick, idx) => (
                         <span
                           key={`${tick.label}-${idx}`}
-                          className="absolute top-2 -translate-x-1/2 font-mono text-[10px] text-[#6B6B68]"
+                          className="absolute top-2 -translate-x-1/2 font-mono text-[10px] text-[#6B6B68] tabular-nums"
                           style={{
                             left: `${Math.min(94, Math.max(6, tick.leftPct))}%`,
                           }}
@@ -771,20 +772,15 @@ export function WbsGanttTool({
                                 className="absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5"
                                 style={{ left: `${Math.min(96, Math.max(4, leftPct))}%` }}
                               >
-                                <span className="size-3.5 rotate-45 rounded-[2px] border border-violet-700 bg-violet-600" />
-                                <span className="font-mono text-[10px] text-[#6B6B68]">
+                                <span className="size-3.5 rotate-45 rounded-[2px] border border-[#7A5AC8] bg-[#7A5AC8]" />
+                                <span className="text-[10px] font-medium text-[#6B6B68] tabular-nums">
                                   {pct}%
                                 </span>
                               </div>
                             ) : (
                               <div
                                 title={`${task.wbs_code} ${task.title}: ${task.start_date} → ${task.end_date} (${pct}%)`}
-                                className={cn(
-                                  'absolute top-1/2 h-5 -translate-y-1/2 overflow-hidden rounded-md border',
-                                  pct >= 100
-                                    ? 'border-emerald-300 bg-emerald-100'
-                                    : 'border-violet-300 bg-violet-100'
-                                )}
+                                className="absolute top-1/2 h-5 -translate-y-1/2 overflow-hidden rounded-md border border-[#D4D4D0] bg-[#EFEFEC]"
                                 style={{
                                   left: `${leftPct}%`,
                                   width: `${Math.min(100 - leftPct, widthPct)}%`,
@@ -793,11 +789,16 @@ export function WbsGanttTool({
                                 <div
                                   className={cn(
                                     'h-full transition-all',
-                                    pct >= 100 ? 'bg-emerald-600' : 'bg-violet-600'
+                                    pct >= 100 ? 'bg-[#228564]' : 'bg-[#7A5AC8]'
                                   )}
                                   style={{ width: `${pct}%` }}
                                 />
-                                <span className="absolute inset-0 flex items-center justify-end px-1.5 font-mono text-[10px] font-medium text-[#1F1F1F]">
+                                <span
+                                  className={cn(
+                                    'absolute inset-0 flex items-center justify-end px-1.5 text-[10px] font-semibold tabular-nums',
+                                    pct >= 60 ? 'text-white' : 'text-[#1F1F1F]'
+                                  )}
+                                >
                                   {pct}%
                                 </span>
                               </div>

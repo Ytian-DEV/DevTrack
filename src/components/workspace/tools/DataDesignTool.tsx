@@ -4,6 +4,7 @@ import { CheckSquare, Database, Layers, Square } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type { DatabaseParadigm, DataDesignPayload, NormalFormKey } from '@/types/database';
 
 interface DataDesignToolProps {
@@ -136,7 +137,7 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
                     : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
-                <span className="font-mono text-[10px] text-[#6B6B68]">{opt.subtitle}</span>
+                <span className="text-[10px] font-medium text-[#6B6B68]">{opt.subtitle}</span>
                 <span className="mt-1 text-xs font-semibold text-[#1F1F1F]">{opt.title}</span>
                 <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B68]">
                   {opt.description}
@@ -154,7 +155,7 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
             <Layers className="size-4" />
             2. Normalization (1NF–5NF)
           </h3>
-          <span className="rounded-full border border-cyan-200 bg-cyan-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-cyan-800">
+          <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums', MATTE_BADGE.cyan)}>
             {checkedCount} / 6
           </span>
         </div>
@@ -170,12 +171,12 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
                 className={cn(
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
-                    ? 'border-emerald-200 bg-emerald-50/40'
+                    ? MATTE_CHECKED_CARD
                     : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                 ) : (
                   <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                 )}

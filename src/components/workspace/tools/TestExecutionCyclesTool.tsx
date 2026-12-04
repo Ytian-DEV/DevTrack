@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE } from '@/lib/ui/tones';
 import type {
   TestCycleProgressStatus,
   TestExecutionCycleEntry,
@@ -81,10 +82,10 @@ const DEFAULT_CYCLES: TestExecutionCycleEntry[] = [
 ];
 
 const STATUS_STYLE: Record<TestCycleProgressStatus, string> = {
-  not_started: 'border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]',
-  in_progress: 'border-amber-200 bg-amber-50 text-amber-800',
-  passed: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  failed: 'border-red-200 bg-red-50 text-red-700',
+  not_started: MATTE_BADGE.slate,
+  in_progress: MATTE_BADGE.amber,
+  passed: MATTE_BADGE.emerald,
+  failed: MATTE_BADGE.red,
 };
 
 export function TestExecutionCyclesTool({
@@ -109,7 +110,7 @@ export function TestExecutionCyclesTool({
           <RefreshCw className="size-4" />
           Test Cycles
         </h3>
-        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
+        <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums', MATTE_BADGE.emerald)}>
           {passedCount} / {cycles.length} passed
         </span>
       </div>
@@ -141,7 +142,7 @@ export function TestExecutionCyclesTool({
                   type="date"
                   value={cycle.executedDate}
                   onChange={(e) => updateCycle(cycle.key, { executedDate: e.target.value })}
-                  className="h-8 w-36 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                  className="h-8 w-36 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs tabular-nums"
                 />
                 <Select
                   value={cycle.status}

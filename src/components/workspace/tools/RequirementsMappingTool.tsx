@@ -17,6 +17,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_BANNER, MATTE_DELETE_BTN, MATTE_SAVE_BTN } from '@/lib/ui/tones';
 import type {
   RequirementPriority,
   RequirementRow,
@@ -40,10 +41,10 @@ const NFR_CATEGORIES = [
 ];
 
 const PRIORITY_BADGE: Record<RequirementPriority, string> = {
-  low: 'border-slate-200 bg-slate-50 text-slate-700',
-  medium: 'border-blue-200 bg-blue-50 text-blue-700',
-  high: 'border-amber-200 bg-amber-50 text-amber-800',
-  critical: 'border-red-200 bg-red-50 text-red-700',
+  low: MATTE_BADGE.slate,
+  medium: MATTE_BADGE.blue,
+  high: MATTE_BADGE.amber,
+  critical: MATTE_BADGE.red,
 };
 
 function getNextUrCode(userReqs: RequirementRow[]): string {
@@ -435,7 +436,7 @@ export function RequirementsMappingTool({
   return (
     <div className="space-y-5">
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div className={cn('flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -447,7 +448,7 @@ export function RequirementsMappingTool({
             <ListChecks className="size-4" />
             Requirements
           </h3>
-          <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#6B6B68]">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6B6B68] tabular-nums">
             <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5">
               {userReqs.length} UR
             </span>
@@ -760,7 +761,7 @@ export function RequirementsMappingTool({
                                     disabled={saving}
                                     onClick={() => saveEdit(fr)}
                                     aria-label="Save edit"
-                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50 disabled:opacity-50"
+                                    className={cn(MATTE_SAVE_BTN, 'disabled:opacity-50')}
                                   >
                                     {saving ? (
                                       <Loader2 className="size-3.5 animate-spin" />
@@ -794,7 +795,7 @@ export function RequirementsMappingTool({
                                     disabled={deletingId === fr.id || fr.id.startsWith('temp-')}
                                     onClick={() => deleteRequirement(fr.id)}
                                     aria-label="Delete requirement"
-                                    className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
+                                    className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                                   >
                                     {deletingId === fr.id ? (
                                       <Loader2 className="size-3.5 animate-spin text-red-600" />
@@ -1017,7 +1018,7 @@ export function RequirementsMappingTool({
                                     disabled={saving}
                                     onClick={() => saveEdit(nfr)}
                                     aria-label="Save edit"
-                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50 disabled:opacity-50"
+                                    className={cn(MATTE_SAVE_BTN, 'disabled:opacity-50')}
                                   >
                                     {saving ? (
                                       <Loader2 className="size-3.5 animate-spin" />
@@ -1051,7 +1052,7 @@ export function RequirementsMappingTool({
                                     disabled={deletingId === nfr.id || nfr.id.startsWith('temp-')}
                                     onClick={() => deleteRequirement(nfr.id)}
                                     aria-label="Delete NFR"
-                                    className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
+                                    className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                                   >
                                     {deletingId === nfr.id ? (
                                       <Loader2 className="size-3.5 animate-spin text-red-600" />

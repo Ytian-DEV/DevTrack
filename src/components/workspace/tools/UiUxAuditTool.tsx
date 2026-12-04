@@ -4,6 +4,7 @@ import { CheckSquare, Sparkles, Square } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type { UiUxAuditPayload } from '@/types/database';
 
 interface UiUxAuditToolProps {
@@ -98,8 +99,8 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
             UI/UX Audit
           </h3>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-2xl font-semibold text-[#1F1F1F]">{scorePct}%</span>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#6B6B68]">
+            <span className="text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">{scorePct}%</span>
+            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#6B6B68] tabular-nums">
               {checkedCount}/{ALL_AUDIT_ITEMS.length} passed
             </span>
           </div>
@@ -108,7 +109,7 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
           <div
             className={cn(
               'h-full rounded-full transition-all',
-              scorePct >= 80 ? 'bg-emerald-600' : scorePct >= 50 ? 'bg-cyan-600' : 'bg-amber-500'
+              scorePct >= 80 ? 'bg-[#228564]' : scorePct >= 50 ? 'bg-[#1F7F91]' : 'bg-[#A86A24]'
             )}
             style={{ width: `${scorePct}%` }}
           />
@@ -131,12 +132,12 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
                 className={cn(
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
-                    ? 'border-emerald-200 bg-emerald-50/40'
+                    ? MATTE_CHECKED_CARD
                     : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                 ) : (
                   <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                 )}
@@ -166,12 +167,12 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
                 className={cn(
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
-                    ? 'border-emerald-200 bg-emerald-50/40'
+                    ? MATTE_CHECKED_CARD
                     : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                 ) : (
                   <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                 )}

@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type { DefensiveCicdPayload } from '@/types/database';
 
 interface DefensiveCicdToolProps {
@@ -95,15 +96,15 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
             Defensive Coding &amp; CI/CD
           </h3>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-2xl font-semibold text-[#1F1F1F]">{scorePct}%</span>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#6B6B68]">
+            <span className="text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">{scorePct}%</span>
+            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#6B6B68] tabular-nums">
               {checkedCount}/{ALL_ITEMS.length} verified
             </span>
           </div>
         </div>
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EFEFEC]">
           <div
-            className="h-full rounded-full bg-emerald-600 transition-all"
+            className="h-full rounded-full bg-[#228564] transition-all"
             style={{ width: `${scorePct}%` }}
           />
         </div>
@@ -127,12 +128,12 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
                   className={cn(
                     'flex w-full items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                     checked
-                      ? 'border-emerald-200 bg-emerald-50/40'
+                      ? MATTE_CHECKED_CARD
                       : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                   ) : (
                     <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                   )}
