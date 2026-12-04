@@ -27,8 +27,12 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full bg-[#FFFFFF] text-[#1F1F1F] font-sans flex flex-col">
+      <body
+        className="min-h-full bg-[#FFFFFF] text-[#1F1F1F] font-sans flex flex-col"
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>
