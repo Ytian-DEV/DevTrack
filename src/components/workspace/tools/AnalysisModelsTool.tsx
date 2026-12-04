@@ -22,6 +22,7 @@ import {
 import { nextClientId } from '@/lib/sdlc/id';
 import { validateUseCaseName } from '@/lib/sdlc/usecase-validator';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_DELETE_BTN } from '@/lib/ui/tones';
 import type {
   ActorEntry,
   AnalysisModelsPayload,
@@ -328,7 +329,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       type="button"
                       onClick={() => removeUseCase(uc.id)}
                       aria-label="Remove use case"
-                      className="self-end rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 sm:self-center"
+                      className={cn('self-end sm:self-center', MATTE_DELETE_BTN)}
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -345,9 +346,9 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       className={cn(
                         'inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium',
                         validation.status === 'valid'
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                          ? MATTE_BADGE.emerald
                           : validation.status === 'warning'
-                            ? 'border-amber-200 bg-amber-50 text-amber-800'
+                            ? MATTE_BADGE.amber
                             : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]'
                       )}
                     >
@@ -484,7 +485,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       type="button"
                       onClick={() => removeDataField(row.id)}
                       aria-label="Remove data dictionary row"
-                      className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
+                      className={MATTE_DELETE_BTN}
                     >
                       <Trash2 className="size-3.5" />
                     </button>

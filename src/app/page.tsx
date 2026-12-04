@@ -16,6 +16,7 @@ import { SDLC_PHASES } from '@/lib/sdlc/phases';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient, getServerUser } from '@/lib/supabase/server';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE } from '@/lib/ui/tones';
 
 async function AuthRedirectGate() {
   const { isConfigured } = getSupabaseEnv();
@@ -124,7 +125,7 @@ export default function HomePage() {
 
           <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
             <div className="flex items-center justify-between">
-              <span className="rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-medium text-indigo-700">
+              <span className={cn('rounded-md border px-2.5 py-0.5 font-mono text-xs font-medium', MATTE_BADGE.indigo)}>
                 Strict Gating
               </span>
               <Lock className="size-4 text-indigo-600" />
@@ -160,7 +161,7 @@ export default function HomePage() {
                       phase.badgeBorder
                     )}
                   >
-                    <span className={cn('size-1.5 rounded-full', phase.dotColor)} />
+                    <span className="size-1.5 rounded-full bg-white/80" />
                     {phase.code}
                   </span>
                   <span className="font-mono text-[11px] text-[#6B6B68]">

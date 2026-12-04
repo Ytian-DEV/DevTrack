@@ -165,6 +165,7 @@ import {
   toProjectAssetUri,
 } from '@/lib/supabase/storage';
 import { cn } from '@/lib/utils';
+import { MATTE_BANNER, MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type {
   ChangeLogRow,
   DefectRow,
@@ -573,7 +574,7 @@ export function StepEditor({
       </div>
 
       {saveError && (
-        <div className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div className={cn('mt-4 flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{saveError}</span>
         </div>
@@ -951,12 +952,12 @@ export function StepEditor({
                             className={cn(
                               'flex w-full items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors',
                               checked
-                                ? 'border-emerald-200 bg-emerald-50/40 text-[#1F1F1F]'
+                                ? cn(MATTE_CHECKED_CARD, 'text-[#1F1F1F]')
                                 : 'border-[#E5E5E3] bg-[#F7F7F5]/50 text-[#1F1F1F] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                             )}
                           >
                             {checked ? (
-                              <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                              <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                             ) : (
                               <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                             )}
@@ -1111,7 +1112,7 @@ export function StepEditor({
                 disabled={removingFile}
                 onClick={handleRemoveUploadedFile}
                 aria-label="Remove uploaded file"
-                className="inline-flex h-8 items-center rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-2 text-xs text-[#6B6B68] shadow-2xs transition-all hover:border-red-300 hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
+                className="inline-flex h-8 items-center rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-2 text-xs text-[#6B6B68] shadow-2xs transition-all hover:border-[#C84A4A] hover:bg-[#C84A4A] hover:text-white active:bg-[#AD3D3D] disabled:opacity-50"
               >
                 {removingFile ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -1130,8 +1131,8 @@ export function StepEditor({
 
       {/* Gating Feedback */}
       {gatingError && (
-        <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-          <Lock className="mt-0.5 size-4 shrink-0 text-amber-700" />
+        <div className={cn('mt-5 flex items-start gap-2.5 rounded-xl p-4 text-xs', MATTE_BANNER.warning)}>
+          <Lock className="mt-0.5 size-4 shrink-0 text-white" />
           <div>
             <p className="font-semibold">Required in Full SE Mode</p>
             <p className="mt-0.5">{gatingError}</p>

@@ -4,6 +4,7 @@ import { CheckSquare, Component, Puzzle, Square } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type { ComponentDesignPayload } from '@/types/database';
 
 interface ComponentDesignToolProps {
@@ -18,17 +19,17 @@ const PATTERN_GROUPS: {
 }[] = [
   {
     category: 'Creational',
-    badgeClass: 'border-blue-200 bg-blue-50 text-blue-700',
+    badgeClass: MATTE_BADGE.blue,
     patterns: ['Singleton', 'Factory Method', 'Abstract Factory', 'Builder', 'Prototype'],
   },
   {
     category: 'Structural',
-    badgeClass: 'border-violet-200 bg-violet-50 text-violet-700',
+    badgeClass: MATTE_BADGE.violet,
     patterns: ['Adapter', 'Facade', 'Decorator', 'Proxy', 'Composite'],
   },
   {
     category: 'Behavioral',
-    badgeClass: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    badgeClass: MATTE_BADGE.emerald,
     patterns: ['Observer', 'Strategy', 'Command', 'State', 'Chain of Responsibility', 'Template Method'],
   },
 ];
@@ -149,12 +150,12 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
                 className={cn(
                   'flex w-full items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors',
                   checked
-                    ? 'border-emerald-200 bg-emerald-50/40'
+                    ? MATTE_CHECKED_CARD
                     : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                 ) : (
                   <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                 )}

@@ -36,6 +36,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { toProjectAssetUri } from '@/lib/supabase/storage';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_BANNER } from '@/lib/ui/tones';
 import type { LifecycleModel, ProjectMode, SoftwareCategory } from '@/types/database';
 
 interface NewProjectWizardProps {
@@ -181,7 +182,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
             Back
           </Link>
           <div className="mt-2 flex items-center gap-2.5">
-            <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-700">
+            <span className={cn('rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold', MATTE_BADGE.slate)}>
               P0 · Setup
             </span>
           </div>
@@ -192,7 +193,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <div className={cn('flex items-start gap-2.5 rounded-xl p-4 text-sm', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -306,7 +307,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                     className={cn(
                       'rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium',
                       option.value === 'full_se'
-                        ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                        ? MATTE_BADGE.indigo
                         : 'border-[#E5E5E3] bg-[#FFFFFF] text-[#6B6B68]'
                     )}
                   >

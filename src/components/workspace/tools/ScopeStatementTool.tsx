@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { nextClientId } from '@/lib/sdlc/id';
+import { MATTE_DELETE_BTN } from '@/lib/ui/tones';
 import type { ScopeListItem, ScopeStatementPayload } from '@/types/database';
 
 interface ScopeStatementToolProps {
@@ -125,7 +126,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
                   type="button"
                   onClick={() => removeItem('acceptanceCriteria', item.id)}
                   aria-label="Remove acceptance criterion"
-                  className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
+                  className={MATTE_DELETE_BTN}
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -167,7 +168,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
                   type="button"
                   onClick={() => removeItem('deliverables', item.id)}
                   aria-label="Remove deliverable"
-                  className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
+                  className={MATTE_DELETE_BTN}
                 >
                   <Trash2 className="size-3.5" />
                 </button>

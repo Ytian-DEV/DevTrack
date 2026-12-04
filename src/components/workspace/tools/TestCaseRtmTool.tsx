@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_BANNER, MATTE_DELETE_BTN } from '@/lib/ui/tones';
 import type {
   RequirementRow,
   TestCaseCycle,
@@ -77,23 +78,23 @@ function getNextTcCode(testCases: TestCaseRow[]): string {
 const STATUS_BADGE: Record<TestCaseStatus, { label: string; cls: string }> = {
   pending: {
     label: 'Not Started',
-    cls: 'border-slate-200 bg-slate-100 text-slate-700',
+    cls: MATTE_BADGE.slate,
   },
   passed: {
     label: 'Pass',
-    cls: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    cls: MATTE_BADGE.emerald,
   },
   failed: {
     label: 'Fail',
-    cls: 'border-red-200 bg-red-50 text-red-700',
+    cls: MATTE_BADGE.red,
   },
   blocked: {
     label: 'Blocked',
-    cls: 'border-amber-200 bg-amber-50 text-amber-800',
+    cls: MATTE_BADGE.amber,
   },
   skipped: {
     label: 'Skipped',
-    cls: 'border-slate-200 bg-[#F7F7F5] text-[#6B6B68]',
+    cls: MATTE_BADGE.muted,
   },
 };
 
@@ -314,7 +315,7 @@ export function TestCaseRtmTool({
   return (
     <div className="space-y-5">
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div className={cn('flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -611,7 +612,7 @@ export function TestCaseRtmTool({
                               disabled={deletingId === tc.id || tc.id.startsWith('temp-')}
                               onClick={() => deleteCase(tc.id)}
                               aria-label="Delete test case"
-                              className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
+                              className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                             >
                               {deletingId === tc.id ? (
                                 <Loader2 className="size-3.5 animate-spin text-red-600" />

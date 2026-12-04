@@ -4,6 +4,7 @@ import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { computeProjectProgress, type StepStatusRecord } from '@/lib/sdlc/gating';
 import { getLifecycleLabel, getPhaseByNumber } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE } from '@/lib/ui/tones';
 import type { Project } from '@/types/database';
 
 interface ProjectCardProps {
@@ -73,7 +74,7 @@ export function ProjectCard({ project, steps }: ProjectCardProps) {
             className={cn(
               'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium',
               project.mode === 'full_se'
-                ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                ? MATTE_BADGE.indigo
                 : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#1F1F1F]'
             )}
           >

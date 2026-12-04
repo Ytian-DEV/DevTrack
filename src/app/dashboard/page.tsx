@@ -22,12 +22,12 @@ async function DashboardContent() {
       <div className="min-h-screen bg-[#FFFFFF]">
         <AppHeader showNewProjectButton={false} />
         <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+          <div className="rounded-xl bg-[#A86A24] p-6 text-sm text-white">
             <div className="flex items-center gap-2 font-semibold">
               <AlertCircle className="size-4" />
               Supabase configuration required
             </div>
-            <p className="mt-2 text-amber-800">
+            <p className="mt-2 text-white/85">
               Copy <code className="font-mono">.env.local.example</code> to{' '}
               <code className="font-mono">.env.local</code>, add your Supabase URL and anon key,
               and run <code className="font-mono">supabase/schema.sql</code> in your Supabase SQL
@@ -110,11 +110,11 @@ async function DashboardContent() {
         </div>
 
         {projectsError && (
-          <div className="mt-6 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <div className="mt-6 flex items-start gap-2.5 rounded-xl bg-[#C84A4A] p-4 text-sm text-white">
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <div>
               <p className="font-medium">Could not load projects</p>
-              <p className="mt-0.5 text-xs text-red-700">
+              <p className="mt-0.5 text-xs text-white/85">
                 {projectsError.message}. Verify that <code className="font-mono">supabase/schema.sql</code>{' '}
                 has been executed on your Supabase database.
               </p>

@@ -4,6 +4,7 @@ import { BookText, CheckSquare, Rocket, Square } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type { RolloutDocsPayload, RolloutStrategyType } from '@/types/database';
 
 interface RolloutDocsToolProps {
@@ -135,12 +136,12 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
                   className={cn(
                     'flex w-full items-start gap-2.5 rounded-lg border p-3 text-left text-xs transition-colors',
                     checked
-                      ? 'border-emerald-200 bg-emerald-50/40'
+                      ? MATTE_CHECKED_CARD
                       : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                   ) : (
                     <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                   )}
@@ -167,12 +168,12 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
                   className={cn(
                     'flex w-full items-start gap-2.5 rounded-lg border p-3 text-left text-xs transition-colors',
                     checked
-                      ? 'border-emerald-200 bg-emerald-50/40'
+                      ? MATTE_CHECKED_CARD
                       : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                   ) : (
                     <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                   )}

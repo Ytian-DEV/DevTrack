@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { nextClientId } from '@/lib/sdlc/id';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_DELETE_BTN } from '@/lib/ui/tones';
 import type { DrivingForcePayload, DrivingForceType, WeightedCriterion } from '@/types/database';
 
 interface DrivingForceToolProps {
@@ -55,35 +56,40 @@ const SWOT_QUADRANTS: {
   key: keyof DrivingForcePayload['swot'];
   label: string;
   tag: string;
-  accent: string;
+  topBorder: string;
+  badgeClass: string;
   placeholder: string;
 }[] = [
   {
     key: 'strengths',
     label: 'Strengths',
     tag: 'Internal · Positive',
-    accent: 'border-emerald-200 bg-emerald-50/40',
+    topBorder: 'border-t-4 border-t-[#228564]',
+    badgeClass: MATTE_BADGE.emerald,
     placeholder: 'Core strengths, domain skills...',
   },
   {
     key: 'weaknesses',
     label: 'Weaknesses',
     tag: 'Internal · Negative',
-    accent: 'border-amber-200 bg-amber-50/40',
+    topBorder: 'border-t-4 border-t-[#A86A24]',
+    badgeClass: MATTE_BADGE.amber,
     placeholder: 'Skill gaps, tight budget, limited time...',
   },
   {
     key: 'opportunities',
     label: 'Opportunities',
     tag: 'External · Positive',
-    accent: 'border-blue-200 bg-blue-50/40',
+    topBorder: 'border-t-4 border-t-[#3574C8]',
+    badgeClass: MATTE_BADGE.blue,
     placeholder: 'Market demand, ecosystem APIs...',
   },
   {
     key: 'threats',
     label: 'Threats',
     tag: 'External · Negative',
-    accent: 'border-rose-200 bg-rose-50/40',
+    topBorder: 'border-t-4 border-t-[#C44B65]',
+    badgeClass: MATTE_BADGE.rose,
     placeholder: 'Competitors, pricing or compliance risks...',
   },
 ];
@@ -208,12 +214,18 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
           {SWOT_QUADRANTS.map((quad) => (
             <div
               key={quad.key}
-              className={cn('rounded-xl border p-3.5', quad.accent)}
+              className={cn(
+                'overflow-hidden rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-3.5',
+                quad.topBorder
+              )}
             >
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2.5 flex items-center justify-between gap-2">
                 <Label
                   htmlFor={`swot-${quad.key}`}
-                  className="text-xs font-semibold text-[#1F1F1F]"
+                  className={cn(
+                    'inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold',
+                    quad.badgeClass
+                  )}
                 >
                   {quad.label}
                 </Label>
@@ -246,9 +258,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
             <span
               className={cn(
                 'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium',
-                totalWeight === 100
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : 'border-amber-200 bg-amber-50 text-amber-800'
+                totalWeight === 100 ? MATTE_BADGE.emerald : MATTE_BADGE.amber
               )}
             >
               {totalWeight === 100 ? (
@@ -325,7 +335,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                         type="button"
                         onClick={() => removeCriterion(row.id)}
                         aria-label="Remove criterion"
-                        className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
+                        className={MATTE_DELETE_BTN}
                       >
                         <Trash2 className="size-3.5" />
                       </button>

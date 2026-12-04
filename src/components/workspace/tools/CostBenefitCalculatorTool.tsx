@@ -23,6 +23,7 @@ import {
 } from '@/lib/sdlc/financials';
 import { nextClientId } from '@/lib/sdlc/id';
 import { cn } from '@/lib/utils';
+import { MATTE_DELETE_BTN } from '@/lib/ui/tones';
 import type { CashFlowItem, CostBenefitPayload } from '@/types/database';
 
 interface CostBenefitCalculatorToolProps {
@@ -273,9 +274,9 @@ export function CostBenefitCalculatorTool({
 
             <tbody className="divide-y divide-[#E5E5E3]">
               {/* Inflows Section Header */}
-              <tr className="bg-emerald-50/50">
-                <td colSpan={8} className="px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
-                  Inflows
+              <tr className="bg-[#F7F7F5]">
+                <td colSpan={8} className="border-l-[3px] border-l-[#228564] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider">
+                  <span className="inline-block rounded bg-[#228564] px-2 py-0.5 text-white">Inflows</span>
                 </td>
               </tr>
               {data.inflows.map((row) => (
@@ -305,7 +306,7 @@ export function CostBenefitCalculatorTool({
                       type="button"
                       onClick={() => removeRow('inflows', row.id)}
                       aria-label="Remove inflow"
-                      className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
+                      className={MATTE_DELETE_BTN}
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -328,9 +329,9 @@ export function CostBenefitCalculatorTool({
               </tr>
 
               {/* Outflows Section Header */}
-              <tr className="bg-rose-50/50">
-                <td colSpan={8} className="px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-800">
-                  Outflows
+              <tr className="bg-[#F7F7F5]">
+                <td colSpan={8} className="border-l-[3px] border-l-[#C44B65] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider">
+                  <span className="inline-block rounded bg-[#C44B65] px-2 py-0.5 text-white">Outflows</span>
                 </td>
               </tr>
               {data.outflows.map((row) => (
@@ -360,7 +361,7 @@ export function CostBenefitCalculatorTool({
                       type="button"
                       onClick={() => removeRow('outflows', row.id)}
                       aria-label="Remove outflow"
-                      className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
+                      className={MATTE_DELETE_BTN}
                     >
                       <Trash2 className="size-3.5" />
                     </button>

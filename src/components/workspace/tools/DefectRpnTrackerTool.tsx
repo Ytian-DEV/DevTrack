@@ -36,6 +36,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_BANNER, MATTE_DELETE_BTN } from '@/lib/ui/tones';
 import type { DefectMetaPayload, DefectRow, DefectStatus, TestCaseRow } from '@/types/database';
 
 interface DefectRpnTrackerToolProps {
@@ -60,15 +61,15 @@ function getNextBugCode(defects: DefectRow[]): string {
 
 function getRpnPriority(rpn: number): { label: string; cls: string; tier: 'Critical' | 'High' | 'Medium' | 'Low' } {
   if (rpn >= 300) {
-    return { label: 'Critical', tier: 'Critical', cls: 'border-red-200 bg-red-50 text-red-700' };
+    return { label: 'Critical', tier: 'Critical', cls: MATTE_BADGE.red };
   }
   if (rpn >= 125) {
-    return { label: 'High', tier: 'High', cls: 'border-amber-200 bg-amber-50 text-amber-800' };
+    return { label: 'High', tier: 'High', cls: MATTE_BADGE.amber };
   }
   if (rpn >= 40) {
-    return { label: 'Medium', tier: 'Medium', cls: 'border-blue-200 bg-blue-50 text-blue-700' };
+    return { label: 'Medium', tier: 'Medium', cls: MATTE_BADGE.blue };
   }
-  return { label: 'Low', tier: 'Low', cls: 'border-slate-200 bg-slate-100 text-slate-700' };
+  return { label: 'Low', tier: 'Low', cls: MATTE_BADGE.slate };
 }
 
 export function DefectRpnTrackerTool({
@@ -272,7 +273,7 @@ export function DefectRpnTrackerTool({
   return (
     <div className="space-y-6">
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div className={cn('flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -286,10 +287,10 @@ export function DefectRpnTrackerTool({
             Defect Severity (Pareto)
           </h3>
           <div className="flex items-center gap-2 font-mono text-[11px]">
-            <span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-red-700">
+            <span className={cn('rounded-full border px-2.5 py-0.5', MATTE_BADGE.red)}>
               {openCount} Open
             </span>
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-emerald-700">
+            <span className={cn('rounded-full border px-2.5 py-0.5', MATTE_BADGE.emerald)}>
               {resolvedCount} Resolved
             </span>
           </div>
@@ -376,12 +377,12 @@ export function DefectRpnTrackerTool({
             className={cn(
               'inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
               defectMeta?.zeroDefectsConfirmed
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                ? MATTE_BADGE.emerald
                 : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#1F1F1F]'
             )}
           >
             {defectMeta?.zeroDefectsConfirmed ? (
-              <CheckSquare className="size-3.5 text-emerald-600" />
+              <CheckSquare className="size-3.5 text-white" />
             ) : (
               <Square className="size-3.5 text-[#9B9B96]" />
             )}
@@ -604,7 +605,7 @@ export function DefectRpnTrackerTool({
                           disabled={deletingId === bug.id || bug.id.startsWith('temp-')}
                           onClick={() => deleteDefect(bug.id)}
                           aria-label="Delete defect"
-                          className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
+                          className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                         >
                           {deletingId === bug.id ? (
                             <Loader2 className="size-3.5 animate-spin text-red-600" />

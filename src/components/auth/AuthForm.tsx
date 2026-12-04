@@ -143,11 +143,11 @@ export function AuthForm({
 
         <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6 shadow-2xs">
           {!supabaseConfigured && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            <div className="mb-4 flex items-start gap-2.5 rounded-lg bg-[#A86A24] p-3 text-xs text-white">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
               <div>
                 <p className="font-medium">Supabase not configured</p>
-                <p className="mt-0.5 text-amber-700">
+                <p className="mt-0.5 text-white/85">
                   Add Supabase URL and anon key to <code className="font-mono">.env.local</code>.
                 </p>
               </div>
@@ -155,14 +155,14 @@ export function AuthForm({
           )}
 
           {error && (
-            <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+            <div className="mb-4 flex items-start gap-2 rounded-lg bg-[#C84A4A] p-3 text-xs text-white">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {notice && (
-            <div className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+            <div className="mb-4 flex items-start gap-2 rounded-lg bg-[#228564] p-3 text-xs text-white">
               <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
               <span>{notice}</span>
             </div>

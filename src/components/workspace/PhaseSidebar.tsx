@@ -23,6 +23,7 @@ import {
   SDLC_PHASES,
 } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
+import { MATTE_BANNER } from '@/lib/ui/tones';
 import type { ProjectMode, QualityCompassState, StepStatus } from '@/types/database';
 
 interface PhaseSidebarProps {
@@ -100,9 +101,9 @@ export const PhaseSidebar = memo(function PhaseSidebar({
 
       <div className="flex-1 overflow-y-auto px-2.5 py-3">
         {lockNotice && (
-          <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-snug text-amber-900">
+          <div className={cn('mb-3 rounded-lg p-2.5 text-[11px] leading-snug', MATTE_BANNER.warning)}>
             <div className="flex items-start gap-1.5">
-              <Lock className="mt-0.5 size-3.5 shrink-0 text-amber-700" />
+              <Lock className="mt-0.5 size-3.5 shrink-0 text-white" />
               <span>{lockNotice}</span>
             </div>
           </div>
@@ -121,7 +122,7 @@ export const PhaseSidebar = memo(function PhaseSidebar({
                   type="button"
                   onClick={() => handlePhaseClick(phase.number)}
                   className={cn(
-                    'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors',
+                    'group flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left transition-colors',
                     unlocked
                       ? isActivePhase
                         ? 'bg-[#FFFFFF] shadow-2xs ring-1 ring-[#E5E5E3]'
@@ -132,10 +133,11 @@ export const PhaseSidebar = memo(function PhaseSidebar({
                   <div className="flex min-w-0 items-center gap-2">
                     <span
                       className={cn(
-                        'inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold',
+                        'inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold transition-opacity',
                         phase.badgeBg,
                         phase.badgeText,
-                        phase.badgeBorder
+                        phase.badgeBorder,
+                        isActivePhase ? 'opacity-100' : 'opacity-80 group-hover:opacity-100'
                       )}
                     >
                       {phase.code}
@@ -201,7 +203,7 @@ export const PhaseSidebar = memo(function PhaseSidebar({
           className="flex w-full items-center justify-between rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-3 text-left transition-colors hover:border-[#C9C9C5] hover:bg-[#FFFFFF]/80"
         >
           <div className="flex items-center gap-2.5">
-            <span className="flex size-7 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700">
+            <span className="flex size-7 items-center justify-center rounded-md bg-[#228564] text-white">
               <ShieldCheck className="size-4" />
             </span>
             <div>

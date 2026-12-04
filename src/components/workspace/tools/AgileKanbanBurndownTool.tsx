@@ -35,6 +35,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { MATTE_BADGE, MATTE_BANNER } from '@/lib/ui/tones';
 import type { KanbanStatus, WbsTaskRow } from '@/types/database';
 
 interface AgileKanbanBurndownToolProps {
@@ -52,26 +53,26 @@ const COLUMNS: {
   {
     key: 'open',
     label: 'Open',
-    badgeClass: 'border-slate-200 bg-slate-100 text-slate-700',
-    headerBg: 'bg-slate-50/80',
+    badgeClass: MATTE_BADGE.slate,
+    headerBg: 'border-t-2 border-t-[#556070] bg-[#FFFFFF]',
   },
   {
     key: 'in_progress',
     label: 'In Progress',
-    badgeClass: 'border-amber-200 bg-amber-50 text-amber-800',
-    headerBg: 'bg-amber-50/50',
+    badgeClass: MATTE_BADGE.amber,
+    headerBg: 'border-t-2 border-t-[#A86A24] bg-[#FFFFFF]',
   },
   {
     key: 'code_review',
     label: 'Code Review',
-    badgeClass: 'border-indigo-200 bg-indigo-50 text-indigo-700',
-    headerBg: 'bg-indigo-50/50',
+    badgeClass: MATTE_BADGE.indigo,
+    headerBg: 'border-t-2 border-t-[#5562CE] bg-[#FFFFFF]',
   },
   {
     key: 'done',
     label: 'Done',
-    badgeClass: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    headerBg: 'bg-emerald-50/50',
+    badgeClass: MATTE_BADGE.emerald,
+    headerBg: 'border-t-2 border-t-[#228564] bg-[#FFFFFF]',
   },
 ];
 
@@ -380,7 +381,7 @@ export function AgileKanbanBurndownTool({
   return (
     <div className="space-y-5">
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div className={cn('flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>

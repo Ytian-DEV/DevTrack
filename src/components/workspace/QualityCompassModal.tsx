@@ -15,6 +15,7 @@ import {
   QUALITY_ISO_ATTRIBUTES,
 } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
+import { MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type { QualityCompassState } from '@/types/database';
 
 interface QualityCompassModalProps {
@@ -66,7 +67,7 @@ export function QualityCompassModal({
         <DialogHeader>
           <div className="flex items-center justify-between gap-2 pr-6">
             <div className="flex items-center gap-2">
-              <span className="flex size-8 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-[#228564] text-white">
                 <ShieldCheck className="size-4" />
               </span>
               <DialogTitle className="text-base font-semibold text-[#1F1F1F]">
@@ -105,12 +106,12 @@ export function QualityCompassModal({
                   className={cn(
                     'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                     checked
-                      ? 'border-emerald-200 bg-emerald-50/50'
+                      ? MATTE_CHECKED_CARD
                       : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                   ) : (
                     <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                   )}
@@ -134,12 +135,12 @@ export function QualityCompassModal({
                   className={cn(
                     'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                     checked
-                      ? 'border-emerald-200 bg-emerald-50/50'
+                      ? MATTE_CHECKED_CARD
                       : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
                   ) : (
                     <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
                   )}
