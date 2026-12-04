@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   BarChart3,
@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type { DefectMetaPayload, DefectRow, DefectStatus, TestCaseRow } from '@/types/database';
@@ -79,8 +80,17 @@ export function DefectRpnTrackerTool({
   onDefectMetaChange,
 }: DefectRpnTrackerToolProps) {
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [saving] = useState(false);
+  const [deletingId] = useState<string | null>(null);
+  const defectsRef = useRef(defects);
+  useEffect(() => {
+    defectsRef.current = defects;
+  }, [defects]);
+
+  function syncDefects(nextDefects: DefectRow[]) {
+    defectsRef.current = nextDefects;
+    onDefectsChange(nextDefects);
+  }
 
   const [defectCode, setDefectCode] = useState(() => getNextBugCode(defects));
   const [title, setTitle] = useState('');
@@ -137,34 +147,57 @@ export function DefectRpnTrackerTool({
     e.preventDefault();
     setError(null);
 
-    if (!defectCode.trim() || !title.trim()) {
+    const trimmedCode = defectCode.trim();
+    const trimmedTitle = title.trim();
+    if (!trimmedCode || !trimmedTitle) {
       setError('Bug Code and Title are required.');
       return;
     }
 
-    setSaving(true);
+    const sev = Math.max(1, Math.min(10, severity));
+    const lik = Math.max(1, Math.min(10, likelihood));
+    const rep = Math.max(1, Math.min(10, repeatability));
+    const linkedTc = testCaseId !== 'none' ? tcById[testCaseId] : undefined;
+    const tempId = nextClientId('temp-bug');
+    const nowIso = new Date().toISOString();
+
+    const insertPayload = {
+      project_id: projectId,
+      test_case_id: testCaseId === 'none' ? null : testCaseId,
+      requirement_id: linkedTc?.requirement_id ?? null,
+      defect_code: trimmedCode,
+      title: trimmedTitle,
+      description: stepsToReproduce.trim(),
+      severity: sev,
+      likelihood: lik,
+      repeatability: rep,
+      status,
+    };
+
+    const optimisticDefect: DefectRow = {
+      ...insertPayload,
+      id: tempId,
+      rpn: sev * lik * rep,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+
+    const optimisticNext = [...defectsRef.current, optimisticDefect];
+    syncDefects(optimisticNext);
+    setDefectCode(getNextBugCode(optimisticNext));
+    setTitle('');
+    setStepsToReproduce('');
+
     try {
       const supabase = createClient();
-      const linkedTc = testCaseId !== 'none' ? tcById[testCaseId] : undefined;
-
       const { data, error: insertErr } = await supabase
         .from('defects')
-        .insert({
-          project_id: projectId,
-          test_case_id: testCaseId === 'none' ? null : testCaseId,
-          requirement_id: linkedTc?.requirement_id ?? null,
-          defect_code: defectCode.trim(),
-          title: title.trim(),
-          description: stepsToReproduce.trim(),
-          severity: Math.max(1, Math.min(10, severity)),
-          likelihood: Math.max(1, Math.min(10, likelihood)),
-          repeatability: Math.max(1, Math.min(10, repeatability)),
-          status,
-        })
+        .insert(insertPayload)
         .select('*')
         .single();
 
       if (insertErr || !data) {
+        syncDefects(defectsRef.current.filter((d) => d.id !== tempId));
         if (insertErr?.message && /check constraint/i.test(insertErr.message)) {
           setError(
             `${insertErr.message} — Apply supabase/migrations/20261204_sprint4_defect_rpn_scale.sql in Supabase SQL Editor to enable 1–10 ratings.`
@@ -175,23 +208,21 @@ export function DefectRpnTrackerTool({
         return;
       }
 
-      const nextDefects = [...defects, data as DefectRow];
-      onDefectsChange(nextDefects);
-      setDefectCode(getNextBugCode(nextDefects));
-      setTitle('');
-      setStepsToReproduce('');
+      syncDefects(defectsRef.current.map((d) => (d.id === tempId ? (data as DefectRow) : d)));
     } catch (err) {
+      syncDefects(defectsRef.current.filter((d) => d.id !== tempId));
       setError(err instanceof Error ? err.message : 'Failed to log defect.');
-    } finally {
-      setSaving(false);
     }
   }
 
   async function updateDefectStatus(defect: DefectRow, nextStatus: DefectStatus) {
     setError(null);
-    onDefectsChange(
-      defects.map((d) => (d.id === defect.id ? { ...d, status: nextStatus } : d))
+    const prevStatus = defect.status;
+    syncDefects(
+      defectsRef.current.map((d) => (d.id === defect.id ? { ...d, status: nextStatus } : d))
     );
+
+    if (defect.id.startsWith('temp-')) return;
 
     try {
       const supabase = createClient();
@@ -200,15 +231,27 @@ export function DefectRpnTrackerTool({
         .update({ status: nextStatus })
         .eq('id', defect.id)
         .eq('project_id', projectId);
-      if (upErr) setError(upErr.message);
+      if (upErr) {
+        syncDefects(
+          defectsRef.current.map((d) => (d.id === defect.id ? { ...d, status: prevStatus } : d))
+        );
+        setError(upErr.message);
+      }
     } catch (err) {
+      syncDefects(
+        defectsRef.current.map((d) => (d.id === defect.id ? { ...d, status: prevStatus } : d))
+      );
       setError(err instanceof Error ? err.message : 'Could not update defect status.');
     }
   }
 
   async function deleteDefect(id: string) {
     setError(null);
-    setDeletingId(id);
+    const snapshot = defectsRef.current;
+    syncDefects(snapshot.filter((d) => d.id !== id));
+
+    if (id.startsWith('temp-')) return;
+
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -217,14 +260,12 @@ export function DefectRpnTrackerTool({
         .eq('id', id)
         .eq('project_id', projectId);
       if (delErr) {
+        syncDefects(snapshot);
         setError(delErr.message);
-        return;
       }
-      onDefectsChange(defects.filter((d) => d.id !== id));
     } catch (err) {
+      syncDefects(snapshot);
       setError(err instanceof Error ? err.message : 'Could not delete defect.');
-    } finally {
-      setDeletingId(null);
     }
   }
 
@@ -560,7 +601,7 @@ export function DefectRpnTrackerTool({
                       <td className="px-2 py-2.5 text-right">
                         <button
                           type="button"
-                          disabled={deletingId === bug.id}
+                          disabled={deletingId === bug.id || bug.id.startsWith('temp-')}
                           onClick={() => deleteDefect(bug.id)}
                           aria-label="Delete defect"
                           className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -15,6 +15,7 @@ import {
   computePhaseProgress,
   getBlockingPhaseNumber,
   isPhaseUnlocked,
+  type StepStatusRecord,
 } from '@/lib/sdlc/gating';
 import {
   QUALITY_ETHICS_CHECKS,
@@ -22,12 +23,12 @@ import {
   SDLC_PHASES,
 } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
-import type { ProjectMode, ProjectStep, QualityCompassState, StepStatus } from '@/types/database';
+import type { ProjectMode, QualityCompassState, StepStatus } from '@/types/database';
 
 interface PhaseSidebarProps {
   mode: ProjectMode;
   activeStepKey: string;
-  stepsByKey: Record<string, ProjectStep>;
+  stepsByKey: Record<string, StepStatusRecord>;
   compass: QualityCompassState;
   onSelectStep: (stepKey: string) => void;
   onOpenCompass: () => void;
@@ -46,7 +47,7 @@ function StepStatusIcon({ status }: { status: StepStatus | undefined }) {
   }
 }
 
-export function PhaseSidebar({
+export const PhaseSidebar = memo(function PhaseSidebar({
   mode,
   activeStepKey,
   stepsByKey,
@@ -215,4 +216,4 @@ export function PhaseSidebar({
       </div>
     </aside>
   );
-}
+});

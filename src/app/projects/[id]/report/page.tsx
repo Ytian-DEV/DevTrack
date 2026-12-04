@@ -3,9 +3,10 @@ import { notFound, redirect } from 'next/navigation';
 import { ReportSkeleton } from '@/components/layout/PageSkeletons';
 import { ReportPrintView } from '@/components/workspace/ReportPrintView';
 import { getSupabaseEnv } from '@/lib/supabase/env';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getServerUser } from '@/lib/supabase/server';
 import {
-  resolveProjectAssetUrl,
+  applyResolvedAssetUrl,
+  batchResolveProjectAssetUrls,
   resolveProjectStepsArtifacts,
 } from '@/lib/supabase/storage';
 import type {
@@ -40,26 +41,19 @@ async function ProjectReportContent({
     redirect('/login');
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getServerUser(supabase);
 
   if (!user) {
     redirect(`/login?next=${encodeURIComponent(`/projects/${id}/report`)}`);
   }
 
-  const { data: projectData, error: projectError } = await supabase
-    .from('projects')
-    .select('*')
-    .eq('id', id)
-    .eq('user_id', user.id)
-    .single();
-
-  if (projectError || !projectData) {
-    notFound();
-  }
-
-  const [stepsRes, reqsRes, logsRes, wbsRes, tcRes, defectsRes] = await Promise.all([
+  const [projectRes, stepsRes, reqsRes, logsRes, wbsRes, tcRes, defectsRes] = await Promise.all([
+    supabase
+      .from('projects')
+      .select('*')
+      .eq('id', id)
+      .eq('user_id', user.id)
+      .single(),
     supabase
       .from('project_steps')
       .select('*')
@@ -92,11 +86,19 @@ async function ProjectReportContent({
       .order('rpn', { ascending: false }),
   ]);
 
-  const rawProject = projectData as Project;
-  const [signedLogoUrl, resolvedSteps] = await Promise.all([
-    resolveProjectAssetUrl(supabase, rawProject.logo_url),
-    resolveProjectStepsArtifacts(supabase, (stepsRes.data ?? []) as ProjectStep[]),
-  ]);
+  if (projectRes.error || !projectRes.data) {
+    notFound();
+  }
+
+  const rawProject = projectRes.data as Project;
+  const rawSteps = (stepsRes.data ?? []) as ProjectStep[];
+  const assetPaths: (string | null | undefined)[] = [
+    rawProject.logo_url,
+    ...rawSteps.map((s) => s.data_payload?.uploaded_artifact?.storagePath ?? s.data_payload?.uploaded_artifact?.url),
+  ];
+  const signedMap = await batchResolveProjectAssetUrls(supabase, assetPaths);
+  const signedLogoUrl = applyResolvedAssetUrl(rawProject.logo_url, signedMap);
+  const resolvedSteps = await resolveProjectStepsArtifacts(supabase, rawSteps, 3600, signedMap);
 
   return (
     <ReportPrintView

@@ -76,37 +76,93 @@ export async function resolveProjectAssetUrl(
   return urlOrPath;
 }
 
+export async function batchResolveProjectAssetUrls(
+  supabase: SupabaseClient,
+  urlsOrPaths: (string | null | undefined)[],
+  expiresInSeconds = 3600
+): Promise<Map<string, string | null>> {
+  const result = new Map<string, string | null>();
+  const uniquePaths: string[] = [];
+  const seen = new Set<string>();
+
+  for (const item of urlsOrPaths) {
+    if (!item || !item.trim()) continue;
+    const storagePath = extractProjectAssetPath(item);
+    if (storagePath && !seen.has(storagePath)) {
+      seen.add(storagePath);
+      uniquePaths.push(storagePath);
+    }
+  }
+
+  if (uniquePaths.length === 0) {
+    return result;
+  }
+
+  const { data, error } = await supabase.storage
+    .from(PROJECT_ASSETS_BUCKET)
+    .createSignedUrls(uniquePaths, expiresInSeconds);
+
+  if (!error && Array.isArray(data)) {
+    for (const entry of data) {
+      if (entry.path) {
+        result.set(entry.path, entry.signedUrl ?? null);
+      }
+    }
+  }
+
+  return result;
+}
+
+export function applyResolvedAssetUrl(
+  urlOrPath: string | null | undefined,
+  signedMap: Map<string, string | null>
+): string | null {
+  if (!urlOrPath || !urlOrPath.trim()) return null;
+  const storagePath = extractProjectAssetPath(urlOrPath);
+  if (!storagePath) return urlOrPath;
+  const signed = signedMap.get(storagePath);
+  if (signed) return signed;
+  if (urlOrPath.startsWith(PROJECT_ASSET_URI_PREFIX)) return null;
+  return urlOrPath;
+}
+
 export async function resolveProjectStepsArtifacts(
   supabase: SupabaseClient,
   steps: ProjectStep[],
-  expiresInSeconds = 3600
+  expiresInSeconds = 3600,
+  preSignedMap?: Map<string, string | null>
 ): Promise<ProjectStep[]> {
-  return Promise.all(
-    steps.map(async (step) => {
+  let signedMap = preSignedMap;
+  if (!signedMap) {
+    const candidatePaths: (string | null | undefined)[] = [];
+    for (const step of steps) {
       const uploaded = step.data_payload?.uploaded_artifact;
-      if (!uploaded) return step;
+      if (uploaded) {
+        candidatePaths.push(uploaded.storagePath ?? uploaded.url);
+      }
+    }
+    signedMap = await batchResolveProjectAssetUrls(supabase, candidatePaths, expiresInSeconds);
+  }
 
-      const pathCandidate =
-        uploaded.storagePath ?? extractProjectAssetPath(uploaded.url);
-      if (!pathCandidate) return step;
+  return steps.map((step) => {
+    const uploaded = step.data_payload?.uploaded_artifact;
+    if (!uploaded) return step;
 
-      const signedUrl = await resolveProjectAssetUrl(
-        supabase,
-        toProjectAssetUri(pathCandidate),
-        expiresInSeconds
-      );
+    const pathCandidate = uploaded.storagePath ?? extractProjectAssetPath(uploaded.url);
+    if (!pathCandidate) return step;
 
-      return {
-        ...step,
-        data_payload: {
-          ...step.data_payload,
-          uploaded_artifact: {
-            ...uploaded,
-            storagePath: pathCandidate,
-            url: signedUrl ?? uploaded.url,
-          },
+    const signedUrl = signedMap.get(pathCandidate);
+
+    return {
+      ...step,
+      data_payload: {
+        ...step.data_payload,
+        uploaded_artifact: {
+          ...uploaded,
+          storagePath: pathCandidate,
+          url: signedUrl ?? uploaded.url,
         },
-      };
-    })
-  );
+      },
+    };
+  });
 }

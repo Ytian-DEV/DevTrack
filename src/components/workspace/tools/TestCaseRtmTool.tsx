@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -104,8 +104,17 @@ export function TestCaseRtmTool({
   onTestCasesChange,
 }: TestCaseRtmToolProps) {
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [saving] = useState(false);
+  const [deletingId] = useState<string | null>(null);
+  const testCasesRef = useRef(testCases);
+  useEffect(() => {
+    testCasesRef.current = testCases;
+  }, [testCases]);
+
+  function syncCases(nextCases: TestCaseRow[]) {
+    testCasesRef.current = nextCases;
+    onTestCasesChange(nextCases);
+  }
 
   const functionalReqs = useMemo(
     () => requirements.filter((r) => r.req_type === 'functional'),
@@ -177,7 +186,9 @@ export function TestCaseRtmTool({
     e.preventDefault();
     setError(null);
 
-    if (!testCode.trim() || !title.trim()) {
+    const trimmedCode = testCode.trim();
+    const trimmedTitle = title.trim();
+    if (!trimmedCode || !trimmedTitle) {
       setError('Test Case Code and Summary are required.');
       return;
     }
@@ -190,51 +201,66 @@ export function TestCaseRtmTool({
       .filter(Boolean)
       .join(' | ');
 
-    setSaving(true);
+    const tempId = nextClientId('temp-tc');
+    const nowIso = new Date().toISOString();
+    const insertPayload = {
+      project_id: projectId,
+      requirement_id: requirementId === 'none' ? null : requirementId,
+      test_code: trimmedCode,
+      suite_name: suiteName.trim() || 'General',
+      test_cycle: testCycle,
+      title: trimmedTitle,
+      preconditions: '',
+      steps: JSON.stringify(cleanSteps),
+      expected_result: expectedSummary,
+      actual_result: '',
+      status,
+    };
+
+    const optimisticCase: TestCaseRow = {
+      ...insertPayload,
+      id: tempId,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+
+    const optimisticNext = [...testCasesRef.current, optimisticCase];
+    syncCases(optimisticNext);
+    setTestCode(getNextTcCode(optimisticNext));
+    setTitle('');
+    setSteps([{ id: nextClientId('tc-step'), action: '', expected: '' }]);
+
     try {
       const supabase = createClient();
       const { data, error: insertErr } = await supabase
         .from('test_cases')
-        .insert({
-          project_id: projectId,
-          requirement_id: requirementId === 'none' ? null : requirementId,
-          test_code: testCode.trim(),
-          suite_name: suiteName.trim() || 'General',
-          test_cycle: testCycle,
-          title: title.trim(),
-          preconditions: '',
-          steps: JSON.stringify(cleanSteps),
-          expected_result: expectedSummary,
-          actual_result: '',
-          status,
-        })
+        .insert(insertPayload)
         .select('*')
         .single();
 
       if (insertErr || !data) {
+        syncCases(testCasesRef.current.filter((t) => t.id !== tempId));
         setError(insertErr?.message ?? 'Could not create Test Case.');
         return;
       }
 
-      const nextCases = [...testCases, data as TestCaseRow];
-      onTestCasesChange(nextCases);
-      setTestCode(getNextTcCode(nextCases));
-      setTitle('');
-      setSteps([{ id: nextClientId('tc-step'), action: '', expected: '' }]);
+      syncCases(testCasesRef.current.map((t) => (t.id === tempId ? (data as TestCaseRow) : t)));
     } catch (err) {
+      syncCases(testCasesRef.current.filter((t) => t.id !== tempId));
       setError(err instanceof Error ? err.message : 'Failed to create Test Case.');
-    } finally {
-      setSaving(false);
     }
   }
 
   async function updateCaseStatus(tc: TestCaseRow, nextStatus: TestCaseStatus) {
     setError(null);
-    onTestCasesChange(
-      testCases.map((item) =>
+    const prevStatus = tc.status;
+    syncCases(
+      testCasesRef.current.map((item) =>
         item.id === tc.id ? { ...item, status: nextStatus } : item
       )
     );
+
+    if (tc.id.startsWith('temp-')) return;
 
     try {
       const supabase = createClient();
@@ -243,15 +269,31 @@ export function TestCaseRtmTool({
         .update({ status: nextStatus })
         .eq('id', tc.id)
         .eq('project_id', projectId);
-      if (upErr) setError(upErr.message);
+      if (upErr) {
+        syncCases(
+          testCasesRef.current.map((item) =>
+            item.id === tc.id ? { ...item, status: prevStatus } : item
+          )
+        );
+        setError(upErr.message);
+      }
     } catch (err) {
+      syncCases(
+        testCasesRef.current.map((item) =>
+          item.id === tc.id ? { ...item, status: prevStatus } : item
+        )
+      );
       setError(err instanceof Error ? err.message : 'Could not update test status.');
     }
   }
 
   async function deleteCase(id: string) {
     setError(null);
-    setDeletingId(id);
+    const snapshot = testCasesRef.current;
+    syncCases(snapshot.filter((t) => t.id !== id));
+
+    if (id.startsWith('temp-')) return;
+
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -260,14 +302,12 @@ export function TestCaseRtmTool({
         .eq('id', id)
         .eq('project_id', projectId);
       if (delErr) {
+        syncCases(snapshot);
         setError(delErr.message);
-        return;
       }
-      onTestCasesChange(testCases.filter((t) => t.id !== id));
     } catch (err) {
+      syncCases(snapshot);
       setError(err instanceof Error ? err.message : 'Failed to delete test case.');
-    } finally {
-      setDeletingId(null);
     }
   }
 
@@ -568,7 +608,7 @@ export function TestCaseRtmTool({
                           <td className="px-2 py-2.5 text-right">
                             <button
                               type="button"
-                              disabled={deletingId === tc.id}
+                              disabled={deletingId === tc.id || tc.id.startsWith('temp-')}
                               onClick={() => deleteCase(tc.id)}
                               aria-label="Delete test case"
                               className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"

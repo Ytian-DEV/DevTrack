@@ -4,7 +4,7 @@ import { AppHeader } from '@/components/layout/AppHeader';
 import { NewProjectSkeleton } from '@/components/layout/PageSkeletons';
 import { NewProjectWizard } from '@/components/projects/NewProjectWizard';
 import { getSupabaseEnv } from '@/lib/supabase/env';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getServerUser } from '@/lib/supabase/server';
 
 async function NewProjectContent() {
   const { isConfigured } = getSupabaseEnv();
@@ -17,9 +17,7 @@ async function NewProjectContent() {
     redirect('/login');
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getServerUser(supabase);
 
   if (!user) {
     redirect('/login?next=/projects/new');

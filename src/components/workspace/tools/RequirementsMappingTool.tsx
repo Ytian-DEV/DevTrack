@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Check, ListChecks, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
+import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type {
@@ -83,9 +84,13 @@ export function RequirementsMappingTool({
   onRowsChange,
 }: RequirementsMappingToolProps) {
   const [rows, setRows] = useState<RequirementRow[]>(initialRequirements);
+  const rowsRef = useRef(rows);
+  useEffect(() => {
+    rowsRef.current = rows;
+  }, [rows]);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [saving] = useState(false);
+  const [deletingId] = useState<string | null>(null);
 
   // Functional (UR -> FR) form state
   const userReqs = useMemo(
@@ -130,6 +135,7 @@ export function RequirementsMappingTool({
   const [editStatus, setEditStatus] = useState<RequirementStatus>('draft');
 
   function syncRows(nextRows: RequirementRow[]) {
+    rowsRef.current = nextRows;
     setRows(nextRows);
     onRequirementsCountChange(nextRows.length);
     onRowsChange?.(nextRows);
@@ -147,32 +153,90 @@ export function RequirementsMappingTool({
     e.preventDefault();
     setError(null);
 
-    if (!frTitle.trim() || !frCode.trim()) {
+    const trimmedFrCode = frCode.trim();
+    const trimmedFrTitle = frTitle.trim();
+    const trimmedFrDesc = frDescription.trim();
+    const trimmedUrCode = urCode.trim();
+    const trimmedUrTitle = urTitle.trim();
+
+    if (!trimmedFrTitle || !trimmedFrCode) {
       setError('FR code and name are required.');
       return;
     }
 
-    if (urMode === 'new' && (!urCode.trim() || !urTitle.trim())) {
+    const creatingNewUr = urMode === 'new' || userReqs.length === 0;
+    if (creatingNewUr && (!trimmedUrCode || !trimmedUrTitle)) {
       setError('UR code and goal are required.');
       return;
     }
 
-    setSaving(true);
+    const nowIso = new Date().toISOString();
+    const tempUrId = creatingNewUr ? nextClientId('temp-ur') : null;
+    const tempFrId = nextClientId('temp-fr');
+    let parentUrId = selectedUrId;
+
+    const optimisticItems: RequirementRow[] = [];
+    if (tempUrId) {
+      parentUrId = tempUrId;
+      optimisticItems.push({
+        id: tempUrId,
+        project_id: projectId,
+        req_code: trimmedUrCode,
+        req_type: 'user',
+        parent_requirement_id: null,
+        title: trimmedUrTitle,
+        description: trimmedUrTitle,
+        priority: frPriority,
+        status: 'approved',
+        created_at: nowIso,
+        updated_at: nowIso,
+      });
+    }
+
+    optimisticItems.push({
+      id: tempFrId,
+      project_id: projectId,
+      req_code: trimmedFrCode,
+      req_type: 'functional',
+      parent_requirement_id: parentUrId || null,
+      title: trimmedFrTitle,
+      description: trimmedFrDesc,
+      priority: frPriority,
+      status: frStatus,
+      created_at: nowIso,
+      updated_at: nowIso,
+    });
+
+    const optimisticNext = [...rowsRef.current, ...optimisticItems];
+    syncRows(optimisticNext);
+
+    const nextUserReqs = optimisticNext.filter((r) => r.req_type === 'user');
+    const nextFunctionalReqs = optimisticNext.filter((r) => r.req_type === 'functional');
+    const activeUr = nextUserReqs.find((u) => u.id === parentUrId) ?? nextUserReqs[0];
+    setUrMode('existing');
+    if (activeUr) {
+      setSelectedUrId(activeUr.id);
+      setFrCode(getNextFrCode(activeUr.req_code, nextFunctionalReqs, activeUr.id));
+    }
+    setUrCode(getNextUrCode(nextUserReqs));
+    setUrTitle('');
+    setFrTitle('');
+    setFrDescription('');
+
     try {
       const supabase = createClient();
-      let parentUrId = selectedUrId;
-      let nextRows = [...rows];
+      let realParentUrId = parentUrId;
 
-      if (urMode === 'new' || userReqs.length === 0) {
+      if (tempUrId) {
         const { data: createdUr, error: urError } = await supabase
           .from('requirements')
           .insert({
             project_id: projectId,
-            req_code: urCode.trim(),
+            req_code: trimmedUrCode,
             req_type: 'user',
             parent_requirement_id: null,
-            title: urTitle.trim(),
-            description: urTitle.trim(),
+            title: trimmedUrTitle,
+            description: trimmedUrTitle,
             priority: frPriority,
             status: 'approved',
           })
@@ -180,24 +244,31 @@ export function RequirementsMappingTool({
           .single();
 
         if (urError || !createdUr) {
+          syncRows(rowsRef.current.filter((r) => r.id !== tempUrId && r.id !== tempFrId));
           setError(urError?.message ?? 'Could not create parent User Requirement.');
-          setSaving(false);
           return;
         }
         const urRow = createdUr as RequirementRow;
-        parentUrId = urRow.id;
-        nextRows = [...nextRows, urRow];
+        realParentUrId = urRow.id;
+        syncRows(
+          rowsRef.current.map((r) => {
+            if (r.id === tempUrId) return urRow;
+            if (r.id === tempFrId) return { ...r, parent_requirement_id: urRow.id };
+            return r;
+          })
+        );
+        setSelectedUrId((curr) => (curr === tempUrId ? urRow.id : curr));
       }
 
       const { data: createdFr, error: frError } = await supabase
         .from('requirements')
         .insert({
           project_id: projectId,
-          req_code: frCode.trim(),
+          req_code: trimmedFrCode,
           req_type: 'functional',
-          parent_requirement_id: parentUrId || null,
-          title: frTitle.trim(),
-          description: frDescription.trim(),
+          parent_requirement_id: realParentUrId || null,
+          title: trimmedFrTitle,
+          description: trimmedFrDesc,
           priority: frPriority,
           status: frStatus,
         })
@@ -205,33 +276,16 @@ export function RequirementsMappingTool({
         .single();
 
       if (frError || !createdFr) {
-        syncRows(nextRows);
+        syncRows(rowsRef.current.filter((r) => r.id !== tempFrId));
         setError(frError?.message ?? 'Could not create Functional Requirement.');
-        setSaving(false);
         return;
       }
 
       const frRow = createdFr as RequirementRow;
-      nextRows = [...nextRows, frRow];
-      syncRows(nextRows);
-
-      const nextUserReqs = nextRows.filter((r) => r.req_type === 'user');
-      const nextFunctionalReqs = nextRows.filter((r) => r.req_type === 'functional');
-      const activeUr = nextUserReqs.find((u) => u.id === parentUrId) ?? nextUserReqs[0];
-
-      setUrMode('existing');
-      if (activeUr) {
-        setSelectedUrId(activeUr.id);
-        setFrCode(getNextFrCode(activeUr.req_code, nextFunctionalReqs, activeUr.id));
-      }
-      setUrCode(getNextUrCode(nextUserReqs));
-      setUrTitle('');
-      setFrTitle('');
-      setFrDescription('');
+      syncRows(rowsRef.current.map((r) => (r.id === tempFrId ? frRow : r)));
     } catch (err) {
+      syncRows(rowsRef.current.filter((r) => r.id !== tempUrId && r.id !== tempFrId));
       setError(err instanceof Error ? err.message : 'Failed to save requirement.');
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -239,23 +293,45 @@ export function RequirementsMappingTool({
     e.preventDefault();
     setError(null);
 
-    if (!nfrCode.trim() || !nfrDescription.trim()) {
+    const trimmedCode = nfrCode.trim();
+    const trimmedDesc = nfrDescription.trim();
+    if (!trimmedCode || !trimmedDesc) {
       setError('NFR code and constraint are required.');
       return;
     }
 
-    setSaving(true);
+    const tempId = nextClientId('temp-nfr');
+    const nowIso = new Date().toISOString();
+    const optimisticRow: RequirementRow = {
+      id: tempId,
+      project_id: projectId,
+      req_code: trimmedCode,
+      req_type: 'non_functional',
+      parent_requirement_id: null,
+      title: nfrCategory,
+      description: trimmedDesc,
+      priority: nfrPriority,
+      status: nfrStatus,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+
+    const optimisticNext = [...rowsRef.current, optimisticRow];
+    syncRows(optimisticNext);
+    setNfrCode(getNextNfrCode(optimisticNext.filter((r) => r.req_type === 'non_functional')));
+    setNfrDescription('');
+
     try {
       const supabase = createClient();
       const { data: createdNfr, error: nfrError } = await supabase
         .from('requirements')
         .insert({
           project_id: projectId,
-          req_code: nfrCode.trim(),
+          req_code: trimmedCode,
           req_type: 'non_functional',
           parent_requirement_id: null,
           title: nfrCategory,
-          description: nfrDescription.trim(),
+          description: trimmedDesc,
           priority: nfrPriority,
           status: nfrStatus,
         })
@@ -263,19 +339,15 @@ export function RequirementsMappingTool({
         .single();
 
       if (nfrError || !createdNfr) {
+        syncRows(rowsRef.current.filter((r) => r.id !== tempId));
         setError(nfrError?.message ?? 'Could not create Non-Functional Requirement.');
-        setSaving(false);
         return;
       }
 
-      const nextRows = [...rows, createdNfr as RequirementRow];
-      syncRows(nextRows);
-      setNfrCode(getNextNfrCode(nextRows.filter((r) => r.req_type === 'non_functional')));
-      setNfrDescription('');
+      syncRows(rowsRef.current.map((r) => (r.id === tempId ? (createdNfr as RequirementRow) : r)));
     } catch (err) {
+      syncRows(rowsRef.current.filter((r) => r.id !== tempId));
       setError(err instanceof Error ? err.message : 'Failed to save NFR.');
-    } finally {
-      setSaving(false);
     }
   }
 
@@ -289,14 +361,26 @@ export function RequirementsMappingTool({
 
   async function saveEdit(row: RequirementRow) {
     setError(null);
-    setSaving(true);
+    const prevRow = row;
+    const nextTitle = editTitle.trim() || row.title;
+    const nextDesc = editDesc.trim();
+
+    syncRows(
+      rowsRef.current.map((r) =>
+        r.id === row.id
+          ? { ...r, title: nextTitle, description: nextDesc, priority: editPriority, status: editStatus }
+          : r
+      )
+    );
+    setEditingId(null);
+
     try {
       const supabase = createClient();
       const { data: updated, error: updateErr } = await supabase
         .from('requirements')
         .update({
-          title: editTitle.trim() || row.title,
-          description: editDesc.trim(),
+          title: nextTitle,
+          description: nextDesc,
           priority: editPriority,
           status: editStatus,
         })
@@ -306,22 +390,25 @@ export function RequirementsMappingTool({
         .single();
 
       if (updateErr || !updated) {
+        syncRows(rowsRef.current.map((r) => (r.id === row.id ? prevRow : r)));
         setError(updateErr?.message ?? 'Could not update requirement.');
         return;
       }
 
-      syncRows(rows.map((r) => (r.id === row.id ? (updated as RequirementRow) : r)));
-      setEditingId(null);
+      syncRows(rowsRef.current.map((r) => (r.id === row.id ? (updated as RequirementRow) : r)));
     } catch (err) {
+      syncRows(rowsRef.current.map((r) => (r.id === row.id ? prevRow : r)));
       setError(err instanceof Error ? err.message : 'Update failed.');
-    } finally {
-      setSaving(false);
     }
   }
 
   async function deleteRequirement(id: string) {
     setError(null);
-    setDeletingId(id);
+    const snapshot = rowsRef.current;
+    syncRows(snapshot.filter((r) => r.id !== id));
+
+    if (id.startsWith('temp-')) return;
+
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -330,15 +417,12 @@ export function RequirementsMappingTool({
         .eq('id', id)
         .eq('project_id', projectId);
       if (delErr) {
+        syncRows(snapshot);
         setError(delErr.message);
-        return;
       }
-      const nextRows = rows.filter((r) => r.id !== id);
-      syncRows(nextRows);
     } catch (err) {
+      syncRows(snapshot);
       setError(err instanceof Error ? err.message : 'Delete failed.');
-    } finally {
-      setDeletingId(null);
     }
   }
 
@@ -698,15 +782,16 @@ export function RequirementsMappingTool({
                                 <>
                                   <button
                                     type="button"
+                                    disabled={fr.id.startsWith('temp-')}
                                     onClick={() => startEdit(fr)}
                                     aria-label="Edit requirement"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] disabled:opacity-40"
                                   >
                                     <Pencil className="size-3.5" />
                                   </button>
                                   <button
                                     type="button"
-                                    disabled={deletingId === fr.id}
+                                    disabled={deletingId === fr.id || fr.id.startsWith('temp-')}
                                     onClick={() => deleteRequirement(fr.id)}
                                     aria-label="Delete requirement"
                                     className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
@@ -954,15 +1039,16 @@ export function RequirementsMappingTool({
                                 <>
                                   <button
                                     type="button"
+                                    disabled={nfr.id.startsWith('temp-')}
                                     onClick={() => startEdit(nfr)}
                                     aria-label="Edit NFR"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] disabled:opacity-40"
                                   >
                                     <Pencil className="size-3.5" />
                                   </button>
                                   <button
                                     type="button"
-                                    disabled={deletingId === nfr.id}
+                                    disabled={deletingId === nfr.id || nfr.id.startsWith('temp-')}
                                     onClick={() => deleteRequirement(nfr.id)}
                                     aria-label="Delete NFR"
                                     className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
