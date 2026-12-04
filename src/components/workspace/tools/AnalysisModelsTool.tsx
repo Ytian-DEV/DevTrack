@@ -328,7 +328,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       type="button"
                       onClick={() => removeUseCase(uc.id)}
                       aria-label="Remove use case"
-                      className="self-end rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600 sm:self-center"
+                      className="self-end rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 sm:self-center"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -440,7 +440,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       type="button"
                       onClick={() => updateDataField(row.id, { required: !row.required })}
                       aria-label="Toggle required"
-                      className="inline-flex items-center justify-center rounded p-1 hover:bg-[#F7F7F5]"
+                      className="inline-flex items-center justify-center rounded p-1 hover:bg-[#EAEAE6] active:bg-[#D8D8D2]"
                     >
                       {row.required ? (
                         <CheckSquare className="size-4 text-emerald-600" />
@@ -454,7 +454,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       type="button"
                       onClick={() => updateDataField(row.id, { unique: !row.unique })}
                       aria-label="Toggle unique"
-                      className="inline-flex items-center justify-center rounded p-1 hover:bg-[#F7F7F5]"
+                      className="inline-flex items-center justify-center rounded p-1 hover:bg-[#EAEAE6] active:bg-[#D8D8D2]"
                     >
                       {row.unique ? (
                         <CheckSquare className="size-4 text-indigo-600" />
@@ -484,7 +484,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       type="button"
                       onClick={() => removeDataField(row.id)}
                       aria-label="Remove data dictionary row"
-                      className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                      className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
                     >
                       <Trash2 className="size-3.5" />
                     </button>

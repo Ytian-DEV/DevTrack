@@ -125,7 +125,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
                   type="button"
                   onClick={() => removeItem('acceptanceCriteria', item.id)}
                   aria-label="Remove acceptance criterion"
-                  className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                  className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -167,7 +167,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
                   type="button"
                   onClick={() => removeItem('deliverables', item.id)}
                   aria-label="Remove deliverable"
-                  className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                  className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
                 >
                   <Trash2 className="size-3.5" />
                 </button>

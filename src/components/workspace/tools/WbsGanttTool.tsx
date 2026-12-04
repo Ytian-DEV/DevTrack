@@ -6,6 +6,7 @@ import {
   CalendarRange,
   Check,
   FolderTree,
+  Loader2,
   Pencil,
   Plus,
   Trash2,
@@ -81,6 +82,7 @@ export function WbsGanttTool({
 }: WbsGanttToolProps) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [parentId, setParentId] = useState<string>('none');
   const [wbsCode, setWbsCode] = useState<string>(() => getNextWbsCode(tasks, 'none'));
@@ -254,6 +256,7 @@ export function WbsGanttTool({
 
   async function deleteTask(id: string) {
     setError(null);
+    setDeletingId(id);
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -268,6 +271,8 @@ export function WbsGanttTool({
       onTasksChange(tasks.filter((t) => t.id !== id && t.parent_task_id !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete task.');
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -452,8 +457,17 @@ export function WbsGanttTool({
                     disabled={saving}
                     className="h-8 w-full bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
                   >
-                    <Plus className="size-3.5" />
-                    Add Task
+                    {saving ? (
+                      <>
+                        <Loader2 className="size-3.5 animate-spin" />
+                        Adding...
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="size-3.5" />
+                        Add Task
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>
@@ -590,17 +604,23 @@ export function WbsGanttTool({
                                 <>
                                   <button
                                     type="button"
+                                    disabled={saving}
                                     onClick={() => saveEdit(task)}
                                     aria-label="Save WBS edit"
-                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50"
+                                    className="rounded p-1 text-emerald-600 hover:bg-emerald-50 disabled:opacity-50"
                                   >
-                                    <Check className="size-3.5" />
+                                    {saving ? (
+                                      <Loader2 className="size-3.5 animate-spin" />
+                                    ) : (
+                                      <Check className="size-3.5" />
+                                    )}
                                   </button>
                                   <button
                                     type="button"
+                                    disabled={saving}
                                     onClick={() => setEditingId(null)}
                                     aria-label="Cancel WBS edit"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5]"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] active:bg-[#D8D8D2] disabled:opacity-50"
                                   >
                                     <X className="size-3.5" />
                                   </button>
@@ -611,17 +631,22 @@ export function WbsGanttTool({
                                     type="button"
                                     onClick={() => startEdit(task)}
                                     aria-label="Edit WBS task"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]"
+                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
                                   >
                                     <Pencil className="size-3.5" />
                                   </button>
                                   <button
                                     type="button"
+                                    disabled={deletingId === task.id}
                                     onClick={() => deleteTask(task.id)}
                                     aria-label="Delete WBS task"
-                                    className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                                    className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
                                   >
-                                    <Trash2 className="size-3.5" />
+                                    {deletingId === task.id ? (
+                                      <Loader2 className="size-3.5 animate-spin text-red-600" />
+                                    ) : (
+                                      <Trash2 className="size-3.5" />
+                                    )}
                                   </button>
                                 </>
                               )}

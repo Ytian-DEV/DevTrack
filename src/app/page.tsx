@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
+import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { SDLC_PHASES } from '@/lib/sdlc/phases';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
@@ -50,7 +51,7 @@ export default function HomePage() {
               href="/login"
               className={cn(
                 buttonVariants({ variant: 'ghost', size: 'sm' }),
-                'text-[#6B6B68] hover:bg-[#F7F7F5] hover:text-[#1F1F1F]'
+                'text-[#52524E]'
               )}
             >
               Sign in
@@ -91,13 +92,15 @@ export default function HomePage() {
               )}
             >
               Start Project
-              <ArrowRight className="size-4" />
+              <LinkPendingIcon spinnerClassName="size-4">
+                <ArrowRight className="size-4" />
+              </LinkPendingIcon>
             </Link>
             <Link
               href="/login"
               className={cn(
                 buttonVariants({ variant: 'outline', size: 'lg' }),
-                'h-10 border-[#E5E5E3] bg-[#FFFFFF] px-5 text-[#1F1F1F] hover:bg-[#F7F7F5]'
+                'h-10 px-5'
               )}
             >
               Sign in

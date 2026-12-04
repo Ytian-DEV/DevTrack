@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { AuthForm } from '@/components/auth/AuthForm';
+import { AuthSkeleton } from '@/components/layout/PageSkeletons';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
 
@@ -37,13 +38,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F7F7F5] text-sm text-[#6B6B68]">
-          Loading...
-        </div>
-      }
-    >
+    <Suspense fallback={<AuthSkeleton />}>
       <LoginContent searchParams={searchParams} />
     </Suspense>
   );

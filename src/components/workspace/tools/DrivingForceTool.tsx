@@ -175,7 +175,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                   'flex flex-col items-start rounded-xl border p-3.5 text-left transition-all',
                   active
                     ? 'border-[#1F1F1F] bg-[#F7F7F5] ring-1 ring-[#1F1F1F]'
-                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:bg-[#F7F7F5]/60'
+                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 <div className="flex w-full items-center justify-between gap-2">
@@ -325,7 +325,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                         type="button"
                         onClick={() => removeCriterion(row.id)}
                         aria-label="Remove criterion"
-                        className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                        className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100"
                       >
                         <Trash2 className="size-3.5" />
                       </button>

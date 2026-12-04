@@ -6,6 +6,7 @@ import {
   BarChart3,
   Bug,
   CheckSquare,
+  Loader2,
   Plus,
   Square,
   Trash2,
@@ -79,6 +80,7 @@ export function DefectRpnTrackerTool({
 }: DefectRpnTrackerToolProps) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [defectCode, setDefectCode] = useState(() => getNextBugCode(defects));
   const [title, setTitle] = useState('');
@@ -206,6 +208,7 @@ export function DefectRpnTrackerTool({
 
   async function deleteDefect(id: string) {
     setError(null);
+    setDeletingId(id);
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -220,6 +223,8 @@ export function DefectRpnTrackerTool({
       onDefectsChange(defects.filter((d) => d.id !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not delete defect.');
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -465,8 +470,17 @@ export function DefectRpnTrackerTool({
                 disabled={saving}
                 className="h-8 w-full bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
               >
-                <Plus className="size-3.5" />
-                Log Bug
+                {saving ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" />
+                    Logging...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="size-3.5" />
+                    Log Bug
+                  </>
+                )}
               </Button>
             </div>
           </div>
@@ -546,11 +560,16 @@ export function DefectRpnTrackerTool({
                       <td className="px-2 py-2.5 text-right">
                         <button
                           type="button"
+                          disabled={deletingId === bug.id}
                           onClick={() => deleteDefect(bug.id)}
                           aria-label="Delete defect"
-                          className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                          className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
                         >
-                          <Trash2 className="size-3.5" />
+                          {deletingId === bug.id ? (
+                            <Loader2 className="size-3.5 animate-spin text-red-600" />
+                          ) : (
+                            <Trash2 className="size-3.5" />
+                          )}
                         </button>
                       </td>
                     </tr>

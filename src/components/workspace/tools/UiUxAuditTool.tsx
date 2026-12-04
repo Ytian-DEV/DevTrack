@@ -132,7 +132,7 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
                     ? 'border-emerald-200 bg-emerald-50/40'
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:bg-[#F7F7F5]'
+                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (
@@ -167,7 +167,7 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
                     ? 'border-emerald-200 bg-emerald-50/40'
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:bg-[#F7F7F5]'
+                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                 )}
               >
                 {checked ? (

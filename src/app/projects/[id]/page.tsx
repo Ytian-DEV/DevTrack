@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
+import { WorkspaceSkeleton } from '@/components/layout/PageSkeletons';
 import { WorkspaceShell } from '@/components/workspace/WorkspaceShell';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
@@ -118,13 +119,7 @@ export default function ProjectWorkspacePage({
   searchParams,
 }: ProjectWorkspacePageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#FFFFFF] text-sm text-[#6B6B68]">
-          Loading workspace...
-        </div>
-      }
-    >
+    <Suspense fallback={<WorkspaceSkeleton />}>
       <ProjectWorkspaceContent params={params} searchParams={searchParams} />
     </Suspense>
   );

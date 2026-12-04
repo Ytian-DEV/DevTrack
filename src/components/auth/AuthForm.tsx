@@ -174,7 +174,7 @@ export function AuthForm({
               variant="outline"
               disabled={loading || oauthLoading !== null}
               onClick={() => handleOAuth('github')}
-              className="h-9 border-[#E5E5E3] bg-[#FFFFFF] text-[#1F1F1F] hover:bg-[#F7F7F5]"
+              className="h-9"
             >
               {oauthLoading === 'github' ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -191,7 +191,7 @@ export function AuthForm({
               variant="outline"
               disabled={loading || oauthLoading !== null}
               onClick={() => handleOAuth('google')}
-              className="h-9 border-[#E5E5E3] bg-[#FFFFFF] text-[#1F1F1F] hover:bg-[#F7F7F5]"
+              className="h-9"
             >
               {oauthLoading === 'google' ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -288,7 +288,13 @@ export function AuthForm({
               ) : (
                 <Mail className="size-4" />
               )}
-              {isLogin ? 'Sign in' : 'Create account'}
+              {loading
+                ? isLogin
+                  ? 'Signing in...'
+                  : 'Creating...'
+                : isLogin
+                  ? 'Sign in'
+                  : 'Create account'}
             </Button>
           </form>
         </div>

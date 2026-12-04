@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Compass, Download, Printer } from 'lucide-react';
+import { ArrowLeft, Check, Compass, Download, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { computeProjectProgress } from '@/lib/sdlc/gating';
 import { SDLC_PHASES } from '@/lib/sdlc/phases';
 import {
@@ -17,7 +18,14 @@ interface ReportPrintViewProps {
 }
 
 export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewProps) {
+  const [exported, setExported] = useState(false);
   const { project, steps, requirements, changeLogs, wbsTasks, testCases, defects } = bundle;
+
+  function handleExportMarkdown() {
+    downloadMarkdownReport(bundle);
+    setExported(true);
+    setTimeout(() => setExported(false), 1500);
+  }
   const progress = useMemo(
     () => computeProjectProgress(steps, project.mode),
     [steps, project.mode]
@@ -59,7 +67,9 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             href={`/projects/${project.id}`}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6B68] hover:text-[#1F1F1F]"
           >
-            <ArrowLeft className="size-3.5" />
+            <LinkPendingIcon spinnerClassName="size-3.5">
+              <ArrowLeft className="size-3.5" />
+            </LinkPendingIcon>
             Back
           </Link>
 
@@ -68,11 +78,20 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => downloadMarkdownReport(bundle)}
+              onClick={handleExportMarkdown}
               className="h-8 border-[#E5E5E3] text-xs"
             >
-              <Download className="size-3.5" />
-              Markdown (.md)
+              {exported ? (
+                <>
+                  <Check className="size-3.5 text-emerald-600" />
+                  Exported
+                </>
+              ) : (
+                <>
+                  <Download className="size-3.5" />
+                  Markdown (.md)
+                </>
+              )}
             </Button>
             <Button
               type="button"

@@ -106,7 +106,7 @@ export function QualityCompassModal({
                     'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                     checked
                       ? 'border-emerald-200 bg-emerald-50/50'
-                      : 'border-[#E5E5E3] bg-[#FFFFFF] hover:bg-[#F7F7F5]'
+                      : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                   )}
                 >
                   {checked ? (
@@ -135,7 +135,7 @@ export function QualityCompassModal({
                     'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors',
                     checked
                       ? 'border-emerald-200 bg-emerald-50/50'
-                      : 'border-[#E5E5E3] bg-[#FFFFFF] hover:bg-[#F7F7F5]'
+                      : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
                   )}
                 >
                   {checked ? (

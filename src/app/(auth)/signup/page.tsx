@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { AuthForm } from '@/components/auth/AuthForm';
+import { AuthSkeleton } from '@/components/layout/PageSkeletons';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import { createClient } from '@/lib/supabase/server';
 
@@ -25,13 +26,7 @@ async function SignupContent({ searchParams }: SignupPageProps) {
 
 export default function SignupPage({ searchParams }: SignupPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F7F7F5] text-sm text-[#6B6B68]">
-          Loading...
-        </div>
-      }
-    >
+    <Suspense fallback={<AuthSkeleton />}>
       <SignupContent searchParams={searchParams} />
     </Suspense>
   );

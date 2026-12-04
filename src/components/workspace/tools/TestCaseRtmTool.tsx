@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   GitCompare,
+  Loader2,
   Plus,
   Trash2,
   XCircle,
@@ -104,6 +105,7 @@ export function TestCaseRtmTool({
 }: TestCaseRtmToolProps) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const functionalReqs = useMemo(
     () => requirements.filter((r) => r.req_type === 'functional'),
@@ -249,6 +251,7 @@ export function TestCaseRtmTool({
 
   async function deleteCase(id: string) {
     setError(null);
+    setDeletingId(id);
     try {
       const supabase = createClient();
       const { error: delErr } = await supabase
@@ -263,6 +266,8 @@ export function TestCaseRtmTool({
       onTestCasesChange(testCases.filter((t) => t.id !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to delete test case.');
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -481,8 +486,17 @@ export function TestCaseRtmTool({
                   disabled={saving}
                   className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
                 >
-                  <Plus className="size-3.5" />
-                  Save Test Case
+                  {saving ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="size-3.5" />
+                      Save Test Case
+                    </>
+                  )}
                 </Button>
               </div>
             </form>
@@ -554,11 +568,16 @@ export function TestCaseRtmTool({
                           <td className="px-2 py-2.5 text-right">
                             <button
                               type="button"
+                              disabled={deletingId === tc.id}
                               onClick={() => deleteCase(tc.id)}
                               aria-label="Delete test case"
-                              className="rounded p-1 text-[#9B9B96] hover:bg-[#F7F7F5] hover:text-red-600"
+                              className="rounded p-1 text-[#9B9B96] hover:bg-red-50 hover:text-red-600 active:bg-red-100 disabled:opacity-50"
                             >
-                              <Trash2 className="size-3.5" />
+                              {deletingId === tc.id ? (
+                                <Loader2 className="size-3.5 animate-spin text-red-600" />
+                              ) : (
+                                <Trash2 className="size-3.5" />
+                              )}
                             </button>
                           </td>
                         </tr>

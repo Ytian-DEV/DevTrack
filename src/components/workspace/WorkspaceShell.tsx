@@ -218,6 +218,7 @@ export function WorkspaceShell({
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.set('step', stepKey);
       window.history.replaceState({}, '', nextUrl.toString());
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
