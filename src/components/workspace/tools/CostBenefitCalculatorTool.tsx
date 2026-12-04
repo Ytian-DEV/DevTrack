@@ -177,15 +177,10 @@ export function CostBenefitCalculatorTool({
       {/* Discount Rate + Chart */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <TrendingUp className="size-4" />
-              Cumulative NCF &amp; Annual Cash Flow Trajectory
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Bars show annual Net Cash Flow; line tracks Cumulative NCF crossing breakeven ($0).
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <TrendingUp className="size-4" />
+            Cash Flow Trajectory
+          </h3>
 
           <div className="flex items-center gap-2.5">
             <Label htmlFor="discount-rate" className="text-xs font-medium text-[#1F1F1F]">
@@ -280,7 +275,7 @@ export function CostBenefitCalculatorTool({
               {/* Inflows Section Header */}
               <tr className="bg-emerald-50/50">
                 <td colSpan={8} className="px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
-                  Cash Inflows (Benefits / Revenue)
+                  Inflows
                 </td>
               </tr>
               {data.inflows.map((row) => (
@@ -327,7 +322,7 @@ export function CostBenefitCalculatorTool({
                     className="text-xs text-[#1F1F1F]"
                   >
                     <Plus className="size-3" />
-                    Add Cash Inflow
+                    Add Inflow
                   </Button>
                 </td>
               </tr>
@@ -335,7 +330,7 @@ export function CostBenefitCalculatorTool({
               {/* Outflows Section Header */}
               <tr className="bg-rose-50/50">
                 <td colSpan={8} className="px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-800">
-                  Cash Outflows (Development, Cloud, Licenses)
+                  Outflows
                 </td>
               </tr>
               {data.outflows.map((row) => (
@@ -382,7 +377,7 @@ export function CostBenefitCalculatorTool({
                     className="text-xs text-[#1F1F1F]"
                   >
                     <Plus className="size-3" />
-                    Add Cash Outflow
+                    Add Outflow
                   </Button>
                 </td>
               </tr>

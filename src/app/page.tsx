@@ -72,17 +72,14 @@ export default function HomePage() {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-3 py-1 text-xs font-medium text-[#6B6B68]">
             <Sparkles className="size-3.5 text-[#1F1F1F]" />
-            <span>9-Phase Guided SDLC Workspace</span>
+            <span>9-Phase SDLC Workspace</span>
           </div>
 
           <h1 className="mt-5 text-3xl font-semibold tracking-tight text-[#1F1F1F] sm:text-5xl sm:leading-[1.12]">
-            Never lose track of what comes next in a software project.
+            Track every phase of your software build.
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#6B6B68] sm:text-lg">
-            DevTrack guides solo builders, engineering teams, and CS students from{' '}
-            <span className="font-medium text-[#1F1F1F]">Phase 0 Ideation</span> to{' '}
-            <span className="font-medium text-[#1F1F1F]">Phase 8 Maintenance</span>—complete with
-            built-in SE cheat sheets, artifact tracking, and a Quality in Mind compass.
+            Ideation to maintenance in 9 structured phases.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -93,7 +90,7 @@ export default function HomePage() {
                 'h-10 bg-[#1F1F1F] px-5 text-white hover:bg-[#333333]'
               )}
             >
-              Start a Project
+              Start Project
               <ArrowRight className="size-4" />
             </Link>
             <Link
@@ -103,7 +100,7 @@ export default function HomePage() {
                 'h-10 border-[#E5E5E3] bg-[#FFFFFF] px-5 text-[#1F1F1F] hover:bg-[#F7F7F5]'
               )}
             >
-              Sign in to Workspace
+              Sign in
             </Link>
           </div>
         </div>
@@ -116,11 +113,9 @@ export default function HomePage() {
               </span>
               <FileText className="size-4 text-[#6B6B68]" />
             </div>
-            <h2 className="mt-3 text-lg font-semibold text-[#1F1F1F]">Solo / Indie Mode</h2>
+            <h2 className="mt-3 text-lg font-semibold text-[#1F1F1F]">Solo / Indie</h2>
             <p className="mt-1 text-sm text-[#6B6B68]">
-              Sequential Next Step guidance and live completion progress without locking you out.
-              Jump ahead freely or mark non-applicable steps as{' '}
-              <code className="font-mono">Skipped / N/A</code>.
+              Jump to any phase freely or skip steps that don&apos;t apply.
             </p>
           </div>
 
@@ -131,25 +126,19 @@ export default function HomePage() {
               </span>
               <Lock className="size-4 text-indigo-600" />
             </div>
-            <h2 className="mt-3 text-lg font-semibold text-[#1F1F1F]">Full SE Standard Mode</h2>
+            <h2 className="mt-3 text-lg font-semibold text-[#1F1F1F]">Full SE Standard</h2>
             <p className="mt-1 text-sm text-[#6B6B68]">
-              Complete IEEE / PMBOK / ISO workflow. Phases unlock sequentially only after required
-              deliverables or artifact links are recorded in the current phase.
+              Phases unlock in order once deliverables are logged.
             </p>
           </div>
         </section>
 
         <section className="mt-14">
           <div className="mb-5 flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-[#1F1F1F]">The 9-Phase Blueprint</h2>
-              <p className="text-sm text-[#6B6B68]">
-                Chunked into focused step cards with collapsible SE Cheat Sheets.
-              </p>
-            </div>
+            <h2 className="text-lg font-semibold text-[#1F1F1F]">9 Phases</h2>
             <div className="hidden items-center gap-1.5 text-xs text-[#6B6B68] sm:flex">
               <ShieldCheck className="size-4 text-emerald-600" />
-              <span>ISO/IEC 25010:2023 + Ethics Compass</span>
+              <span>ISO 25010 + Ethics</span>
             </div>
           </div>
 

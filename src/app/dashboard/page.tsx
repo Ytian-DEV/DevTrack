@@ -86,17 +86,9 @@ async function DashboardContent() {
 
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-col gap-4 border-b border-[#E5E5E3] pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#6B6B68]">
-              Clean Workspace
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F]">
-              Your SDLC Projects
-            </h1>
-            <p className="mt-1 text-sm text-[#6B6B68]">
-              Track every software initiative from Phase 0 Ideation through Phase 8 Maintenance.
-            </p>
-          </div>
+          <h1 className="text-2xl font-semibold tracking-tight text-[#1F1F1F]">
+            Projects
+          </h1>
 
           <Link
             href="/projects/new"
@@ -130,30 +122,29 @@ async function DashboardContent() {
                 <FolderKanban className="size-5 text-[#1F1F1F]" />
               </div>
               <h2 className="mt-4 text-lg font-semibold text-[#1F1F1F]">
-                Create your first guided project
+                No projects yet
               </h2>
               <p className="mt-1.5 text-sm text-[#6B6B68]">
-                Start in Phase 0 by defining your identity, lifecycle model, and stack. DevTrack
-                automatically seeds all 9 SDLC phases and tracks your deliverables.
+                Create a project to start Phase 0.
               </p>
 
               <div className="mt-6 grid gap-3 text-left sm:grid-cols-2">
                 <div className="rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] p-3.5">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1F1F1F]">
                     <Sparkles className="size-3.5" />
-                    Solo / Indie Mode
+                    Solo / Indie
                   </div>
                   <p className="mt-1 text-xs text-[#6B6B68]">
-                    Soft gating with freedom to jump ahead or mark steps Skipped / N/A.
+                    Flexible flow. Skip steps anytime.
                   </p>
                 </div>
                 <div className="rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] p-3.5">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700">
                     <Lock className="size-3.5" />
-                    Full SE Standard Mode
+                    Full SE Standard
                   </div>
                   <p className="mt-1 text-xs text-[#6B6B68]">
-                    Strict IEEE / PMBOK phase locks requiring completed inputs or artifacts.
+                    Sequential phase locks with required deliverables.
                   </p>
                 </div>
               </div>
@@ -167,7 +158,7 @@ async function DashboardContent() {
                   )}
                 >
                   <Plus className="size-4" />
-                  Launch Phase 0 Wizard
+                  New Project
                 </Link>
               </div>
             </div>
@@ -195,7 +186,7 @@ export default function DashboardPage() {
         <div className="min-h-screen bg-[#FFFFFF]">
           <AppHeader showNewProjectButton={false} />
           <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-[#6B6B68] sm:px-6">
-            Loading your SDLC projects...
+            Loading projects...
           </div>
         </div>
       }

@@ -74,15 +74,10 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
   return (
     <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-            <Layers className="size-4 text-teal-600" />
-            v2.0 Feature &amp; Maintenance Backlog
-          </h3>
-          <p className="text-xs text-[#6B6B68]">
-            Prioritize Corrective, Adaptive, Perfective, and Preventive items for future releases.
-          </p>
-        </div>
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <Layers className="size-4 text-teal-600" />
+          v2.0 Backlog
+        </h3>
         <Button
           type="button"
           variant="outline"
@@ -91,14 +86,14 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
           className="h-8 border-[#E5E5E3] text-xs"
         >
           <Plus className="size-3.5" />
-          Add Backlog Item
+          Add Item
         </Button>
       </div>
 
       <div className="space-y-2.5">
         {items.length === 0 ? (
           <p className="rounded-lg border border-dashed border-[#E5E5E3] bg-[#F7F7F5]/60 p-6 text-center text-xs text-[#6B6B68]">
-            No v2.0 items logged yet.
+            No items yet.
           </p>
         ) : (
           items.map((item) => (
@@ -175,7 +170,7 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
               </div>
               <Input
                 value={item.notes}
-                placeholder="Rationale, dependencies, or target release notes..."
+                placeholder="Notes..."
                 onChange={(e) => updateItem(item.id, { notes: e.target.value })}
                 className="h-7 border-[#E5E5E3] bg-[#FFFFFF] text-[11px]"
               />

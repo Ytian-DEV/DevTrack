@@ -16,10 +16,10 @@ interface ScopeStatementToolProps {
 const DEFAULT_SCOPE: ScopeStatementPayload = {
   description: '',
   acceptanceCriteria: [
-    { id: 'ac-1', text: 'All core user journeys pass end-to-end validation with zero critical defects.' },
+    { id: 'ac-1', text: 'Core flows pass QA with zero critical bugs.' },
   ],
   deliverables: [
-    { id: 'del-1', text: 'Production web application deployed with RLS-protected PostgreSQL schema.' },
+    { id: 'del-1', text: 'Deployed web app with RLS-protected database.' },
   ],
   assumptions: '',
   exclusions: '',
@@ -79,14 +79,11 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-3 flex items-center gap-2">
           <FileText className="size-4 text-[#1F1F1F]" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Project Scope Description</h3>
+          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Scope Description</h3>
         </div>
-        <p className="mb-3 text-xs text-[#6B6B68]">
-          Summarize the product boundaries, major modules, and target release capability.
-        </p>
         <Textarea
           rows={4}
-          placeholder="Describe what v1.0 will deliver, core workflows covered, and system boundaries..."
+          placeholder="What v1.0 delivers and its boundaries..."
           value={data.description}
           onChange={(e) => onChange({ ...data, description: e.target.value })}
           className="border-[#E5E5E3] text-sm"
@@ -120,7 +117,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
                 </span>
                 <Input
                   value={item.text}
-                  placeholder="Objective pass condition..."
+                  placeholder="Pass condition..."
                   onChange={(e) => updateItem('acceptanceCriteria', item.id, e.target.value)}
                   className="h-8 flex-1 border-[#E5E5E3] text-xs"
                 />
@@ -162,7 +159,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
                 </span>
                 <Input
                   value={item.text}
-                  placeholder="Tangible artifact or release item..."
+                  placeholder="Deliverable item..."
                   onChange={(e) => updateItem('deliverables', item.id, e.target.value)}
                   className="h-8 flex-1 border-[#E5E5E3] text-xs"
                 />
@@ -197,7 +194,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
             <Textarea
               id="scope-assumptions"
               rows={3}
-              placeholder="e.g., Users have modern browsers; Supabase free/pro tier covers initial traffic..."
+              placeholder="e.g., Modern browsers; free tier hosting..."
               value={data.assumptions}
               onChange={(e) => onChange({ ...data, assumptions: e.target.value })}
               className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"
@@ -206,12 +203,12 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
 
           <div className="space-y-1.5">
             <Label htmlFor="scope-exclusions" className="text-xs font-medium text-[#1F1F1F]">
-              Explicit Exclusions (Out of Scope for v1.0)
+              Exclusions (Out of Scope)
             </Label>
             <Textarea
               id="scope-exclusions"
               rows={3}
-              placeholder="e.g., Native iOS/Android apps, offline sync, multi-currency billing..."
+              placeholder="e.g., Mobile apps, offline sync..."
               value={data.exclusions}
               onChange={(e) => onChange({ ...data, exclusions: e.target.value })}
               className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"
@@ -221,12 +218,12 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
 
         <div className="mt-4 space-y-1.5">
           <Label htmlFor="scope-constraints" className="text-xs font-medium text-[#1F1F1F]">
-            Project Constraints (Schedule, Budget, Technical, Regulatory)
+            Constraints
           </Label>
           <Textarea
             id="scope-constraints"
             rows={2}
-            placeholder="e.g., 12-week capstone deadline, zero paid infrastructure budget, Data Privacy compliance..."
+            placeholder="e.g., 12-week deadline, $0 infra budget..."
             value={data.constraints}
             onChange={(e) => onChange({ ...data, constraints: e.target.value })}
             className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"

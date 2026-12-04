@@ -36,19 +36,19 @@ const PATTERN_GROUPS: {
 const COHESION_COUPLING_CHECKS = [
   {
     id: 'high_cohesion',
-    label: 'High Functional Cohesion — Each module/component owns one clear responsibility.',
+    label: 'High Cohesion: one clear responsibility per module.',
   },
   {
     id: 'low_coupling',
-    label: 'Low Coupling — Components interact via narrow, typed props/interfaces without hidden state.',
+    label: 'Low Coupling: narrow props and typed boundaries.',
   },
   {
     id: 'dry_helpers',
-    label: 'Pure Domain Helpers — Calculations (NPV, FPA, Gating) are isolated from UI components.',
+    label: 'Pure Domain Logic: calculations kept outside UI.',
   },
   {
     id: 'error_boundaries',
-    label: 'Explicit Boundary Contracts — Null/error states handled cleanly at module edges.',
+    label: 'Boundary Guards: null and error states handled cleanly.',
   },
 ];
 
@@ -84,15 +84,10 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
       {/* 1. Design Patterns Tagger */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Puzzle className="size-4" />
-              1. Design Patterns Tagger (GoF)
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Select the Creational, Structural, and Behavioral patterns applied in your modules.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Puzzle className="size-4" />
+            1. Design Patterns (GoF)
+          </h3>
           <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
             {data.patterns.length} selected
           </span>
@@ -139,7 +134,7 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
         <div className="flex items-center gap-2">
           <Component className="size-4 text-[#1F1F1F]" />
           <h3 className="text-sm font-semibold text-[#1F1F1F]">
-            2. Cohesion, Coupling &amp; Module Contracts
+            2. Cohesion &amp; Coupling
           </h3>
         </div>
 
@@ -171,12 +166,12 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
 
         <div className="space-y-1.5 pt-2">
           <Label htmlFor="component-review" className="text-xs font-semibold text-[#1F1F1F]">
-            Component Interface &amp; Pattern Justification Notes
+            Notes
           </Label>
           <Textarea
             id="component-review"
             rows={3}
-            placeholder="e.g., Strategy pattern in gating.ts (Soft vs. Strict Gating); Facade pattern in supabase/server.ts & client.ts..."
+            placeholder="Pattern choices and module boundaries..."
             value={data.reviewNotes}
             onChange={(e) => onChange({ ...data, reviewNotes: e.target.value })}
             className="border-[#E5E5E3] text-xs"

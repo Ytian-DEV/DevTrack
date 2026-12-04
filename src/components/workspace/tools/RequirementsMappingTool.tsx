@@ -147,12 +147,12 @@ export function RequirementsMappingTool({
     setError(null);
 
     if (!frTitle.trim() || !frCode.trim()) {
-      setError('Functional Requirement code and name are required.');
+      setError('FR code and name are required.');
       return;
     }
 
     if (urMode === 'new' && (!urCode.trim() || !urTitle.trim())) {
-      setError('User Requirement code and description are required when creating a new UR.');
+      setError('UR code and goal are required.');
       return;
     }
 
@@ -239,7 +239,7 @@ export function RequirementsMappingTool({
     setError(null);
 
     if (!nfrCode.trim() || !nfrDescription.trim()) {
-      setError('NFR code and measurable description are required.');
+      setError('NFR code and constraint are required.');
       return;
     }
 
@@ -355,15 +355,10 @@ export function RequirementsMappingTool({
 
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <ListChecks className="size-4" />
-              Live Requirements Traceability Table
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Backed directly by your Supabase <code className="font-mono">requirements</code> table.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <ListChecks className="size-4" />
+            Requirements
+          </h3>
           <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#6B6B68]">
             <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5">
               {userReqs.length} UR
@@ -380,10 +375,10 @@ export function RequirementsMappingTool({
         <Tabs defaultValue="functional">
           <TabsList className="bg-[#F7F7F5]">
             <TabsTrigger value="functional" className="text-xs">
-              Functional Requirements (UR → FR)
+              Functional (UR → FR)
             </TabsTrigger>
             <TabsTrigger value="non_functional" className="text-xs">
-              Non-Functional Requirements (NFR)
+              Non-Functional (NFR)
             </TabsTrigger>
           </TabsList>
 
@@ -395,7 +390,7 @@ export function RequirementsMappingTool({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-[#1F1F1F]">
-                  Add Functional Requirement (UR → FR)
+                  Add Functional
                 </p>
                 {userReqs.length > 0 && (
                   <div className="flex items-center gap-1 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] p-0.5 text-[11px]">
@@ -456,11 +451,11 @@ export function RequirementsMappingTool({
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-[#6B6B68]">User Requirement Goal</Label>
+                    <Label className="text-[11px] text-[#6B6B68]">Goal</Label>
                     <Input
                       value={urTitle}
                       onChange={(e) => setUrTitle(e.target.value)}
-                      placeholder="e.g., Users can manage project phases securely"
+                      placeholder="e.g., Manage project phases"
                       className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
                     />
                   </div>
@@ -478,11 +473,11 @@ export function RequirementsMappingTool({
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Functional Name</Label>
+                  <Label className="text-[11px] text-[#6B6B68]">Name</Label>
                   <Input
                     value={frTitle}
                     onChange={(e) => setFrTitle(e.target.value)}
-                    placeholder="e.g., Authenticate with Email or OAuth"
+                    placeholder="e.g., Email & OAuth login"
                     className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
                   />
                 </div>
@@ -525,7 +520,7 @@ export function RequirementsMappingTool({
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1 space-y-1">
                   <Label className="text-[11px] text-[#6B6B68]">
-                    System Requirement Description
+                    Description
                   </Label>
                   <Textarea
                     rows={2}
@@ -563,7 +558,7 @@ export function RequirementsMappingTool({
                   {functionalReqs.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
-                        No Functional Requirements logged yet. Add your first UR → FR mapping above.
+                        No functional requirements yet.
                       </td>
                     </tr>
                   ) : (
@@ -718,7 +713,7 @@ export function RequirementsMappingTool({
               className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
             >
               <p className="text-xs font-semibold text-[#1F1F1F]">
-                Add Non-Functional Requirement (NFR)
+                Add NFR
               </p>
 
               <div className="grid gap-2 sm:grid-cols-[120px_180px_130px_130px]">
@@ -785,13 +780,13 @@ export function RequirementsMappingTool({
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1 space-y-1">
                   <Label className="text-[11px] text-[#6B6B68]">
-                    Measurable Quality Constraint
+                    Constraint
                   </Label>
                   <Textarea
                     rows={2}
                     value={nfrDescription}
                     onChange={(e) => setNfrDescription(e.target.value)}
-                    placeholder="e.g., All user tables enforce PostgreSQL RLS; p95 page response < 300ms."
+                    placeholder="e.g., p95 response < 300ms; RLS enabled."
                     className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
                   />
                 </div>
@@ -822,7 +817,7 @@ export function RequirementsMappingTool({
                   {nfrReqs.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
-                        No Non-Functional Requirements logged yet.
+                        No NFRs yet.
                       </td>
                     </tr>
                   ) : (

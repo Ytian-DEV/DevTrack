@@ -310,28 +310,22 @@ export function WbsGanttTool({
 
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <FolderTree className="size-4" />
-              WBS &amp; Gantt Schedule
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Synced live with Supabase <code className="font-mono">wbs_tasks</code> and Phase 5
-              Agile Kanban.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <FolderTree className="size-4" />
+            WBS &amp; Gantt
+          </h3>
           <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
-            {tasks.length} work packages
+            {tasks.length} tasks
           </span>
         </div>
 
         <Tabs defaultValue="wbs">
           <TabsList className="bg-[#F7F7F5]">
             <TabsTrigger value="wbs" className="text-xs">
-              WBS &amp; Dictionary Table
+              WBS Table
             </TabsTrigger>
             <TabsTrigger value="gantt" className="text-xs">
-              Visual Gantt Chart ({ganttData.dated.length} scheduled)
+              Gantt ({ganttData.dated.length})
             </TabsTrigger>
           </TabsList>
 
@@ -341,7 +335,7 @@ export function WbsGanttTool({
               onSubmit={handleCreateTask}
               className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
             >
-              <p className="text-xs font-semibold text-[#1F1F1F]">Add WBS Work Package</p>
+              <p className="text-xs font-semibold text-[#1F1F1F]">Add Task</p>
 
               <div className="grid gap-2 sm:grid-cols-[150px_90px_130px_1fr]">
                 <div className="space-y-1">
@@ -394,7 +388,7 @@ export function WbsGanttTool({
                   <Input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="e.g., Implement Supabase RLS & Auth Flow"
+                    placeholder="e.g., Auth & RLS setup"
                     className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
                   />
                 </div>
@@ -504,8 +498,7 @@ export function WbsGanttTool({
                   {sortedTasks.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
-                        No WBS tasks created yet. Add top-level deliverables (1, 2) and child work
-                        packages (1.1, 1.2).
+                        No WBS tasks yet.
                       </td>
                     </tr>
                   ) : (
@@ -652,7 +645,7 @@ export function WbsGanttTool({
                   No scheduled tasks yet
                 </p>
                 <p className="mt-1 text-xs text-[#6B6B68]">
-                  Add Start Date and End Date to your WBS tasks to render the Gantt timeline.
+                  Add start and end dates to view the Gantt chart.
                 </p>
               </div>
             ) : (

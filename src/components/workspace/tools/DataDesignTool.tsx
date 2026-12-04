@@ -21,19 +21,19 @@ const DB_PARADIGMS: {
     value: 'rdbms',
     title: 'RDBMS / PostgreSQL',
     subtitle: 'ACID · Joins · RLS',
-    description: 'Best for relational data integrity, strict foreign keys, and Supabase Row-Level Security.',
+    description: 'Relational tables, foreign keys, and RLS.',
   },
   {
     value: 'nosql',
     title: 'NoSQL / Document',
-    subtitle: 'Flexible · Horizontal Scale',
-    description: 'Best for schemaless documents, high write throughput, or nested event streams.',
+    subtitle: 'Flexible · Scale',
+    description: 'Schemaless documents and event streams.',
   },
   {
     value: 'hybrid',
-    title: 'Hybrid (PostgreSQL + JSONB)',
+    title: 'Hybrid (Postgres + JSONB)',
     subtitle: 'Relational + Document',
-    description: 'Combines 3NF core tables with flexible JSONB payloads for dynamic form/step schemas.',
+    description: 'Normalized tables plus JSONB for dynamic data.',
   },
 ];
 
@@ -47,37 +47,37 @@ const NORMAL_FORMS: {
     key: '1nf',
     code: '1NF',
     title: 'First Normal Form',
-    rule: 'Every column holds atomic values; no repeating groups; primary key uniquely identifies each row.',
+    rule: 'Atomic columns, no repeating groups, primary key.',
   },
   {
     key: '2nf',
     code: '2NF',
     title: 'Second Normal Form',
-    rule: 'In 1NF and every non-key attribute depends on the entire primary key (no partial dependencies).',
+    rule: '1NF with no partial key dependencies.',
   },
   {
     key: '3nf',
     code: '3NF',
     title: 'Third Normal Form',
-    rule: 'In 2NF and no non-key attribute depends transitively on another non-key attribute.',
+    rule: '2NF with no transitive dependencies.',
   },
   {
     key: 'bcnf',
     code: 'BCNF',
     title: 'Boyce-Codd Normal Form',
-    rule: 'Every non-trivial functional dependency X → Y has X as a superkey.',
+    rule: 'Every determinant is a superkey.',
   },
   {
     key: '4nf',
     code: '4NF',
     title: 'Fourth Normal Form',
-    rule: 'In BCNF and contains no non-trivial multi-valued dependencies.',
+    rule: 'BCNF with no multi-valued dependencies.',
   },
   {
     key: '5nf',
     code: '5NF',
     title: 'Fifth Normal Form',
-    rule: 'Project-join normal form; tables cannot be losslessly decomposed into smaller projections.',
+    rule: 'No further lossless join decompositions.',
   },
 ];
 
@@ -119,7 +119,7 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-3 flex items-center gap-2">
           <Database className="size-4 text-[#1F1F1F]" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Database Architecture Choice</h3>
+          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Database</h3>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {DB_PARADIGMS.map((opt) => {
@@ -150,17 +150,12 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
       {/* 2. Normalization Checklist */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Layers className="size-4" />
-              2. Normalization Verification Checklist (1NF–5NF / BCNF)
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Confirm each normal form verified across your Entity-Relationship Diagram (ERD).
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Layers className="size-4" />
+            2. Normalization (1NF–5NF)
+          </h3>
           <span className="rounded-full border border-cyan-200 bg-cyan-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-cyan-800">
-            {checkedCount} / 6 verified
+            {checkedCount} / 6
           </span>
         </div>
 
@@ -203,12 +198,12 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="erd-entities" className="text-xs font-semibold text-[#1F1F1F]">
-            Core Entities, Foreign Keys &amp; Indexes
+            Entities, Keys &amp; Indexes
           </Label>
           <Textarea
             id="erd-entities"
             rows={3}
-            placeholder="projects (1) -> (*) project_steps, requirements, wbs_tasks, test_cases, defects..."
+            placeholder="projects -> project_steps, requirements, wbs_tasks..."
             value={data.erdNotes}
             onChange={(e) => onChange({ ...data, erdNotes: e.target.value })}
             className="border-[#E5E5E3] text-xs"
@@ -217,12 +212,12 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
 
         <div className="space-y-1.5">
           <Label htmlFor="denorm-notes" className="text-xs font-semibold text-[#1F1F1F]">
-            Denormalization, Generated Columns &amp; Performance Notes
+            Denormalization &amp; Performance
           </Label>
           <Textarea
             id="denorm-notes"
             rows={3}
-            placeholder="e.g., defects.rpn stored generated column; JSONB data_payload for dynamic step forms; composite indexes on (project_id, phase_number)..."
+            placeholder="Generated columns, JSONB fields, composite indexes..."
             value={data.denormalizationNotes}
             onChange={(e) => onChange({ ...data, denormalizationNotes: e.target.value })}
             className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"

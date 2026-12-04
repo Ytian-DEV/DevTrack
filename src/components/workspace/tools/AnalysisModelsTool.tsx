@@ -40,13 +40,13 @@ const DEFAULT_ANALYSIS_DATA: AnalysisModelsPayload = {
       id: 'act-1',
       name: 'Developer',
       kind: 'Primary',
-      description: 'Creates and progresses projects through SDLC phases.',
+      description: 'Creates and moves projects through phases.',
     },
     {
       id: 'act-2',
-      name: 'Supabase Auth',
+      name: 'Auth Service',
       kind: 'Secondary',
-      description: 'External identity provider validating sessions.',
+      description: 'Validates user sessions.',
     },
   ],
   useCases: [
@@ -55,14 +55,14 @@ const DEFAULT_ANALYSIS_DATA: AnalysisModelsPayload = {
       code: 'UC-01',
       name: 'Create Project',
       actor: 'Developer',
-      summary: 'Initializes a workspace and seeds all 9 SDLC phases.',
+      summary: 'Creates workspace and seeds 9 phases.',
     },
     {
       id: 'uc-2',
       code: 'UC-02',
       name: 'Verify Session',
-      actor: 'Supabase Auth',
-      summary: 'Validates JWT session before loading protected routes.',
+      actor: 'Auth Service',
+      summary: 'Validates JWT before loading routes.',
     },
   ],
   dataDictionary: [
@@ -74,7 +74,7 @@ const DEFAULT_ANALYSIS_DATA: AnalysisModelsPayload = {
       required: true,
       unique: false,
       defaultValue: 'gen_random_uuid()',
-      description: 'Foreign key referencing public.projects(id).',
+      description: 'Foreign key to projects(id).',
     },
     {
       id: 'dd-2',
@@ -84,7 +84,7 @@ const DEFAULT_ANALYSIS_DATA: AnalysisModelsPayload = {
       required: true,
       unique: true,
       defaultValue: '—',
-      description: 'Monospace requirement identifier (e.g., UR1, FR 1.1).',
+      description: 'Requirement code (UR1, FR 1.1).',
     },
   ],
 };
@@ -213,21 +213,16 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
       {/* 1. Use Case Diagram Helper */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Workflow className="size-4" />
-              1. Use Case Diagram Helper (Actors &amp; Verb + Object Validator)
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Define actors and verify every use case follows strict <code className="font-mono">Verb + Object</code> naming.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Workflow className="size-4" />
+            1. Use Cases (Verb + Object)
+          </h3>
         </div>
 
         {/* Actors */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[#1F1F1F]">Actors (Primary &amp; Secondary)</p>
+            <p className="text-xs font-semibold text-[#1F1F1F]">Actors</p>
             <Button
               type="button"
               variant="outline"
@@ -278,7 +273,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                 </div>
                 <Input
                   value={actor.description}
-                  placeholder="Role / interaction boundary..."
+                  placeholder="Role..."
                   onChange={(e) => updateActor(actor.id, { description: e.target.value })}
                   className="h-7 border-[#E5E5E3] bg-[#FFFFFF] text-[11px]"
                 />
@@ -342,7 +337,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                   <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <Input
                       value={uc.summary}
-                      placeholder="Brief goal or trigger condition..."
+                      placeholder="Summary..."
                       onChange={(e) => updateUseCase(uc.id, { summary: e.target.value })}
                       className="h-7 flex-1 border-[#E5E5E3] bg-[#F7F7F5]/40 text-[11px]"
                     />
@@ -374,15 +369,10 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
       {/* 2. Data Dictionary Builder */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Database className="size-4" />
-              2. Data Dictionary Builder
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Document field names, types, sizes, nullability, uniqueness, defaults, and semantics.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Database className="size-4" />
+            2. Data Dictionary
+          </h3>
           <Button
             type="button"
             variant="outline"

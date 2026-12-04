@@ -41,12 +41,12 @@ export function AuthForm({
     setNotice(null);
 
     if (!supabaseConfigured) {
-      setError('Supabase is not configured yet. Add your credentials to .env.local.');
+      setError('Supabase not configured. Check .env.local.');
       return;
     }
 
     if (!email.trim() || !password) {
-      setError('Please enter both your email and password.');
+      setError('Enter email and password.');
       return;
     }
 
@@ -84,7 +84,7 @@ export function AuthForm({
           router.refresh();
         } else {
           setNotice(
-            'Account created. Check your inbox for a confirmation link before signing in.'
+            'Account created. Check your email to confirm.'
           );
         }
       }
@@ -100,7 +100,7 @@ export function AuthForm({
     setNotice(null);
 
     if (!supabaseConfigured) {
-      setError('Supabase is not configured yet. Add your credentials to .env.local.');
+      setError('Supabase not configured. Check .env.local.');
       return;
     }
 
@@ -134,12 +134,10 @@ export function AuthForm({
             <Compass className="size-5 text-[#1F1F1F]" />
           </Link>
           <h1 className="text-xl font-semibold tracking-tight text-[#1F1F1F]">
-            {isLogin ? 'Sign in to DevTrack' : 'Create your DevTrack workspace'}
+            {isLogin ? 'Sign in' : 'Create account'}
           </h1>
           <p className="mt-1 text-sm text-[#6B6B68]">
-            {isLogin
-              ? 'Pick up your guided SDLC workflow right where you left off.'
-              : 'Structure solo builds, team sprints, or SE capstones across 9 clear phases.'}
+            {isLogin ? 'Continue to DevTrack.' : 'Start tracking your projects.'}
           </p>
         </div>
 
@@ -148,11 +146,9 @@ export function AuthForm({
             <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
               <div>
-                <p className="font-medium">Supabase env vars missing</p>
+                <p className="font-medium">Supabase not configured</p>
                 <p className="mt-0.5 text-amber-700">
-                  Copy <code className="font-mono">.env.local.example</code> to{' '}
-                  <code className="font-mono">.env.local</code> and add your Supabase URL &amp; anon
-                  key to enable authentication.
+                  Add Supabase URL and anon key to <code className="font-mono">.env.local</code>.
                 </p>
               </div>
             </div>
@@ -226,7 +222,7 @@ export function AuthForm({
           <div className="my-5 flex items-center gap-3">
             <Separator className="flex-1 bg-[#E5E5E3]" />
             <span className="text-[11px] font-medium uppercase tracking-wider text-[#6B6B68]">
-              or continue with email
+              or email
             </span>
             <Separator className="flex-1 bg-[#E5E5E3]" />
           </div>
@@ -235,7 +231,7 @@ export function AuthForm({
             {!isLogin && (
               <div className="space-y-1.5">
                 <Label htmlFor="fullName" className="text-xs font-medium text-[#1F1F1F]">
-                  Full Name <span className="text-[#6B6B68]">(optional)</span>
+                  Name <span className="text-[#6B6B68]">(optional)</span>
                 </Label>
                 <Input
                   id="fullName"
@@ -251,7 +247,7 @@ export function AuthForm({
 
             <div className="space-y-1.5">
               <Label htmlFor="email" className="text-xs font-medium text-[#1F1F1F]">
-                Email Address
+                Email
               </Label>
               <Input
                 id="email"
@@ -275,7 +271,7 @@ export function AuthForm({
                 required
                 minLength={6}
                 autoComplete={isLogin ? 'current-password' : 'new-password'}
-                placeholder={isLogin ? '••••••••' : 'At least 6 characters'}
+                placeholder={isLogin ? '••••••••' : 'Min. 6 characters'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="h-9 border-[#E5E5E3] bg-[#FFFFFF]"
@@ -292,7 +288,7 @@ export function AuthForm({
               ) : (
                 <Mail className="size-4" />
               )}
-              {isLogin ? 'Sign in with Email' : 'Create Account'}
+              {isLogin ? 'Sign in' : 'Create account'}
             </Button>
           </form>
         </div>
@@ -300,14 +296,14 @@ export function AuthForm({
         <p className="mt-5 text-center text-xs text-[#6B6B68]">
           {isLogin ? (
             <>
-              New to DevTrack?{' '}
+              New here?{' '}
               <Link href="/signup" className="font-medium text-[#1F1F1F] underline underline-offset-4">
-                Create an account
+                Create account
               </Link>
             </>
           ) : (
             <>
-              Already have an account?{' '}
+              Have an account?{' '}
               <Link href="/login" className="font-medium text-[#1F1F1F] underline underline-offset-4">
                 Sign in
               </Link>

@@ -28,7 +28,7 @@ interface StakeholdersSurveyToolProps {
 }
 
 const DEFAULT_CONSENT_HEADER =
-  'Data Privacy Act Notice: Participation in this survey is voluntary. Responses are anonymized and used strictly for software requirements discovery and academic/product evaluation. No sensitive personal data will be shared with third parties.';
+  'Data Privacy Notice: Participation is voluntary. Responses are anonymized and used only for requirements discovery.';
 
 const DEFAULT_PAYLOAD: StakeholdersSurveyPayload = {
   stakeholders: [
@@ -47,18 +47,18 @@ const DEFAULT_PAYLOAD: StakeholdersSurveyPayload = {
       influence: 'High',
     },
   ],
-  surveyTitle: 'User Needs & Feature Priority Survey',
+  surveyTitle: 'Feature Priority Survey',
   privacyConsentHeader: DEFAULT_CONSENT_HEADER,
   ratingItems: [
     {
       id: 'sr-1',
-      feature: 'Guided Phase Checklist',
-      prompt: 'How valuable is a step-by-step SDLC checklist with built-in guidance? (1–5)',
+      feature: 'Phase Checklist',
+      prompt: 'How useful is a step-by-step SDLC checklist? (1–5)',
     },
     {
       id: 'sr-2',
-      feature: 'Automated Traceability',
-      prompt: 'How important is linking requirements directly to tasks and test cases? (1–5)',
+      feature: 'Traceability',
+      prompt: 'How important is linking requirements to tasks and tests? (1–5)',
     },
   ],
 };
@@ -174,15 +174,10 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
       {/* 1. Stakeholder Registry */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Users className="size-4" />
-              1. Stakeholder Registry
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Map everyone impacted by or governing the system before eliciting requirements.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Users className="size-4" />
+            1. Stakeholders
+          </h3>
           <Button
             type="button"
             variant="outline"
@@ -210,7 +205,7 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
               {data.stakeholders.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
-                    No stakeholders added yet. Click &ldquo;Add Stakeholder&rdquo; to begin.
+                    No stakeholders yet.
                   </td>
                 </tr>
               ) : (
@@ -288,15 +283,10 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
       {/* 2. Survey Questionnaire Builder */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <ClipboardList className="size-4" />
-              2. Privacy-Aware Survey Questionnaire Builder
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Customize your Data Privacy Act consent notice and 1–5 feature rating prompts.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <ClipboardList className="size-4" />
+            2. Survey Builder
+          </h3>
 
           <Button
             type="button"
@@ -308,12 +298,12 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
             {copied ? (
               <>
                 <Check className="size-3.5 text-emerald-600" />
-                Copied Markdown!
+                Copied!
               </>
             ) : (
               <>
                 <Copy className="size-3.5" />
-                Copy Survey as Markdown
+                Copy Markdown
               </>
             )}
           </Button>
@@ -348,7 +338,7 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
           <div className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-medium text-[#1F1F1F]">
-                1–5 Likert Feature Rating Items
+                Rating Items (1–5)
               </Label>
               <Button
                 type="button"
@@ -372,13 +362,13 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
                 </span>
                 <Input
                   value={item.feature}
-                  placeholder="Feature area (e.g., Gantt Export)"
+                  placeholder="Feature (e.g., Gantt Export)"
                   onChange={(e) => updateRatingItem(item.id, { feature: e.target.value })}
                   className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs sm:w-48"
                 />
                 <Input
                   value={item.prompt}
-                  placeholder="Rating question prompt (1–5 scale)"
+                  placeholder="Question (1–5)"
                   onChange={(e) => updateRatingItem(item.id, { prompt: e.target.value })}
                   className="h-8 flex-1 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
                 />

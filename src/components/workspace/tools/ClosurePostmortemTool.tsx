@@ -16,22 +16,22 @@ const CLOSURE_ITEMS = [
   {
     id: 'finalize_deliverables',
     label: 'Finalize Deliverables',
-    detail: 'Verify all v1.0 code, tests, and artifacts are accepted by stakeholders.',
+    detail: 'Confirm v1.0 code, tests, and docs are accepted.',
   },
   {
     id: 'archive_documents',
     label: 'Archive Documents',
-    detail: 'Export final SDLC Markdown/PDF report and store diagrams in project-assets.',
+    detail: 'Export report and save final diagrams.',
   },
   {
     id: 'communicate_closure',
     label: 'Communicate Closure',
-    detail: 'Notify sponsors, clients, or instructors of formal v1.0 completion.',
+    detail: 'Notify sponsors and stakeholders of v1.0 completion.',
   },
   {
     id: 'release_resources',
     label: 'Release Resources',
-    detail: 'Close sprint boards, rotate temporary tokens, and transition to Maintenance.',
+    detail: 'Close sprint boards and hand off to maintenance.',
   },
 ];
 
@@ -62,17 +62,12 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
       {/* 1. Closure Checklist */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Flag className="size-4 text-rose-600" />
-              1. Formal Project Closure Checklist
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Complete handoff tasks and record final project sign-off.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Flag className="size-4 text-rose-600" />
+            1. Closure Checklist
+          </h3>
           <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
-            {checkedCount} / {CLOSURE_ITEMS.length} completed
+            {checkedCount} / {CLOSURE_ITEMS.length}
           </span>
         </div>
 
@@ -108,7 +103,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
         <div className="mt-4 grid gap-3 border-t border-[#E5E5E3] pt-4 sm:grid-cols-2">
           <div className="space-y-1">
             <Label htmlFor="closure-signoff" className="text-[11px] text-[#6B6B68]">
-              Final Acceptance Sign-Off By
+              Signed Off By
             </Label>
             <Input
               id="closure-signoff"
@@ -136,7 +131,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
       {/* 2. Blameless Postmortem */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
         <h3 className="text-sm font-semibold text-[#1F1F1F]">
-          2. Postmortem &amp; Lessons Learned
+          2. Postmortem
         </h3>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -147,7 +142,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
             <Textarea
               id="pm-well"
               rows={4}
-              placeholder="Practices, architecture choices, or collaboration habits that accelerated delivery..."
+              placeholder="What worked well..."
               value={data.wentWell}
               onChange={(e) => onChange({ ...data, wentWell: e.target.value })}
               className="border-[#E5E5E3] bg-emerald-50/20 text-xs"
@@ -161,7 +156,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
             <Textarea
               id="pm-didnt"
               rows={4}
-              placeholder="Bottlenecks, estimation misses, or late-discovered blockers..."
+              placeholder="Blockers or misses..."
               value={data.didntGoWell}
               onChange={(e) => onChange({ ...data, didntGoWell: e.target.value })}
               className="border-[#E5E5E3] bg-amber-50/20 text-xs"
@@ -171,12 +166,12 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
 
         <div className="space-y-1.5">
           <Label htmlFor="pm-takeaways" className="text-xs font-medium text-[#1F1F1F]">
-            Key Takeaways &amp; Process Improvements
+            Takeaways
           </Label>
           <Textarea
             id="pm-takeaways"
             rows={3}
-            placeholder="Concrete changes to carry into future sprints and v2.0..."
+            placeholder="Changes for v2.0..."
             value={data.keyTakeaways}
             onChange={(e) => onChange({ ...data, keyTakeaways: e.target.value })}
             className="border-[#E5E5E3] text-xs"

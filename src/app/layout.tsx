@@ -13,9 +13,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'DevTrack — Guided SDLC Workspace',
-  description:
-    'A guided, phase-gated Software Development Life Cycle (SDLC) workspace for solo developers, engineering teams, and CS students.',
+  title: 'DevTrack',
+  description: '9-phase SDLC workspace for software projects.',
 };
 
 export default function RootLayout({

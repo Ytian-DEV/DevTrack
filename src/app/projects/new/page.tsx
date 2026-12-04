@@ -41,7 +41,7 @@ export default function NewProjectPage() {
         <div className="min-h-screen bg-[#FFFFFF]">
           <AppHeader showNewProjectButton={false} />
           <div className="mx-auto max-w-4xl px-4 py-10 text-sm text-[#6B6B68] sm:px-6">
-            Loading Phase 0 Wizard...
+            Loading...
           </div>
         </div>
       }

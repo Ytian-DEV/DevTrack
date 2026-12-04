@@ -27,51 +27,51 @@ function buildDefaultSlides(projectName: string, projectTagline: string): PitchS
       number: 1,
       key: 'title',
       title: 'Project Name & Tagline',
-      subtitle: 'Introduce the product identity and one-line value proposition.',
+      subtitle: 'Product name and one-line summary.',
       content: projectTagline
         ? `${projectName} — ${projectTagline}`
-        : `${projectName} — Guided, phase-gated SDLC workspace.`,
+        : `${projectName} — 9-phase SDLC workspace.`,
     },
     {
       number: 2,
       key: 'problem',
       title: 'Problem',
-      subtitle: 'Frame who experiences the pain, current workarounds, and measurable impact.',
+      subtitle: 'Who has the pain and why it matters.',
       content: '',
     },
     {
       number: 3,
       key: 'solution',
       title: 'Solution',
-      subtitle: 'Show how the software solves the pain, highlighting core architecture & UX.',
+      subtitle: 'How the software solves it.',
       content: '',
     },
     {
       number: 4,
       key: 'market',
       title: 'Market Opportunity',
-      subtitle: 'Target user segments, adoption drivers, and validation findings.',
+      subtitle: 'Target users and adoption drivers.',
       content: '',
     },
     {
       number: 5,
       key: 'business_model',
       title: 'Business Model',
-      subtitle: 'Monetization / sustainability plan, 5-year NPV, and payback outlook.',
+      subtitle: 'Revenue plan, NPV, and payback.',
       content: '',
     },
     {
       number: 6,
       key: 'team',
       title: 'Team',
-      subtitle: 'Builders, engineering roles, and stakeholder collaborators.',
+      subtitle: 'Builders and key stakeholders.',
       content: '',
     },
     {
       number: 7,
       key: 'cta',
       title: 'Call to Action',
-      subtitle: 'Live demo URL, next milestone (v2.0), and stakeholder ask.',
+      subtitle: 'Demo URL, next milestone, and ask.',
       content: '',
     },
   ];
@@ -103,15 +103,10 @@ export function PitchDeckTool({
     <div className="space-y-5">
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Presentation className="size-4" />
-              7-Slide Pitch Deck Builder
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Author concise speaker notes and talking points for each of the 7 pitch slides.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Presentation className="size-4" />
+            7-Slide Pitch Deck
+          </h3>
           <Button
             type="button"
             variant="default"
@@ -148,7 +143,7 @@ export function PitchDeckTool({
               <Textarea
                 id={`slide-${slide.number}`}
                 rows={3}
-                placeholder={`Key bullet points for Slide ${slide.number}...`}
+                placeholder={`Slide ${slide.number} points...`}
                 value={slide.content}
                 onChange={(e) => updateSlideContent(slide.number, e.target.value)}
                 className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
@@ -182,7 +177,7 @@ export function PitchDeckTool({
               </p>
             ) : (
               <p className="text-sm italic text-[#9B9B96]">
-                No content entered for Slide {currentSlide.number} yet.
+                No content yet.
               </p>
             )}
           </div>

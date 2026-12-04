@@ -60,7 +60,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6B68] hover:text-[#1F1F1F]"
           >
             <ArrowLeft className="size-3.5" />
-            Back to Workspace
+            Back
           </Link>
 
           <div className="flex items-center gap-2">
@@ -72,7 +72,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
               className="h-8 border-[#E5E5E3] text-xs"
             >
               <Download className="size-3.5" />
-              Download Markdown (.md)
+              Markdown (.md)
             </Button>
             <Button
               type="button"
@@ -81,7 +81,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
               className="h-8 bg-[#1F1F1F] text-xs text-white hover:bg-[#333333]"
             >
               <Printer className="size-3.5" />
-              Print / Save as PDF
+              Print / PDF
             </Button>
           </div>
         </div>
@@ -177,7 +177,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             2. Requirements Register ({requirements.length})
           </h2>
           {requirements.length === 0 ? (
-            <p className="text-xs text-[#6B6B68]">No requirements logged.</p>
+            <p className="text-xs text-[#6B6B68]">No requirements.</p>
           ) : (
             <table className="w-full border-collapse border border-[#E5E5E3] text-left text-xs">
               <thead className="bg-[#F7F7F5]">
@@ -215,7 +215,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             3. WBS &amp; Agile Tasks ({wbsTasks.length})
           </h2>
           {wbsTasks.length === 0 ? (
-            <p className="text-xs text-[#6B6B68]">No WBS tasks logged.</p>
+            <p className="text-xs text-[#6B6B68]">No tasks.</p>
           ) : (
             <table className="w-full border-collapse border border-[#E5E5E3] text-left text-xs">
               <thead className="bg-[#F7F7F5]">
@@ -256,7 +256,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             4. Requirements Traceability Matrix (RTM)
           </h2>
           {reqsToTrace.length === 0 ? (
-            <p className="text-xs text-[#6B6B68]">No requirements available for traceability.</p>
+            <p className="text-xs text-[#6B6B68]">No requirements.</p>
           ) : (
             <table className="w-full border-collapse border border-[#E5E5E3] text-left text-xs">
               <thead className="bg-[#F7F7F5]">
@@ -294,7 +294,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             5. Defect Register (RPN Sorted) &amp; Change Log ({changeLogs.length})
           </h2>
           {sortedDefects.length === 0 ? (
-            <p className="text-xs text-[#6B6B68]">Zero defects logged.</p>
+            <p className="text-xs text-[#6B6B68]">No defects.</p>
           ) : (
             <table className="w-full border-collapse border border-[#E5E5E3] text-left text-xs">
               <thead className="bg-[#F7F7F5]">

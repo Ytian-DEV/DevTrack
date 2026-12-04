@@ -159,7 +159,7 @@ export function TopProgressBar({
               }
             >
               <FileDown className="size-3.5" />
-              <span className="hidden sm:inline">Export Report</span>
+              <span className="hidden sm:inline">Export</span>
               <ChevronDown className="size-3 opacity-70" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52 bg-[#FFFFFF]">
@@ -168,7 +168,7 @@ export function TopProgressBar({
                 className="cursor-pointer text-xs"
               >
                 <Download className="size-3.5" />
-                Download Markdown (.md)
+                Markdown (.md)
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() =>
@@ -177,7 +177,7 @@ export function TopProgressBar({
                 className="cursor-pointer text-xs"
               >
                 <Printer className="size-3.5" />
-                Print / Save as PDF
+                Print / PDF
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -187,11 +187,10 @@ export function TopProgressBar({
             variant="outline"
             size="sm"
             onClick={onJumpToNextStep}
-            aria-label={`Next Step (${progress.percentage}% complete)`}
+            aria-label={`Next (${progress.percentage}% complete)`}
             className="h-8 shrink-0 border-[#E5E5E3] bg-[#FFFFFF] text-xs text-[#1F1F1F] hover:bg-[#F7F7F5]"
           >
-            <span className="hidden sm:inline">Next Step</span>
-            <span className="sm:hidden">Next</span>
+            <span>Next</span>
             <ArrowRight className="size-3.5" />
           </Button>
         </div>

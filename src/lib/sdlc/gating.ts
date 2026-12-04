@@ -100,7 +100,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires selecting a Driving Force and filling SWOT or Weighted Scoring criteria (or attaching an artifact).',
+        'Select a Driving Force and fill SWOT or Scoring (or attach an artifact).',
     };
   }
 
@@ -121,7 +121,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires notes on at least 3 STEEPLE dimensions and a 6-Area Feasibility assessment (or attaching an artifact).',
+        'Add notes to 3+ STEEPLE items and 1+ Feasibility area (or attach an artifact).',
     };
   }
 
@@ -139,7 +139,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires entering Cash Inflows/Outflows in the 5-Year Cost-Benefit Calculator (or attaching an artifact).',
+        'Enter cash inflows or outflows (or attach an artifact).',
     };
   }
 
@@ -157,7 +157,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires adding at least 1 Stakeholder or Survey Rating item (or attaching an artifact).',
+        'Add at least 1 stakeholder or survey item (or attach an artifact).',
     };
   }
 
@@ -168,7 +168,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires logging at least 1 requirement in the UR → FR / NFR table (or attaching an artifact).',
+        'Add at least 1 requirement (or attach an artifact).',
     };
   }
 
@@ -180,7 +180,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires checking at least 1 RDM checklist step or logging a Change Log entry (or attaching an artifact).',
+        'Check 1+ RDM step or log a change (or attach an artifact).',
     };
   }
 
@@ -194,7 +194,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires adding at least 1 Use Case or Data Dictionary field (or attaching an artifact).',
+        'Add at least 1 use case or data field (or attach an artifact).',
     };
   }
 
@@ -212,7 +212,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires a Scope Description and at least 1 Acceptance Criterion or Deliverable (or attaching an artifact).',
+        'Add a scope description and 1+ criterion or deliverable (or attach an artifact).',
     };
   }
 
@@ -232,7 +232,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires entering Function Point counts in the FPA Estimator (or attaching an artifact).',
+        'Enter FPA counts (or attach an artifact).',
     };
   }
 
@@ -243,7 +243,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires creating at least 1 WBS task in the WBS & Gantt Schedule (or attaching an artifact).',
+        'Add at least 1 WBS task (or attach an artifact).',
     };
   }
 
@@ -258,7 +258,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires selecting a database type and checking normalization forms or adding ERD notes (or attaching an artifact).',
+        'Pick a database type and check 1+ normal form or add ERD notes (or attach an artifact).',
     };
   }
 
@@ -270,7 +270,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires selecting both a Software Architecture and System Architecture pattern (or attaching an artifact).',
+        'Select both software and system architecture (or attach an artifact).',
     };
   }
 
@@ -285,7 +285,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires verifying at least 3 ISO/Laws of UX audit items (or attaching an artifact).',
+        'Check at least 3 UI/UX audit items (or attach an artifact).',
     };
   }
 
@@ -300,7 +300,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires tagging at least 1 Design Pattern or documenting cohesion/coupling review notes (or attaching an artifact).',
+        'Tag 1+ design pattern or add review notes (or attach an artifact).',
     };
   }
 
@@ -311,7 +311,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires at least 1 User Story / WBS task on the Kanban board (or attaching an artifact).',
+        'Add at least 1 story or task (or attach an artifact).',
     };
   }
 
@@ -326,7 +326,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires verifying at least 3 Defensive Programming / CI/CD checklist items (or attaching an artifact).',
+        'Check at least 3 defensive/CI items (or attach an artifact).',
     };
   }
 
@@ -338,7 +338,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires creating at least 1 Test Case in the Test Case Manager (or attaching an artifact).',
+        'Create at least 1 test case (or attach an artifact).',
     };
   }
 
@@ -351,7 +351,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires updating at least 1 Test Execution Cycle status (or attaching an artifact).',
+        'Update at least 1 test cycle status (or attach an artifact).',
     };
   }
 
@@ -365,7 +365,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires logging defects or confirming Zero Open Defects QA Sign-Off (or attaching an artifact).',
+        'Log a defect or confirm zero open defects (or attach an artifact).',
     };
   }
 
@@ -383,7 +383,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires selecting a Rollout Strategy and checking at least 2 System/User documentation items (or attaching an artifact).',
+        'Select a rollout strategy and check 2+ doc items (or attach an artifact).',
     };
   }
 
@@ -396,7 +396,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires filling at least 3 slides in the 7-Slide Pitch Deck Builder (or attaching an artifact).',
+        'Fill at least 3 pitch slides (or attach an artifact).',
     };
   }
 
@@ -414,7 +414,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires checking at least 2 Closure items or filling Postmortem lessons learned (or attaching an artifact).',
+        'Check 2+ closure items or add postmortem notes (or attach an artifact).',
     };
   }
 
@@ -433,7 +433,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires logging a release version or adding a production monitoring URL (or attaching an artifact).',
+        'Log a release or add a monitoring URL (or attach an artifact).',
     };
   }
 
@@ -445,7 +445,7 @@ export function validateStepForCompletion(
     return {
       valid: false,
       reason:
-        'Full SE Standard Mode requires adding at least 1 v2.0 backlog item (or attaching an artifact).',
+        'Add at least 1 v2.0 backlog item (or attach an artifact).',
     };
   }
 
@@ -458,8 +458,7 @@ export function validateStepForCompletion(
       ? { valid: true }
       : {
           valid: false,
-          reason:
-            'Full SE Standard Mode requires adding working notes or attaching an Artifact URL/file before completing this step.',
+          reason: 'Add notes or attach an artifact.',
         };
   }
 
@@ -481,7 +480,7 @@ export function validateStepForCompletion(
 
   return {
     valid: false,
-    reason: `Full SE Standard Mode requires either attaching a deliverable artifact or completing: ${missingLabels.join(', ')}.`,
+    reason: `Attach an artifact or complete: ${missingLabels.join(', ')}.`,
   };
 }
 

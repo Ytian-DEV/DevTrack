@@ -25,7 +25,7 @@ const DEFAULT_CYCLES: TestExecutionCycleEntry[] = [
   {
     key: 'early_look',
     label: 'Early Look',
-    description: 'Initial pre-alpha build verification on core happy paths.',
+    description: 'Pre-alpha check on core flows.',
     status: 'not_started',
     executedDate: '',
     notes: '',
@@ -33,7 +33,7 @@ const DEFAULT_CYCLES: TestExecutionCycleEntry[] = [
   {
     key: 'first_pass',
     label: 'First Pass',
-    description: 'Full functional test sweep across all Phase 2 requirements.',
+    description: 'Full functional sweep.',
     status: 'not_started',
     executedDate: '',
     notes: '',
@@ -41,7 +41,7 @@ const DEFAULT_CYCLES: TestExecutionCycleEntry[] = [
   {
     key: 'second_pass',
     label: 'Second Pass',
-    description: 'Re-execution after initial defect triage and RPN fixes.',
+    description: 'Re-test after initial bug fixes.',
     status: 'not_started',
     executedDate: '',
     notes: '',
@@ -49,7 +49,7 @@ const DEFAULT_CYCLES: TestExecutionCycleEntry[] = [
   {
     key: 'regression',
     label: 'Regression',
-    description: 'Confirm new changes did not break existing workflows or RLS.',
+    description: 'Check existing flows after changes.',
     status: 'not_started',
     executedDate: '',
     notes: '',
@@ -57,7 +57,7 @@ const DEFAULT_CYCLES: TestExecutionCycleEntry[] = [
   {
     key: 'smoke',
     label: 'Smoke',
-    description: 'Quick post-build health check on login, dashboard, and workspace load.',
+    description: 'Quick post-build health check.',
     status: 'not_started',
     executedDate: '',
     notes: '',
@@ -65,7 +65,7 @@ const DEFAULT_CYCLES: TestExecutionCycleEntry[] = [
   {
     key: 'sanity',
     label: 'Sanity',
-    description: 'Targeted verification of a specific bug fix or patch.',
+    description: 'Focused check on a specific fix.',
     status: 'not_started',
     executedDate: '',
     notes: '',
@@ -73,7 +73,7 @@ const DEFAULT_CYCLES: TestExecutionCycleEntry[] = [
   {
     key: 'uat',
     label: 'UAT (Alpha / Beta)',
-    description: 'End-user and stakeholder acceptance sign-off on production-like data.',
+    description: 'User and stakeholder acceptance sign-off.',
     status: 'not_started',
     executedDate: '',
     notes: '',
@@ -105,15 +105,10 @@ export function TestExecutionCyclesTool({
   return (
     <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-            <RefreshCw className="size-4" />
-            Test Execution Cycles Tracker
-          </h3>
-          <p className="text-xs text-[#6B6B68]">
-            Track execution dates, pass/fail outcomes, and notes across all 7 SDLC test cycles.
-          </p>
-        </div>
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <RefreshCw className="size-4" />
+          Test Cycles
+        </h3>
         <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
           {passedCount} / {cycles.length} passed
         </span>
@@ -170,7 +165,7 @@ export function TestExecutionCyclesTool({
             <Input
               value={cycle.notes}
               onChange={(e) => updateCycle(cycle.key, { notes: e.target.value })}
-              placeholder={`Pass/fail observations or build tag for ${cycle.label}...`}
+              placeholder="Notes or build tag..."
               className="mt-2.5 h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
             />
           </div>

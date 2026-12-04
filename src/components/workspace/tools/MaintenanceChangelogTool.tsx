@@ -19,7 +19,7 @@ const DEFAULT_MAINTENANCE: MaintenancePayload = {
       id: 'rel-1',
       version: 'v1.0.0',
       releaseDate: '',
-      summary: 'Initial production launch with guided 9-phase SDLC workspace and report export.',
+      summary: 'Initial production launch.',
     },
   ],
   monitoring: {
@@ -85,22 +85,22 @@ export function MaintenanceChangelogTool({
   const monitorFields: { key: keyof MonitoringLinks; label: string; placeholder: string }[] = [
     {
       key: 'vercelUrl',
-      label: 'Vercel Deployment & Analytics',
-      placeholder: 'https://vercel.com/team/devtrack',
+      label: 'Vercel',
+      placeholder: 'https://vercel.com/...',
     },
     {
       key: 'supabaseUrl',
-      label: 'Supabase Dashboard & Logs',
+      label: 'Supabase',
       placeholder: 'https://supabase.com/dashboard/project/...',
     },
     {
       key: 'errorTrackingUrl',
-      label: 'Error Tracking (Sentry / Logflare)',
-      placeholder: 'https://sentry.io/organizations/...',
+      label: 'Error Tracking',
+      placeholder: 'https://sentry.io/...',
     },
     {
       key: 'uptimeUrl',
-      label: 'Uptime & SLA Status Page',
+      label: 'Uptime',
       placeholder: 'https://status.yourdomain.com',
     },
   ];
@@ -110,15 +110,10 @@ export function MaintenanceChangelogTool({
       {/* 1. Version Release Log */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <Tag className="size-4 text-teal-600" />
-              1. Version Release Changelog (SemVer)
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Document production releases, hotfixes, and security patches.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <Tag className="size-4 text-teal-600" />
+            1. Releases (SemVer)
+          </h3>
           <Button
             type="button"
             variant="outline"
@@ -162,7 +157,7 @@ export function MaintenanceChangelogTool({
               <Textarea
                 rows={2}
                 value={rel.summary}
-                placeholder="Added / Changed / Fixed summary notes..."
+                placeholder="Added / Changed / Fixed..."
                 onChange={(e) => updateRelease(rel.id, { summary: e.target.value })}
                 className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
               />
@@ -176,7 +171,7 @@ export function MaintenanceChangelogTool({
         <div className="mb-4 flex items-center gap-2">
           <Activity className="size-4 text-teal-600" />
           <h3 className="text-sm font-semibold text-[#1F1F1F]">
-            2. Production Monitoring &amp; Telemetry Links
+            2. Monitoring
           </h3>
         </div>
 

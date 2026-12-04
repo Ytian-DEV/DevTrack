@@ -77,7 +77,7 @@ export function PhaseSidebar({
     if (!unlocked) {
       const blockingPhase = getBlockingPhaseNumber(phaseNumber, mode, stepsByKey);
       setLockNotice(
-        `Phase ${phaseNumber} is locked in Full SE Standard Mode. Complete all steps in Phase ${blockingPhase ?? phaseNumber - 1} first.`
+        `Complete Phase ${blockingPhase ?? phaseNumber - 1} to unlock Phase ${phaseNumber}.`
       );
       return;
     }
@@ -93,7 +93,7 @@ export function PhaseSidebar({
     <aside className="flex h-full flex-col border-r border-[#E5E5E3] bg-[#F7F7F5]">
       <div className="border-b border-[#E5E5E3] px-4 py-3">
         <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6B6B68]">
-          SDLC Navigator · Phases 0–8
+          Phases 0–8
         </p>
       </div>
 
@@ -204,7 +204,7 @@ export function PhaseSidebar({
               <ShieldCheck className="size-4" />
             </span>
             <div>
-              <p className="text-xs font-semibold text-[#1F1F1F]">Quality in Mind</p>
+              <p className="text-xs font-semibold text-[#1F1F1F]">Quality Compass</p>
               <p className="text-[11px] text-[#6B6B68]">ISO 25010 &amp; Ethics</p>
             </div>
           </div>

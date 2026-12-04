@@ -33,37 +33,37 @@ const RDM_STEPS: { id: string; step: number; title: string; detail: string }[] =
     id: 'identify_stakeholders',
     step: 1,
     title: 'Identify Stakeholders',
-    detail: 'Confirm all Sponsors, Customers, End-Users, and Regulatory reviewers.',
+    detail: 'Confirm sponsors, users, and reviewers.',
   },
   {
     id: 'determine_requirements',
     step: 2,
     title: 'Determine Requirements',
-    detail: 'Elicit User, Functional, and Non-Functional requirements via surveys/interviews.',
+    detail: 'Gather UR, FR, and NFR via surveys/interviews.',
   },
   {
     id: 'check_completeness',
     step: 3,
     title: 'Check Completeness',
-    detail: 'Verify zero orphaned URs, measurable NFRs, and conflict-free acceptance rules.',
+    detail: 'Confirm linked URs and measurable NFRs.',
   },
   {
     id: 'document_requirements',
     step: 4,
     title: 'Document Requirements',
-    detail: 'Baseline structured UR → FR/NFR mapping table and supporting models.',
+    detail: 'Record UR → FR/NFR mapping and models.',
   },
   {
     id: 'review_signoff',
     step: 5,
     title: 'Review & Sign-Off',
-    detail: 'Obtain formal stakeholder approval on baseline v1.0 before Scope freeze.',
+    detail: 'Approve v1.0 baseline before locking scope.',
   },
   {
     id: 'manage_changes',
     step: 6,
     title: 'Manage Changes',
-    detail: 'Route all post-sign-off additions or edits through the Change Log below.',
+    detail: 'Log post-baseline edits below.',
   },
 ];
 
@@ -170,17 +170,12 @@ export function RdmChangeLogTool({
       {/* 1. 6-Step RDM Checklist */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <FileCheck2 className="size-4" />
-              1. Requirements Development Methodology (RDM) Checklist
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Confirm each RDM gate before freezing your Phase 2 baseline.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <FileCheck2 className="size-4" />
+            1. RDM Checklist
+          </h3>
           <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-indigo-700">
-            {data.completedSteps.length} / {RDM_STEPS.length} steps
+            {data.completedSteps.length} / {RDM_STEPS.length}
           </span>
         </div>
 
@@ -252,15 +247,10 @@ export function RdmChangeLogTool({
       {/* 2. Live Supabase Change Log */}
       <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
         <div className="mb-4 flex items-center justify-between">
-          <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <History className="size-4" />
-              2. Requirements Change Log
-            </h3>
-            <p className="text-xs text-[#6B6B68]">
-              Persisted live to Supabase <code className="font-mono">change_logs</code>.
-            </p>
-          </div>
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <History className="size-4" />
+            2. Change Log
+          </h3>
           <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 font-mono text-[11px] text-[#1F1F1F]">
             {logs.length} entries
           </span>
@@ -314,7 +304,7 @@ export function RdmChangeLogTool({
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe what changed and why it was approved..."
+                placeholder="What changed and why..."
                 className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
               />
             </div>
@@ -345,7 +335,7 @@ export function RdmChangeLogTool({
               {logs.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
-                    No change log entries yet.
+                    No changes logged.
                   </td>
                 </tr>
               ) : (

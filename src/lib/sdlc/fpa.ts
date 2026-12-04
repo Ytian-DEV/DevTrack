@@ -12,31 +12,31 @@ export const FPA_WEIGHTS: Record<
   ei: {
     label: 'External Inputs (EI)',
     shortLabel: 'EI',
-    description: 'User/API data entry screens, forms, or mutations that update internal files.',
+    description: 'Forms, endpoints, or inputs updating internal data.',
     weights: { low: 3, average: 4, high: 6 },
   },
   eo: {
     label: 'External Outputs (EO)',
     shortLabel: 'EO',
-    description: 'Calculated reports, exports, charts, or derived data sent outside.',
+    description: 'Reports, exports, or derived outputs.',
     weights: { low: 4, average: 5, high: 7 },
   },
   eq: {
     label: 'External Inquiries (EQ)',
     shortLabel: 'EQ',
-    description: 'Interactive lookups/queries displaying stored data without derived totals.',
+    description: 'Read lookups without derived totals.',
     weights: { low: 3, average: 4, high: 6 },
   },
   ilf: {
     label: 'Internal Logical Files (ILF)',
     shortLabel: 'ILF',
-    description: 'Logical data groups/tables maintained inside the application.',
+    description: 'Database tables owned by the app.',
     weights: { low: 7, average: 10, high: 15 },
   },
   eif: {
     label: 'External Interface Files (EIF)',
     shortLabel: 'EIF',
-    description: 'External databases, auth providers, or third-party read-only stores.',
+    description: 'External APIs, auth, or read-only stores.',
     weights: { low: 5, average: 7, high: 10 },
   },
 };
@@ -46,22 +46,22 @@ export const COCOMO_COEFFICIENTS: Record<
   { label: string; a: number; b: number; hint: string }
 > = {
   organic: {
-    label: 'Organic (Small/Experienced Team)',
+    label: 'Organic',
     a: 2.4,
     b: 1.05,
-    hint: 'a = 2.4, b = 1.05 — Familiar domain, agile web/SaaS apps.',
+    hint: 'a = 2.4, b = 1.05 · Small agile team',
   },
   semi_detached: {
-    label: 'Semi-Detached (Mixed Complexity)',
+    label: 'Semi-Detached',
     a: 3.0,
     b: 1.12,
-    hint: 'a = 3.0, b = 1.12 — Medium teams, mixed experience & integrations.',
+    hint: 'a = 3.0, b = 1.12 · Mixed team & integrations',
   },
   embedded: {
-    label: 'Embedded (Tight Constraints)',
+    label: 'Embedded',
     a: 3.6,
     b: 1.2,
-    hint: 'a = 3.6, b = 1.20 — Strict hardware, security, or regulatory bounds.',
+    hint: 'a = 3.6, b = 1.20 · Strict constraints',
   },
 };
 
