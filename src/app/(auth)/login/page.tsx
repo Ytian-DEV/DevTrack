@@ -1,0 +1,45 @@
+import { Suspense } from 'react';
+import { redirect } from 'next/navigation';
+import { AuthForm } from '@/components/auth/AuthForm';
+import { AuthSkeleton } from '@/components/layout/PageSkeletons';
+import { getSupabaseEnv } from '@/lib/supabase/env';
+import { createClient, getServerUser } from '@/lib/supabase/server';
+
+interface LoginPageProps {
+  searchParams: Promise<{ next?: string; error?: string }>;
+}
+
+async function LoginContent({ searchParams }: LoginPageProps) {
+  const params = await searchParams;
+  const { isConfigured } = getSupabaseEnv();
+
+  if (isConfigured) {
+    const supabase = await createClient();
+    const user = supabase ? await getServerUser(supabase) : null;
+    if (user) {
+      redirect('/dashboard');
+    }
+  }
+
+  const initialError =
+    params.error === 'auth_callback_failed'
+      ? 'OAuth sign-in failed. Try again.'
+      : undefined;
+
+  return (
+    <AuthForm
+      mode="login"
+      nextPath={params.next}
+      initialError={initialError}
+      supabaseConfigured={isConfigured}
+    />
+  );
+}
+
+export default function LoginPage({ searchParams }: LoginPageProps) {
+  return (
+    <Suspense fallback={<AuthSkeleton />}>
+      <LoginContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
