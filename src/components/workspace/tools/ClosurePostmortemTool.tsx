@@ -61,13 +61,13 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
   return (
     <div className="space-y-6">
       {/* 1. Closure Checklist */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-            <Flag className="size-4 text-rose-600" />
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <Flag className="size-4 text-[var(--status-danger)]" />
             1. Closure Checklist
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
+          <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-primary)] tabular-nums">
             {checkedCount} / {CLOSURE_ITEMS.length}
           </span>
         </div>
@@ -84,26 +84,26 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
                     ? MATTE_CHECKED_CARD
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                 ) : (
-                  <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                  <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                 )}
                 <div>
-                  <p className="text-xs font-semibold text-[#1F1F1F]">{item.label}</p>
-                  <p className="mt-0.5 text-[11px] text-[#6B6B68]">{item.detail}</p>
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">{item.label}</p>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{item.detail}</p>
                 </div>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-4 grid gap-3 border-t border-[#E5E5E3] pt-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-3 border-t border-[var(--border-default)] pt-4 sm:grid-cols-2">
           <div className="space-y-1">
-            <Label htmlFor="closure-signoff" className="text-[11px] text-[#6B6B68]">
+            <Label htmlFor="closure-signoff" className="text-[11px] text-[var(--text-secondary)]">
               Signed Off By
             </Label>
             <Input
@@ -111,11 +111,11 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
               value={data.signOffBy}
               onChange={(e) => onChange({ ...data, signOffBy: e.target.value })}
               placeholder="Client / Sponsor / Capstone Panel"
-              className="h-8 border-[#E5E5E3] text-xs"
+              className="h-8 border-[var(--border-default)] text-xs"
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="closure-date" className="text-[11px] text-[#6B6B68]">
+            <Label htmlFor="closure-date" className="text-[11px] text-[var(--text-secondary)]">
               Closure Date
             </Label>
             <Input
@@ -123,21 +123,21 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
               type="date"
               value={data.signOffDate}
               onChange={(e) => onChange({ ...data, signOffDate: e.target.value })}
-              className="h-8 border-[#E5E5E3] font-mono text-xs tabular-nums"
+              className="h-8 border-[var(--border-default)] font-mono text-xs tabular-nums"
             />
           </div>
         </div>
       </div>
 
       {/* 2. Blameless Postmortem */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
-        <h3 className="text-sm font-semibold text-[#1F1F1F]">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-4">
+        <h3 className="text-sm font-semibold text-[var(--text-primary)]">
           2. Postmortem
         </h3>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="pm-well" className="inline-block rounded bg-[#228564] px-2 py-0.5 text-xs font-medium text-white">
+            <Label htmlFor="pm-well" className="inline-block rounded-[8px] bg-[var(--status-success-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-success)]">
               What Went Well
             </Label>
             <Textarea
@@ -146,12 +146,12 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
               placeholder="What worked well..."
               value={data.wentWell}
               onChange={(e) => onChange({ ...data, wentWell: e.target.value })}
-              className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+              className="border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="pm-didnt" className="inline-block rounded bg-[#A86A24] px-2 py-0.5 text-xs font-medium text-white">
+            <Label htmlFor="pm-didnt" className="inline-block rounded-[8px] bg-[var(--status-warning-bg)] px-2 py-0.5 text-xs font-medium text-[var(--status-warning)]">
               What Didn&apos;t Go Well
             </Label>
             <Textarea
@@ -160,13 +160,13 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
               placeholder="Blockers or misses..."
               value={data.didntGoWell}
               onChange={(e) => onChange({ ...data, didntGoWell: e.target.value })}
-              className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+              className="border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="pm-takeaways" className="text-xs font-medium text-[#1F1F1F]">
+          <Label htmlFor="pm-takeaways" className="text-xs font-medium text-[var(--text-primary)]">
             Takeaways
           </Label>
           <Textarea
@@ -175,7 +175,7 @@ export function ClosurePostmortemTool({ value, onChange }: ClosurePostmortemTool
             placeholder="Changes for v2.0..."
             value={data.keyTakeaways}
             onChange={(e) => onChange({ ...data, keyTakeaways: e.target.value })}
-            className="border-[#E5E5E3] text-xs"
+            className="border-[var(--border-default)] text-xs"
           />
         </div>
       </div>

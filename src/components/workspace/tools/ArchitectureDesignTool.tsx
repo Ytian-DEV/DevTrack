@@ -92,10 +92,10 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
   return (
     <div className="space-y-6">
       {/* 1. Software Architecture */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-3 flex items-center gap-2">
-          <Boxes className="size-4 text-[#1F1F1F]" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">
+          <Boxes className="size-4 text-[var(--text-primary)]" />
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             1. Software Architecture
           </h3>
         </div>
@@ -110,13 +110,13 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
                 className={cn(
                   'flex flex-col items-start rounded-xl border p-3.5 text-left transition-all',
                   active
-                    ? 'border-[#1F1F1F] bg-[#F7F7F5] ring-1 ring-[#1F1F1F]'
-                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--bg-subtle)] ring-1 ring-[var(--accent-primary)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                 )}
               >
-                <span className="text-[10px] font-medium text-[#6B6B68]">{opt.tagline}</span>
-                <span className="mt-1 text-xs font-semibold text-[#1F1F1F]">{opt.title}</span>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B68]">
+                <span className="text-[10px] font-medium text-[var(--text-secondary)]">{opt.tagline}</span>
+                <span className="mt-1 text-xs font-semibold text-[var(--text-primary)]">{opt.title}</span>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   {opt.description}
                 </p>
               </button>
@@ -126,10 +126,10 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
       </div>
 
       {/* 2. System Architecture */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-3 flex items-center gap-2">
-          <Network className="size-4 text-[#1F1F1F]" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">
+          <Network className="size-4 text-[var(--text-primary)]" />
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             2. System Topology
           </h3>
         </div>
@@ -144,13 +144,13 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
                 className={cn(
                   'flex flex-col items-start rounded-xl border p-3.5 text-left transition-all',
                   active
-                    ? 'border-[#1F1F1F] bg-[#F7F7F5] ring-1 ring-[#1F1F1F]'
-                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--bg-subtle)] ring-1 ring-[var(--accent-primary)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                 )}
               >
-                <span className="text-[10px] font-medium text-[#6B6B68]">{opt.tagline}</span>
-                <span className="mt-1 text-xs font-semibold text-[#1F1F1F]">{opt.title}</span>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B68]">
+                <span className="text-[10px] font-medium text-[var(--text-secondary)]">{opt.tagline}</span>
+                <span className="mt-1 text-xs font-semibold text-[var(--text-primary)]">{opt.title}</span>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   {opt.description}
                 </p>
               </button>
@@ -160,9 +160,9 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
       </div>
 
       {/* 3. Architecture Decision Record (ADR) Notes */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="arch-decisions" className="text-xs font-semibold text-[#1F1F1F]">
+          <Label htmlFor="arch-decisions" className="text-xs font-semibold text-[var(--text-primary)]">
             ADR &amp; Boundaries
           </Label>
           <Textarea
@@ -171,12 +171,12 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
             placeholder="Auth boundary, API/DB split, runtime contracts..."
             value={data.decisionNotes}
             onChange={(e) => onChange({ ...data, decisionNotes: e.target.value })}
-            className="border-[#E5E5E3] text-xs"
+            className="border-[var(--border-default)] text-xs"
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="arch-tradeoffs" className="text-xs font-semibold text-[#1F1F1F]">
+          <Label htmlFor="arch-tradeoffs" className="text-xs font-semibold text-[var(--text-primary)]">
             Trade-Offs
           </Label>
           <Textarea
@@ -185,7 +185,7 @@ export function ArchitectureDesignTool({ value, onChange }: ArchitectureDesignTo
             placeholder="Latency, team size, or cost trade-offs..."
             value={data.tradeOffNotes}
             onChange={(e) => onChange({ ...data, tradeOffNotes: e.target.value })}
-            className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"
+            className="border-[var(--border-default)] bg-[var(--bg-subtle)]/40 text-xs"
           />
         </div>
       </div>

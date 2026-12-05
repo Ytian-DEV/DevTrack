@@ -357,19 +357,19 @@ export function WbsGanttTool({
         </div>
       )}
 
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <FolderTree className="size-4" />
             WBS &amp; Gantt
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
+          <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-primary)] tabular-nums">
             {tasks.length} tasks
           </span>
         </div>
 
         <Tabs defaultValue="wbs">
-          <TabsList className="bg-[#F7F7F5]">
+          <TabsList className="bg-[var(--bg-subtle)]">
             <TabsTrigger value="wbs" className="text-xs">
               WBS Table
             </TabsTrigger>
@@ -382,15 +382,15 @@ export function WbsGanttTool({
           <TabsContent value="wbs" className="mt-4 space-y-4">
             <form
               onSubmit={handleCreateTask}
-              className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+              className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/60 p-4"
             >
-              <p className="text-xs font-semibold text-[#1F1F1F]">Add Task</p>
+              <p className="text-xs font-semibold text-[var(--text-primary)]">Add Task</p>
 
               <div className="grid gap-2 sm:grid-cols-[150px_90px_130px_1fr]">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Parent Task</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Parent Task</Label>
                   <Select value={parentId} onValueChange={(v) => v && handleParentChange(v)}>
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -405,22 +405,22 @@ export function WbsGanttTool({
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">WBS Code</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">WBS Code</Label>
                   <Input
                     value={wbsCode}
                     onChange={(e) => setWbsCode(e.target.value)}
                     placeholder="1.1"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Level</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Level</Label>
                   <Select
                     value={taskLevel}
                     onValueChange={(v) => v && setTaskLevel(v as WbsTaskLevel)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -433,46 +433,46 @@ export function WbsGanttTool({
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Task / Deliverable Title</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Task / Deliverable Title</Label>
                   <Input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g., Auth & RLS setup"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   />
                 </div>
               </div>
 
               <div className="grid gap-2 sm:grid-cols-[1fr_140px_140px_90px_90px_auto]">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Assignee</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Assignee</Label>
                   <Input
                     value={assignee}
                     onChange={(e) => setAssignee(e.target.value)}
                     placeholder="Owner name"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Start Date</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Start Date</Label>
                   <Input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">End Date</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">End Date</Label>
                   <Input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Progress %</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Progress %</Label>
                   <Input
                     type="number"
                     min={0}
@@ -481,25 +481,25 @@ export function WbsGanttTool({
                     onChange={(e) =>
                       setProgressPct(Math.max(0, Math.min(100, Number(e.target.value) || 0)))
                     }
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Pts</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Pts</Label>
                   <Input
                     type="number"
                     min={0}
                     max={100}
                     value={storyPoints}
                     onChange={(e) => setStoryPoints(Math.max(0, Number(e.target.value) || 0))}
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                   />
                 </div>
                 <div className="flex items-end">
                   <Button
                     type="submit"
                     disabled={saving}
-                    className="h-8 w-full bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+                    className="h-8 w-full bg-[var(--accent-primary)] px-4 text-xs text-[var(--accent-on-primary)] hover:opacity-90"
                   >
                     {saving ? (
                       <>
@@ -518,12 +518,12 @@ export function WbsGanttTool({
 
               {requirements.length > 0 && (
                 <div className="flex items-center gap-2 pt-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Link Requirement (optional):</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Link Requirement (optional):</Label>
                   <Select
                     value={requirementId}
                     onValueChange={(v) => v && setRequirementId(v)}
                   >
-                    <SelectTrigger className="h-7 w-72 border-[#E5E5E3] bg-[#FFFFFF] text-[11px]">
+                    <SelectTrigger className="h-7 w-72 border-[var(--border-default)] bg-[var(--bg-surface)] text-[11px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -539,9 +539,9 @@ export function WbsGanttTool({
               )}
             </form>
 
-            <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+            <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
               <table className="w-full min-w-[780px] text-left text-xs">
-                <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+                <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                   <tr>
                     <th className="w-24 px-3 py-2 font-medium">Code</th>
                     <th className="px-3 py-2 font-medium">Title &amp; Level</th>
@@ -552,10 +552,10 @@ export function WbsGanttTool({
                     <th className="w-20 px-2 py-2 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E5E3]">
+                <tbody className="divide-y divide-[var(--border-default)]">
                   {sortedTasks.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                      <td colSpan={7} className="px-3 py-6 text-center text-xs text-[var(--text-secondary)]">
                         No WBS tasks yet.
                       </td>
                     </tr>
@@ -566,7 +566,7 @@ export function WbsGanttTool({
                       const pct = getEffectiveProgress(task);
 
                       return (
-                        <tr key={task.id} className="bg-[#FFFFFF]">
+                        <tr key={task.id} className="bg-[var(--bg-surface)]">
                           <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-violet-700">
                             {task.wbs_code}
                           </td>
@@ -575,50 +575,50 @@ export function WbsGanttTool({
                               <Input
                                 value={editTitle}
                                 onChange={(e) => setEditTitle(e.target.value)}
-                                className="h-7 border-[#E5E5E3] text-xs"
+                                className="h-7 border-[var(--border-default)] text-xs"
                               />
                             ) : (
                               <div
                                 className="flex items-center gap-2"
                                 style={{ paddingLeft: `${depth * 14}px` }}
                               >
-                                <span className="font-medium text-[#1F1F1F]">{task.title}</span>
-                                <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-1.5 py-0.5 font-mono text-[10px] capitalize text-[#6B6B68]">
+                                <span className="font-medium text-[var(--text-primary)]">{task.title}</span>
+                                <span className="rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] capitalize text-[var(--text-secondary)]">
                                   {task.task_level}
                                 </span>
                               </div>
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-[#6B6B68]">
+                          <td className="px-3 py-2.5 text-[var(--text-secondary)]">
                             {isEditing ? (
                               <Input
                                 value={editAssignee}
                                 onChange={(e) => setEditAssignee(e.target.value)}
-                                className="h-7 border-[#E5E5E3] text-xs"
+                                className="h-7 border-[var(--border-default)] text-xs"
                               />
                             ) : (
                               task.assignee || '—'
                             )}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68] tabular-nums">
+                          <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                             {isEditing ? (
                               <Input
                                 type="date"
                                 value={editStart}
                                 onChange={(e) => setEditStart(e.target.value)}
-                                className="h-7 border-[#E5E5E3] font-mono text-[11px] tabular-nums"
+                                className="h-7 border-[var(--border-default)] font-mono text-[11px] tabular-nums"
                               />
                             ) : (
                               task.start_date || '—'
                             )}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68] tabular-nums">
+                          <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                             {isEditing ? (
                               <Input
                                 type="date"
                                 value={editEnd}
                                 onChange={(e) => setEditEnd(e.target.value)}
-                                className="h-7 border-[#E5E5E3] font-mono text-[11px] tabular-nums"
+                                className="h-7 border-[var(--border-default)] font-mono text-[11px] tabular-nums"
                               />
                             ) : (
                               task.end_date || '—'
@@ -636,10 +636,10 @@ export function WbsGanttTool({
                                     Math.max(0, Math.min(100, Number(e.target.value) || 0))
                                   )
                                 }
-                                className="h-7 border-[#E5E5E3] text-right font-mono text-xs tabular-nums"
+                                className="h-7 border-[var(--border-default)] text-right font-mono text-xs tabular-nums"
                               />
                             ) : (
-                              <span className="font-semibold text-[#1F1F1F]">{pct}%</span>
+                              <span className="font-semibold text-[var(--text-primary)]">{pct}%</span>
                             )}
                           </td>
                           <td className="px-2 py-2.5 text-right">
@@ -664,7 +664,7 @@ export function WbsGanttTool({
                                     disabled={saving}
                                     onClick={() => setEditingId(null)}
                                     aria-label="Cancel WBS edit"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] active:bg-[#D8D8D2] disabled:opacity-50"
+                                    className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)] disabled:opacity-50"
                                   >
                                     <X className="size-3.5" />
                                   </button>
@@ -676,7 +676,7 @@ export function WbsGanttTool({
                                     disabled={task.id.startsWith('temp-')}
                                     onClick={() => startEdit(task)}
                                     aria-label="Edit WBS task"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] disabled:opacity-40"
+                                    className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:bg-[var(--border-default)] disabled:opacity-40"
                                   >
                                     <Pencil className="size-3.5" />
                                   </button>
@@ -688,7 +688,7 @@ export function WbsGanttTool({
                                     className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                                   >
                                     {deletingId === task.id ? (
-                                      <Loader2 className="size-3.5 animate-spin text-red-600" />
+                                      <Loader2 className="size-3.5 animate-spin text-[var(--status-danger)]" />
                                     ) : (
                                       <Trash2 className="size-3.5" />
                                     )}
@@ -709,26 +709,26 @@ export function WbsGanttTool({
           {/* TAB 2: Visual Gantt Chart */}
           <TabsContent value="gantt" className="mt-4">
             {ganttData.dated.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#E5E5E3] bg-[#F7F7F5]/60 p-8 text-center">
-                <CalendarRange className="mx-auto size-6 text-[#6B6B68]" />
-                <p className="mt-2 text-xs font-medium text-[#1F1F1F]">
+              <div className="rounded-xl border border-dashed border-[var(--border-default)] bg-[var(--bg-subtle)]/60 p-8 text-center">
+                <CalendarRange className="mx-auto size-6 text-[var(--text-secondary)]" />
+                <p className="mt-2 text-xs font-medium text-[var(--text-primary)]">
                   No scheduled tasks yet
                 </p>
-                <p className="mt-1 text-xs text-[#6B6B68]">
+                <p className="mt-1 text-xs text-[var(--text-secondary)]">
                   Add start and end dates to view the Gantt chart.
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-xl border border-[#E5E5E3] bg-[#FFFFFF]">
+              <div className="overflow-x-auto rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)]">
                 <div className="min-w-[680px]">
                   {/* Timeline Header */}
-                  <div className="grid grid-cols-[240px_1fr] border-b border-[#E5E5E3] bg-[#F7F7F5] text-[11px] font-medium text-[#6B6B68]">
-                    <div className="border-r border-[#E5E5E3] px-3 py-2">WBS Work Package</div>
+                  <div className="grid grid-cols-[240px_1fr] border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[11px] font-medium text-[var(--text-secondary)]">
+                    <div className="border-r border-[var(--border-default)] px-3 py-2">WBS Work Package</div>
                     <div className="relative h-8 px-3">
                       {ganttData.ticks.map((tick, idx) => (
                         <span
                           key={`${tick.label}-${idx}`}
-                          className="absolute top-2 -translate-x-1/2 font-mono text-[10px] text-[#6B6B68] tabular-nums"
+                          className="absolute top-2 -translate-x-1/2 font-mono text-[10px] text-[var(--text-secondary)] tabular-nums"
                           style={{
                             left: `${Math.min(94, Math.max(6, tick.leftPct))}%`,
                           }}
@@ -740,7 +740,7 @@ export function WbsGanttTool({
                   </div>
 
                   {/* Gantt Bars */}
-                  <div className="divide-y divide-[#E5E5E3]">
+                  <div className="divide-y divide-[var(--border-default)]">
                     {ganttData.dated.map((task) => {
                       const dayMs = 86_400_000;
                       const startMs = new Date(`${task.start_date}T00:00:00Z`).getTime();
@@ -756,13 +756,13 @@ export function WbsGanttTool({
                       return (
                         <div
                           key={task.id}
-                          className="grid grid-cols-[240px_1fr] items-center text-xs hover:bg-[#F7F7F5]/40"
+                          className="grid grid-cols-[240px_1fr] items-center text-xs hover:bg-[var(--bg-subtle)]/40"
                         >
-                          <div className="truncate border-r border-[#E5E5E3] px-3 py-2.5">
+                          <div className="truncate border-r border-[var(--border-default)] px-3 py-2.5">
                             <span className="mr-1.5 font-mono text-[10px] font-semibold text-violet-700">
                               {task.wbs_code}
                             </span>
-                            <span className="font-medium text-[#1F1F1F]">{task.title}</span>
+                            <span className="font-medium text-[var(--text-primary)]">{task.title}</span>
                           </div>
 
                           <div className="relative h-10 px-2">
@@ -772,15 +772,15 @@ export function WbsGanttTool({
                                 className="absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5"
                                 style={{ left: `${Math.min(96, Math.max(4, leftPct))}%` }}
                               >
-                                <span className="size-3.5 rotate-45 rounded-[2px] border border-[#7A5AC8] bg-[#7A5AC8]" />
-                                <span className="text-[10px] font-medium text-[#6B6B68] tabular-nums">
+                                <span className="size-3.5 rotate-45 rounded-[2px] border border-[var(--accent-primary)] bg-[var(--accent-primary)]" />
+                                <span className="text-[10px] font-medium text-[var(--text-secondary)] tabular-nums">
                                   {pct}%
                                 </span>
                               </div>
                             ) : (
                               <div
                                 title={`${task.wbs_code} ${task.title}: ${task.start_date} → ${task.end_date} (${pct}%)`}
-                                className="absolute top-1/2 h-5 -translate-y-1/2 overflow-hidden rounded-md border border-[#D4D4D0] bg-[#EFEFEC]"
+                                className="absolute top-1/2 h-5 -translate-y-1/2 overflow-hidden rounded-md border border-[var(--border-default)] bg-[var(--bg-subtle)]"
                                 style={{
                                   left: `${leftPct}%`,
                                   width: `${Math.min(100 - leftPct, widthPct)}%`,
@@ -789,14 +789,14 @@ export function WbsGanttTool({
                                 <div
                                   className={cn(
                                     'h-full transition-all',
-                                    pct >= 100 ? 'bg-[#228564]' : 'bg-[#7A5AC8]'
+                                    pct >= 100 ? 'bg-[var(--status-success)]' : 'bg-[var(--accent-primary)]'
                                   )}
                                   style={{ width: `${pct}%` }}
                                 />
                                 <span
                                   className={cn(
                                     'absolute inset-0 flex items-center justify-end px-1.5 text-[10px] font-semibold tabular-nums',
-                                    pct >= 60 ? 'text-white' : 'text-[#1F1F1F]'
+                                    pct >= 60 ? 'text-[var(--accent-on-primary)]' : 'text-[var(--text-primary)]'
                                   )}
                                 >
                                   {pct}%

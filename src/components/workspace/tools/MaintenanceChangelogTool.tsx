@@ -108,9 +108,9 @@ export function MaintenanceChangelogTool({
   return (
     <div className="space-y-6">
       {/* 1. Version Release Log */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Tag className="size-4 text-teal-600" />
             1. Releases (SemVer)
           </h3>
@@ -119,7 +119,7 @@ export function MaintenanceChangelogTool({
             variant="outline"
             size="sm"
             onClick={addRelease}
-            className="h-8 border-[#E5E5E3] text-xs"
+            className="h-8 border-[var(--border-default)] text-xs"
           >
             <Plus className="size-3.5" />
             Add Release
@@ -130,26 +130,26 @@ export function MaintenanceChangelogTool({
           {data.releases.map((rel) => (
             <div
               key={rel.id}
-              className="rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/50 p-3.5 space-y-2"
+              className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/50 p-3.5 space-y-2"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <Input
                   value={rel.version}
                   placeholder="v1.0.0"
                   onChange={(e) => updateRelease(rel.id, { version: e.target.value })}
-                  className="h-8 w-28 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs font-semibold"
+                  className="h-8 w-28 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs font-semibold"
                 />
                 <Input
                   type="date"
                   value={rel.releaseDate}
                   onChange={(e) => updateRelease(rel.id, { releaseDate: e.target.value })}
-                  className="h-8 w-40 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs tabular-nums"
+                  className="h-8 w-40 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs tabular-nums"
                 />
                 <button
                   type="button"
                   onClick={() => removeRelease(rel.id)}
                   aria-label="Remove release"
-                  className="ml-auto rounded p-1 text-[#9B9B96] hover:bg-[#FFFFFF] hover:text-red-600"
+                  className="ml-auto rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--status-danger)]"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -159,7 +159,7 @@ export function MaintenanceChangelogTool({
                 value={rel.summary}
                 placeholder="Added / Changed / Fixed..."
                 onChange={(e) => updateRelease(rel.id, { summary: e.target.value })}
-                className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                className="border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
               />
             </div>
           ))}
@@ -167,10 +167,10 @@ export function MaintenanceChangelogTool({
       </div>
 
       {/* 2. Production Monitoring Links */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex items-center gap-2">
           <Activity className="size-4 text-teal-600" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             2. Monitoring
           </h3>
         </div>
@@ -180,21 +180,21 @@ export function MaintenanceChangelogTool({
             const url = data.monitoring[field.key];
             return (
               <div key={field.key} className="space-y-1">
-                <Label className="text-xs font-medium text-[#1F1F1F]">{field.label}</Label>
+                <Label className="text-xs font-medium text-[var(--text-primary)]">{field.label}</Label>
                 <div className="flex items-center gap-2">
                   <Input
                     type="url"
                     value={url}
                     placeholder={field.placeholder}
                     onChange={(e) => updateMonitoring(field.key, e.target.value)}
-                    className="h-8 flex-1 border-[#E5E5E3] font-mono text-xs"
+                    className="h-8 flex-1 border-[var(--border-default)] font-mono text-xs"
                   />
                   {url && (
                     <a
                       href={url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 text-xs font-medium text-[#1F1F1F] hover:bg-[#EFEFEC]"
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                     >
                       Open
                       <ExternalLink className="size-3" />

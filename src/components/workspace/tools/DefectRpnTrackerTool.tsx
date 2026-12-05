@@ -280,9 +280,9 @@ export function DefectRpnTrackerTool({
       )}
 
       {/* Pareto / Severity Distribution Chart */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <BarChart3 className="size-4" />
             Defect Severity (Pareto)
           </h3>
@@ -302,42 +302,42 @@ export function DefectRpnTrackerTool({
               data={paretoData}
               margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E3" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
               <XAxis
                 dataKey="tier"
-                tick={{ fontSize: 11, fill: '#6B6B68' }}
-                axisLine={{ stroke: '#E5E5E3' }}
+                tick={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+                axisLine={{ stroke: 'var(--border-default)' }}
               />
               <YAxis
                 yAxisId="left"
                 allowDecimals={false}
-                tick={{ fontSize: 11, fill: '#6B6B68' }}
-                axisLine={{ stroke: '#E5E5E3' }}
+                tick={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+                axisLine={{ stroke: 'var(--border-default)' }}
               />
               <YAxis
                 yAxisId="right"
                 orientation="right"
                 domain={[0, 100]}
-                tick={{ fontSize: 11, fill: '#6B6B68' }}
-                axisLine={{ stroke: '#E5E5E3' }}
+                tick={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+                axisLine={{ stroke: 'var(--border-default)' }}
                 tickFormatter={(v: number) => `${v}%`}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#FFFFFF',
-                  borderColor: '#E5E5E3',
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-default)',
                   borderRadius: '8px',
                   fontSize: '12px',
                 }}
               />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
-              <Bar yAxisId="left" dataKey="open" name="Open" stackId="a" fill="#DC2626" />
+              <Bar yAxisId="left" dataKey="open" name="Open" stackId="a" fill="var(--status-danger)" />
               <Bar
                 yAxisId="left"
                 dataKey="resolved"
                 name="Resolved"
                 stackId="a"
-                fill="#10B981"
+                fill="var(--status-success)"
                 radius={[4, 4, 0, 0]}
               />
               <Line
@@ -345,7 +345,7 @@ export function DefectRpnTrackerTool({
                 type="monotone"
                 dataKey="cumulativePct"
                 name="Cumulative %"
-                stroke="#1F1F1F"
+                stroke="var(--text-primary)"
                 strokeWidth={2}
                 dot={{ r: 3 }}
               />
@@ -355,14 +355,14 @@ export function DefectRpnTrackerTool({
       </div>
 
       {/* Defect Logger Form & Sorted RPN Table */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
               <Bug className="size-4" />
               Defect Register
             </h3>
-            <p className="text-xs text-[#6B6B68]">
+            <p className="text-xs text-[var(--text-secondary)]">
               <code className="font-mono">RPN = S × L × R (1–10)</code>
             </p>
           </div>
@@ -378,13 +378,13 @@ export function DefectRpnTrackerTool({
               'inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
               defectMeta?.zeroDefectsConfirmed
                 ? MATTE_BADGE.emerald
-                : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#1F1F1F]'
+                : 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
             )}
           >
             {defectMeta?.zeroDefectsConfirmed ? (
-              <CheckSquare className="size-3.5 text-white" />
+              <CheckSquare className="size-3.5 text-[var(--status-success)]" />
             ) : (
-              <Square className="size-3.5 text-[#9B9B96]" />
+              <Square className="size-3.5 text-[var(--text-secondary)]" />
             )}
             Zero Open Defects Sign-Off
           </button>
@@ -392,38 +392,38 @@ export function DefectRpnTrackerTool({
 
         <form
           onSubmit={handleLogDefect}
-          className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+          className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/60 p-4"
         >
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[#1F1F1F]">Log Defect</p>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F1F1F] tabular-nums">
+            <p className="text-xs font-semibold text-[var(--text-primary)]">Log Defect</p>
+            <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] tabular-nums">
               Preview RPN: {previewRpn}
             </span>
           </div>
 
           <div className="grid gap-2 sm:grid-cols-[110px_1fr_200px_130px]">
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Bug Code</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Bug Code</Label>
               <Input
                 value={defectCode}
                 onChange={(e) => setDefectCode(e.target.value)}
                 placeholder="BUG-001"
-                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Defect Title</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Defect Title</Label>
               <Input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Strict gating skips empty checklist check"
-                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Linked Test Case</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Linked Test Case</Label>
               <Select value={testCaseId} onValueChange={(v) => v && setTestCaseId(v)}>
-                <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -437,12 +437,12 @@ export function DefectRpnTrackerTool({
               </Select>
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Status</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Status</Label>
               <Select
                 value={status}
                 onValueChange={(v) => v && setStatus(v as DefectStatus)}
               >
-                <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -458,17 +458,17 @@ export function DefectRpnTrackerTool({
 
           <div className="grid gap-2 sm:grid-cols-[1fr_110px_110px_110px_auto]">
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Steps to Reproduce</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Steps to Reproduce</Label>
               <Textarea
                 rows={2}
                 value={stepsToReproduce}
                 onChange={(e) => setStepsToReproduce(e.target.value)}
                 placeholder="1. Navigate to... 2. Click... 3. Observe..."
-                className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                className="border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Severity (1–10)</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Severity (1–10)</Label>
               <Input
                 type="number"
                 min={1}
@@ -477,11 +477,11 @@ export function DefectRpnTrackerTool({
                 onChange={(e) =>
                   setSeverity(Math.max(1, Math.min(10, Number(e.target.value) || 1)))
                 }
-                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Likelihood (1–10)</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Likelihood (1–10)</Label>
               <Input
                 type="number"
                 min={1}
@@ -490,11 +490,11 @@ export function DefectRpnTrackerTool({
                 onChange={(e) =>
                   setLikelihood(Math.max(1, Math.min(10, Number(e.target.value) || 1)))
                 }
-                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Repeat (1–10)</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Repeat (1–10)</Label>
               <Input
                 type="number"
                 min={1}
@@ -503,14 +503,14 @@ export function DefectRpnTrackerTool({
                 onChange={(e) =>
                   setRepeatability(Math.max(1, Math.min(10, Number(e.target.value) || 1)))
                 }
-                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
               />
             </div>
             <div className="flex items-end">
               <Button
                 type="submit"
                 disabled={saving}
-                className="h-8 w-full bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+                className="h-8 w-full bg-[var(--accent-primary)] px-4 text-xs text-[var(--accent-on-primary)] hover:opacity-90"
               >
                 {saving ? (
                   <>
@@ -528,9 +528,9 @@ export function DefectRpnTrackerTool({
           </div>
         </form>
 
-        <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+        <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
           <table className="w-full min-w-[760px] text-left text-xs">
-            <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+            <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
               <tr>
                 <th className="w-24 px-3 py-2 font-medium">Bug ID</th>
                 <th className="px-3 py-2 font-medium">Title &amp; Reproduction Steps</th>
@@ -541,10 +541,10 @@ export function DefectRpnTrackerTool({
                 <th className="w-10 px-2 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E3]">
+            <tbody className="divide-y divide-[var(--border-default)]">
               {sortedDefects.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                  <td colSpan={7} className="px-3 py-6 text-center text-xs text-[var(--text-secondary)]">
                     No defects logged.
                   </td>
                 </tr>
@@ -554,22 +554,22 @@ export function DefectRpnTrackerTool({
                   const linkedTc = bug.test_case_id ? tcById[bug.test_case_id] : undefined;
 
                   return (
-                    <tr key={bug.id} className="bg-[#FFFFFF] align-top">
-                      <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-red-700">
+                    <tr key={bug.id} className="bg-[var(--bg-surface)] align-top">
+                      <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--status-danger)]">
                         {bug.defect_code}
                       </td>
                       <td className="px-3 py-2.5">
-                        <p className="font-medium text-[#1F1F1F]">{bug.title}</p>
+                        <p className="font-medium text-[var(--text-primary)]">{bug.title}</p>
                         {bug.description && (
-                          <p className="mt-0.5 text-[11px] whitespace-pre-line text-[#6B6B68]">
+                          <p className="mt-0.5 text-[11px] whitespace-pre-line text-[var(--text-secondary)]">
                             {bug.description}
                           </p>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68]">
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
                         {linkedTc?.test_code ?? '—'}
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[11px] text-[#6B6B68] tabular-nums">
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
                         {bug.severity} × {bug.likelihood} × {bug.repeatability}
                       </td>
                       <td className="px-3 py-2.5">
@@ -587,7 +587,7 @@ export function DefectRpnTrackerTool({
                           value={bug.status}
                           onValueChange={(v) => v && updateDefectStatus(bug, v as DefectStatus)}
                         >
-                          <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                          <SelectTrigger className="h-7 w-full border-[var(--border-default)] text-[11px]">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -608,7 +608,7 @@ export function DefectRpnTrackerTool({
                           className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                         >
                           {deletingId === bug.id ? (
-                            <Loader2 className="size-3.5 animate-spin text-red-600" />
+                            <Loader2 className="size-3.5 animate-spin text-[var(--status-danger)]" />
                           ) : (
                             <Trash2 className="size-3.5" />
                           )}

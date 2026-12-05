@@ -216,13 +216,13 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
   return (
     <div className="space-y-6">
       {/* 1. 7-Point STEEPLE Analysis */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Globe2 className="size-4" />
             1. STEEPLE Analysis
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
+          <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-primary)] tabular-nums">
             {riskCount} Risk
           </span>
         </div>
@@ -233,14 +233,14 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
             return (
               <div
                 key={dim.key}
-                className="rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/50 p-3.5"
+                className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/50 p-3.5"
               >
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="flex size-5 items-center justify-center rounded border border-[#E5E5E3] bg-[#FFFFFF] font-mono text-[10px] font-semibold text-[#1F1F1F]">
+                    <span className="flex size-5 items-center justify-center rounded border border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-[10px] font-semibold text-[var(--text-primary)]">
                       {dim.code}
                     </span>
-                    <span className="text-xs font-semibold text-[#1F1F1F]">{dim.label}</span>
+                    <span className="text-xs font-semibold text-[var(--text-primary)]">{dim.label}</span>
                   </div>
 
                   <div className="flex items-center gap-1">
@@ -255,7 +255,7 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
                             'rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors',
                             active
                               ? opt.activeClass
-                              : 'border-[#E5E5E3] bg-[#FFFFFF] text-[#6B6B68] hover:text-[#1F1F1F]'
+                              : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                           )}
                         >
                           {opt.label}
@@ -270,7 +270,7 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
                   placeholder={dim.prompt}
                   value={entry.notes}
                   onChange={(e) => updateSteeple(dim.key, { notes: e.target.value })}
-                  className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                  className="border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                 />
               </div>
             );
@@ -279,9 +279,9 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
       </div>
 
       {/* 2. 6-Area Feasibility Checklist */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <ShieldAlert className="size-4" />
             2. Feasibility (6 Areas)
           </h3>
@@ -296,12 +296,12 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
             return (
               <div
                 key={area.key}
-                className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-3.5"
+                className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-3.5"
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs font-semibold text-[#1F1F1F]">{area.label}</p>
-                    <p className="text-[11px] text-[#6B6B68]">{area.description}</p>
+                    <p className="text-xs font-semibold text-[var(--text-primary)]">{area.label}</p>
+                    <p className="text-[11px] text-[var(--text-secondary)]">{area.description}</p>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1">
@@ -316,7 +316,7 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
                             'rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors',
                             active
                               ? opt.activeClass
-                              : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68] hover:text-[#1F1F1F]'
+                              : 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                           )}
                         >
                           {opt.label}
@@ -330,7 +330,7 @@ export function SteepleFeasibilityTool({ value, onChange }: SteepleFeasibilityTo
                   value={entry.notes}
                   onChange={(e) => updateFeasibility(area.key, { notes: e.target.value })}
                   placeholder="Notes..."
-                  className="mt-2.5 h-8 border-[#E5E5E3] bg-[#F7F7F5]/50 text-xs"
+                  className="mt-2.5 h-8 border-[var(--border-default)] bg-[var(--bg-subtle)]/50 text-xs"
                 />
               </div>
             );

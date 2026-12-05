@@ -9,38 +9,43 @@ import {
   ChevronDown,
   Download,
   FileDown,
+  Layers,
   Lock,
-  Menu,
   Printer,
-  Sparkles,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { LinkPendingIcon } from '@/components/ui/link-pending';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { LinkPendingIcon } from '@/components/ui/link-pending';
 import type { ProjectProgressSummary } from '@/lib/sdlc/gating';
 import { getLifecycleLabel, getPhaseByNumber } from '@/lib/sdlc/phases';
 import { cn } from '@/lib/utils';
-import { MATTE_BADGE } from '@/lib/ui/tones';
 import type { Project } from '@/types/database';
 
 interface TopProgressBarProps {
   project: Project;
   progress: ProjectProgressSummary;
+  compassChecked: number;
+  compassTotal: number;
   onJumpToNextStep: () => void;
-  onToggleMobileSidebar: () => void;
+  onScrollToPhases: () => void;
+  onOpenCompass: () => void;
   onExportMarkdown: () => void;
 }
 
 export const TopProgressBar = memo(function TopProgressBar({
   project,
   progress,
+  compassChecked,
+  compassTotal,
   onJumpToNextStep,
-  onToggleMobileSidebar,
+  onScrollToPhases,
+  onOpenCompass,
   onExportMarkdown,
 }: TopProgressBarProps) {
   const [exported, setExported] = useState(false);
@@ -62,159 +67,147 @@ export const TopProgressBar = memo(function TopProgressBar({
     .join('');
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E4E4DF] bg-[#FFFFFF]/95 shadow-[0_1px_2px_rgba(31,31,31,0.04)] backdrop-blur-xs">
-      <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            onClick={onToggleMobileSidebar}
-            className="lg:hidden"
-            aria-label="Toggle phase sidebar"
-          >
-            <Menu className="size-4" />
-          </Button>
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <Link
+          href="/dashboard"
+          className={cn(
+            buttonVariants({ variant: 'secondary', size: 'lg' }),
+            'h-[40px] px-[16px]'
+          )}
+        >
+          <LinkPendingIcon spinnerClassName="size-3.5">
+            <ArrowLeft className="size-3.5" />
+          </LinkPendingIcon>
+          Projects
+        </Link>
 
-          <Link
-            href="/dashboard"
-            className="hidden items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#52524E] transition-colors hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] sm:inline-flex"
-          >
-            <LinkPendingIcon spinnerClassName="size-3.5">
-              <ArrowLeft className="size-3.5" />
-            </LinkPendingIcon>
-            Projects
-          </Link>
-
-          <span className="hidden h-4 w-px bg-[#E5E5E3] sm:inline-block" />
-
-          <div className="flex min-w-0 items-center gap-2.5">
-            {project.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={project.logo_url}
-                alt={`${project.name} logo`}
-                className="size-7 shrink-0 rounded-md border border-[#E5E5E3] bg-[#F7F7F5] object-cover"
-              />
-            ) : (
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-md border border-[#E5E5E3] bg-[#F7F7F5] text-[11px] font-semibold text-[#1F1F1F]">
-                {initials || 'DT'}
-              </div>
-            )}
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="truncate text-sm font-semibold text-[#1F1F1F]">
-                  {project.name}
-                </h1>
-                <span
-                  className={cn(
-                    'hidden items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium sm:inline-flex',
-                    project.mode === 'full_se'
-                      ? MATTE_BADGE.indigo
-                      : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#1F1F1F]'
-                  )}
-                >
-                  {project.mode === 'full_se' ? (
-                    <Lock className="size-2.5" />
-                  ) : (
-                    <Sparkles className="size-2.5" />
-                  )}
-                  {project.mode === 'full_se' ? 'Full SE' : 'Solo'}
-                </span>
-                <span className="hidden rounded-full border border-[#E5E5E3] bg-[#FFFFFF] px-2 py-0.5 text-[10px] text-[#6B6B68] md:inline-block">
-                  {getLifecycleLabel(project.lifecycle_model)}
-                </span>
-              </div>
+        <div className="flex min-w-0 items-center gap-2.5">
+          {project.logo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={project.logo_url}
+              alt={`${project.name} logo`}
+              className="size-9 shrink-0 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] object-cover"
+            />
+          ) : (
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[12px] font-semibold text-[var(--text-primary)]">
+              {initials || 'DT'}
             </div>
+          )}
+
+          <div className="min-w-0">
+            <h1 className="truncate text-[15px] leading-[20px] font-semibold text-[var(--text-primary)]">
+              {project.name}
+            </h1>
+            <p className="flex items-center gap-1 text-[12px] leading-[16px] text-[var(--text-secondary)]">
+              {project.mode === 'full_se' && <Lock className="size-3" />}
+              <span>{project.mode === 'full_se' ? 'Full SE' : 'Solo'}</span>
+              <span>·</span>
+              <span>{getLifecycleLabel(project.lifecycle_model)}</span>
+            </p>
           </div>
         </div>
+      </div>
 
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="hidden items-center gap-3 md:flex">
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
-                activePhase.badgeBg,
-                activePhase.badgeText,
-                activePhase.badgeBorder
-              )}
-            >
-              <span className="font-mono text-[10px] font-semibold">{activePhase.code}</span>
-              <span>{activePhase.shortTitle}</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="hidden items-center gap-2 xl:flex">
+          <div className="inline-flex h-[32px] items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-[12px] text-[12px]">
+            <span className="font-medium text-[var(--text-secondary)]">Project progress</span>
+            <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+              {progress.completedCount}/{progress.totalCount} steps · {progress.percentage}%
             </span>
-
-            <div className="flex items-center gap-2">
-              <div className="h-1.5 w-28 overflow-hidden rounded-full bg-[#EAEAE5]">
-                <div
-                  className={cn(
-                    'h-full rounded-full transition-all',
-                    progress.percentage === 100 ? 'bg-[#228564]' : 'bg-[#3574C8]'
-                  )}
-                  style={{ width: `${progress.percentage}%` }}
-                />
-              </div>
-              <span className="text-xs font-semibold text-[#1F1F1F] tabular-nums">
-                {progress.percentage}%
-              </span>
-              <span className="text-[11px] text-[#6B6B68] tabular-nums">
-                ({progress.completedCount}/{progress.totalCount})
-              </span>
-            </div>
           </div>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-label="Export Report"
-                  className="h-8 text-xs"
-                />
-              }
-            >
-              {exported ? (
-                <Check className="size-3.5 text-[#228564]" />
-              ) : (
-                <FileDown className="size-3.5" />
-              )}
-              <span className="hidden sm:inline">{exported ? 'Exported' : 'Export'}</span>
-              <ChevronDown className="size-3 opacity-70" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52 bg-[#FFFFFF]">
-              <DropdownMenuItem
-                onClick={handleExport}
-                className="cursor-pointer text-xs"
-              >
-                <Download className="size-3.5" />
-                Markdown (.md)
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() =>
-                  window.open(`/projects/${project.id}/report?autoprint=1`, '_blank', 'noopener,noreferrer')
-                }
-                className="cursor-pointer text-xs"
-              >
-                <Printer className="size-3.5" />
-                Print / PDF
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button
+          <button
             type="button"
-            variant="default"
-            size="sm"
-            onClick={onJumpToNextStep}
-            aria-label={`Next (${progress.percentage}% complete)`}
-            className="h-8 shrink-0 bg-[#3574C8] text-xs text-white shadow-2xs hover:bg-[#2B62AE] active:bg-[#245396]"
+            onClick={onScrollToPhases}
+            className="inline-flex h-[32px] items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-[12px] text-[12px] transition-colors hover:bg-[var(--border-default)]"
           >
-            <span>Next</span>
-            <ArrowRight className="size-3.5" />
-          </Button>
+            <span className="font-mono font-medium text-[var(--text-secondary)]">
+              {activePhase.code}
+            </span>
+            <span className="font-semibold text-[var(--text-primary)]">
+              {activePhase.shortTitle}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenCompass}
+            className="inline-flex h-[32px] items-center gap-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-[12px] text-[12px] transition-colors hover:bg-[var(--border-default)]"
+          >
+            <span className="font-medium text-[var(--text-secondary)]">Quality Compass</span>
+            <span className="font-semibold text-[var(--text-primary)] tabular-nums">
+              {compassChecked}/{compassTotal}
+            </span>
+          </button>
         </div>
+
+        <button
+          type="button"
+          onClick={onScrollToPhases}
+          aria-label="Jump to phases"
+          className="inline-flex h-[40px] items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-[12px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] md:hidden"
+        >
+          <Layers className="size-3.5" />
+          Phases
+        </button>
+
+        <ThemeToggle variant="button" className="md:hidden" />
+
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                aria-label="Export Report"
+                className="h-[40px] px-[16px]"
+              />
+            }
+          >
+            {exported ? (
+              <Check className="size-3.5 text-[var(--status-success)]" />
+            ) : (
+              <FileDown className="size-3.5" />
+            )}
+            <span>{exported ? 'Exported' : 'Export'}</span>
+            <ChevronDown className="size-3.5 opacity-70" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuItem onClick={handleExport} className="cursor-pointer text-xs">
+              <Download className="size-3.5" />
+              Markdown (.md)
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() =>
+                window.open(
+                  `/projects/${project.id}/report?autoprint=1`,
+                  '_blank',
+                  'noopener,noreferrer'
+                )
+              }
+              className="cursor-pointer text-xs"
+            >
+              <Printer className="size-3.5" />
+              Print / PDF
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button
+          type="button"
+          variant="secondary"
+          size="lg"
+          onClick={onJumpToNextStep}
+          aria-label={`Next (${progress.percentage}% complete)`}
+          className="h-[40px] px-[16px]"
+        >
+          <span>Next</span>
+          <ArrowRight className="size-3.5" />
+        </Button>
       </div>
     </header>
   );

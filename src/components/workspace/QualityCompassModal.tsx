@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckSquare, ShieldCheck, Square } from 'lucide-react';
+import { CheckSquare, Square } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -14,8 +14,6 @@ import {
   QUALITY_ETHICS_CHECKS,
   QUALITY_ISO_ATTRIBUTES,
 } from '@/lib/sdlc/phases';
-import { cn } from '@/lib/utils';
-import { MATTE_CHECKED_CARD } from '@/lib/ui/tones';
 import type { QualityCompassState } from '@/types/database';
 
 interface QualityCompassModalProps {
@@ -63,28 +61,23 @@ export function QualityCompassModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto border-[#E5E5E3] bg-[#FFFFFF] p-6 sm:max-w-2xl">
+      <DialogContent className="max-h-[85vh] overflow-y-auto p-[24px] sm:max-w-[680px]">
         <DialogHeader>
-          <div className="flex items-center justify-between gap-2 pr-6">
-            <div className="flex items-center gap-2">
-              <span className="flex size-8 items-center justify-center rounded-lg bg-[#228564] text-white">
-                <ShieldCheck className="size-4" />
-              </span>
-              <DialogTitle className="text-base font-semibold text-[#1F1F1F]">
-                Quality Compass
-              </DialogTitle>
-            </div>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-xs font-medium text-[#1F1F1F] tabular-nums">
-              {checkedItems}/{totalItems}
+          <div className="flex flex-wrap items-center justify-between gap-2 pr-10">
+            <DialogTitle className="text-[28px] leading-[36px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+              Quality Compass
+            </DialogTitle>
+            <span className="inline-flex h-[32px] items-center rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-[12px] text-[12px] font-medium text-[var(--text-primary)] tabular-nums">
+              {checkedItems} of {totalItems} checks
             </span>
           </div>
-          <DialogDescription className="text-xs text-[#6B6B68]">
+          <DialogDescription className="text-[13px] text-[var(--text-secondary)]">
             ISO 25010 &amp; Ethics checklist.
           </DialogDescription>
         </DialogHeader>
 
         <Tabs defaultValue="iso" className="mt-2">
-          <TabsList className="grid w-full grid-cols-2 bg-[#F7F7F5]">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="iso" className="text-xs tabular-nums">
               ISO/IEC 25010:2023 ({QUALITY_ISO_ATTRIBUTES.filter((i) => isoMap[i.id]).length}/
               {QUALITY_ISO_ATTRIBUTES.length})
@@ -95,7 +88,7 @@ export function QualityCompassModal({
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="iso" className="mt-3 space-y-2">
+          <TabsContent value="iso" className="mt-3 divide-y divide-[var(--border-default)]">
             {QUALITY_ISO_ATTRIBUTES.map((item) => {
               const checked = Boolean(isoMap[item.id]);
               return (
@@ -103,28 +96,27 @@ export function QualityCompassModal({
                   key={item.id}
                   type="button"
                   onClick={() => toggleIso(item.id)}
-                  className={cn(
-                    'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors',
-                    checked
-                      ? MATTE_CHECKED_CARD
-                      : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
-                  )}
+                  className="flex w-full items-start gap-3 px-2 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]/60"
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                   ) : (
-                    <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                    <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                   )}
                   <div>
-                    <p className="text-xs font-semibold text-[#1F1F1F]">{item.label}</p>
-                    <p className="mt-0.5 text-xs text-[#6B6B68]">{item.description}</p>
+                    <p className="text-[13px] font-semibold text-[var(--text-primary)]">
+                      {item.label}
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+                      {item.description}
+                    </p>
                   </div>
                 </button>
               );
             })}
           </TabsContent>
 
-          <TabsContent value="ethics" className="mt-3 space-y-2">
+          <TabsContent value="ethics" className="mt-3 divide-y divide-[var(--border-default)]">
             {QUALITY_ETHICS_CHECKS.map((item) => {
               const checked = Boolean(ethicsMap[item.id]);
               return (
@@ -132,21 +124,20 @@ export function QualityCompassModal({
                   key={item.id}
                   type="button"
                   onClick={() => toggleEthics(item.id)}
-                  className={cn(
-                    'flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors',
-                    checked
-                      ? MATTE_CHECKED_CARD
-                      : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
-                  )}
+                  className="flex w-full items-start gap-3 px-2 py-3 text-left transition-colors hover:bg-[var(--bg-subtle)]/60"
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                   ) : (
-                    <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                    <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                   )}
                   <div>
-                    <p className="text-xs font-semibold text-[#1F1F1F]">{item.label}</p>
-                    <p className="mt-0.5 text-xs text-[#6B6B68]">{item.description}</p>
+                    <p className="text-[13px] font-semibold text-[var(--text-primary)]">
+                      {item.label}
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+                      {item.description}
+                    </p>
                   </div>
                 </button>
               );
@@ -154,10 +145,8 @@ export function QualityCompassModal({
           </TabsContent>
         </Tabs>
 
-        <div className="mt-3 space-y-1.5 border-t border-[#E5E5E3] pt-3">
-          <p className="text-xs font-medium text-[#1F1F1F]">
-            Notes
-          </p>
+        <div className="mt-2 space-y-1.5 border-t border-[var(--border-default)] pt-4">
+          <p className="text-[12px] font-medium text-[var(--text-secondary)]">Notes</p>
           <Textarea
             rows={2}
             placeholder="Security, accessibility, or privacy notes..."
@@ -169,7 +158,7 @@ export function QualityCompassModal({
                 updatedAt: new Date().toISOString(),
               })
             }
-            className="border-[#E5E5E3] text-xs"
+            className="text-xs"
           />
         </div>
       </DialogContent>

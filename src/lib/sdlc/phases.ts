@@ -122,10 +122,10 @@ export const SDLC_PHASES: PhaseDefinition[] = [
     title: 'Ideation & Branding',
     shortTitle: 'Ideation',
     description: 'Name, problem, audience, and stack.',
-    badgeBg: 'bg-[#556070]',
-    badgeText: 'text-white',
-    badgeBorder: 'border-transparent',
-    dotColor: 'bg-[#556070]',
+    badgeBg: 'bg-[var(--bg-subtle)]',
+    badgeText: 'text-[var(--text-primary)]',
+    badgeBorder: 'border-[var(--border-default)]',
+    dotColor: 'bg-[var(--text-primary)]',
     steps: [
       {
         key: 'p0_identity',
@@ -196,10 +196,10 @@ export const SDLC_PHASES: PhaseDefinition[] = [
     title: 'Initiation & Feasibility',
     shortTitle: 'Initiation',
     description: 'Driving force, SWOT, STEEPLE, feasibility, and NPV.',
-    badgeBg: 'bg-[#3574C8]',
-    badgeText: 'text-white',
-    badgeBorder: 'border-transparent',
-    dotColor: 'bg-[#3574C8]',
+    badgeBg: 'bg-[var(--bg-subtle)]',
+    badgeText: 'text-[var(--text-primary)]',
+    badgeBorder: 'border-[var(--border-default)]',
+    dotColor: 'bg-[var(--text-primary)]',
     steps: [
       {
         key: 'p1_driving_force',
@@ -259,10 +259,10 @@ export const SDLC_PHASES: PhaseDefinition[] = [
     title: 'Requirements & Analysis',
     shortTitle: 'Requirements',
     description: 'Stakeholders, UR → FR/NFR, RDM, and models.',
-    badgeBg: 'bg-[#5562CE]',
-    badgeText: 'text-white',
-    badgeBorder: 'border-transparent',
-    dotColor: 'bg-[#5562CE]',
+    badgeBg: 'bg-[var(--bg-subtle)]',
+    badgeText: 'text-[var(--text-primary)]',
+    badgeBorder: 'border-[var(--border-default)]',
+    dotColor: 'bg-[var(--text-primary)]',
     steps: [
       {
         key: 'p2_stakeholders_survey',
@@ -341,10 +341,10 @@ export const SDLC_PHASES: PhaseDefinition[] = [
     title: 'Scope & Planning',
     shortTitle: 'Planning',
     description: 'Scope, Function Points, and WBS/Gantt.',
-    badgeBg: 'bg-[#7A5AC8]',
-    badgeText: 'text-white',
-    badgeBorder: 'border-transparent',
-    dotColor: 'bg-[#7A5AC8]',
+    badgeBg: 'bg-[var(--bg-subtle)]',
+    badgeText: 'text-[var(--text-primary)]',
+    badgeBorder: 'border-[var(--border-default)]',
+    dotColor: 'bg-[var(--text-primary)]',
     steps: [
       {
         key: 'p3_scope_statement',
@@ -404,10 +404,10 @@ export const SDLC_PHASES: PhaseDefinition[] = [
     title: 'Software Design',
     shortTitle: 'Design',
     description: 'Database, architecture, UI/UX audit, and components.',
-    badgeBg: 'bg-[#1F7F91]',
-    badgeText: 'text-white',
-    badgeBorder: 'border-transparent',
-    dotColor: 'bg-[#1F7F91]',
+    badgeBg: 'bg-[var(--bg-subtle)]',
+    badgeText: 'text-[var(--text-primary)]',
+    badgeBorder: 'border-[var(--border-default)]',
+    dotColor: 'bg-[var(--text-primary)]',
     steps: [
       {
         key: 'p4_data_design',
@@ -481,10 +481,10 @@ export const SDLC_PHASES: PhaseDefinition[] = [
     title: 'Implementation',
     shortTitle: 'Build',
     description: 'Kanban board, burndown, defensive code, and CI/CD.',
-    badgeBg: 'bg-[#228564]',
-    badgeText: 'text-white',
-    badgeBorder: 'border-transparent',
-    dotColor: 'bg-[#228564]',
+    badgeBg: 'bg-[var(--bg-subtle)]',
+    badgeText: 'text-[var(--text-primary)]',
+    badgeBorder: 'border-[var(--border-default)]',
+    dotColor: 'bg-[var(--text-primary)]',
     steps: [
       {
         key: 'p5_agile_board',
@@ -526,10 +526,10 @@ export const SDLC_PHASES: PhaseDefinition[] = [
     title: 'QA & Testing',
     shortTitle: 'QA & Testing',
     description: 'Test cases, RTM, test cycles, and RPN bugs.',
-    badgeBg: 'bg-[#A86A24]',
-    badgeText: 'text-white',
-    badgeBorder: 'border-transparent',
-    dotColor: 'bg-[#A86A24]',
+    badgeBg: 'bg-[var(--bg-subtle)]',
+    badgeText: 'text-[var(--text-primary)]',
+    badgeBorder: 'border-[var(--border-default)]',
+    dotColor: 'bg-[var(--text-primary)]',
     steps: [
       {
         key: 'p6_test_plan',
@@ -589,10 +589,10 @@ export const SDLC_PHASES: PhaseDefinition[] = [
     title: 'Deployment & Closure',
     shortTitle: 'Deployment',
     description: 'Rollout plan, docs, pitch deck, and closure.',
-    badgeBg: 'bg-[#C44B65]',
-    badgeText: 'text-white',
-    badgeBorder: 'border-transparent',
-    dotColor: 'bg-[#C44B65]',
+    badgeBg: 'bg-[var(--bg-subtle)]',
+    badgeText: 'text-[var(--text-primary)]',
+    badgeBorder: 'border-[var(--border-default)]',
+    dotColor: 'bg-[var(--text-primary)]',
     steps: [
       {
         key: 'p7_rollout_docs',
@@ -649,10 +649,10 @@ export const SDLC_PHASES: PhaseDefinition[] = [
     title: 'Maintenance',
     shortTitle: 'Maintenance',
     description: 'Releases, monitoring, and v2.0 backlog.',
-    badgeBg: 'bg-[#208378]',
-    badgeText: 'text-white',
-    badgeBorder: 'border-transparent',
-    dotColor: 'bg-[#208378]',
+    badgeBg: 'bg-[var(--bg-subtle)]',
+    badgeText: 'text-[var(--text-primary)]',
+    badgeBorder: 'border-[var(--border-default)]',
+    dotColor: 'bg-[var(--text-primary)]',
     steps: [
       {
         key: 'p8_changelog_monitoring',

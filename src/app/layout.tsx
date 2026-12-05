@@ -19,6 +19,19 @@ export const metadata: Metadata = {
   description: '9-phase SDLC workspace for software projects.',
 };
 
+const THEME_INIT_SCRIPT = `
+(() => {
+  try {
+    const stored = localStorage.getItem('devtrack-theme');
+    if (stored === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  } catch {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -30,8 +43,11 @@ export default function RootLayout({
       className={`${plusJakartaSans.variable} ${spaceMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
-        className="min-h-full bg-[#FFFFFF] text-[#1F1F1F] font-sans flex flex-col"
+        className="min-h-full bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans flex flex-col"
         suppressHydrationWarning
       >
         {children}

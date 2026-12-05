@@ -3,18 +3,51 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Check, Compass, Download, Printer } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { computeProjectProgress } from '@/lib/sdlc/gating';
-import { SDLC_PHASES } from '@/lib/sdlc/phases';
+import { getLifecycleLabel, SDLC_PHASES } from '@/lib/sdlc/phases';
 import {
   downloadMarkdownReport,
   type ProjectReportBundle,
 } from '@/lib/sdlc/report-generator';
+import { cn } from '@/lib/utils';
+import type { StepStatus } from '@/types/database';
 
 interface ReportPrintViewProps {
   bundle: ProjectReportBundle;
   autoPrint?: boolean;
+}
+
+function StatusBadge({ status }: { status: StepStatus | undefined }) {
+  switch (status) {
+    case 'completed':
+      return (
+        <span className="inline-flex items-center gap-1 rounded-[12px] bg-[var(--status-success-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--status-success)]">
+          <Check className="size-3" />
+          Completed
+        </span>
+      );
+    case 'in_progress':
+      return (
+        <span className="inline-flex items-center rounded-[12px] bg-[var(--status-warning-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--status-warning)]">
+          In Progress
+        </span>
+      );
+    case 'skipped':
+      return (
+        <span className="inline-flex items-center rounded-[12px] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+          Skipped
+        </span>
+      );
+    default:
+      return (
+        <span className="inline-flex items-center rounded-[12px] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+          Not Started
+        </span>
+      );
+  }
 }
 
 export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewProps) {
@@ -26,6 +59,7 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
     setExported(true);
     setTimeout(() => setExported(false), 1500);
   }
+
   const progress = useMemo(
     () => computeProjectProgress(steps, project.mode),
     [steps, project.mode]
@@ -59,13 +93,16 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
   }, [autoPrint]);
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#1F1F1F] print:bg-white">
-      {/* Floating Print Action Bar */}
-      <div className="sticky top-0 z-30 border-b border-[#E5E5E3] bg-[#FFFFFF]/95 backdrop-blur-xs print:hidden">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] print:bg-white">
+      {/* Top Action Bar */}
+      <div className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--bg-surface)] print:hidden">
+        <div className="mx-auto flex h-[64px] max-w-[960px] items-center justify-between px-4 sm:px-6">
           <Link
             href={`/projects/${project.id}`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6B68] hover:text-[#1F1F1F]"
+            className={cn(
+              buttonVariants({ variant: 'secondary', size: 'lg' }),
+              'h-[40px] px-[16px]'
+            )}
           >
             <LinkPendingIcon spinnerClassName="size-3.5">
               <ArrowLeft className="size-3.5" />
@@ -73,17 +110,17 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             Back
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle variant="button" />
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={handleExportMarkdown}
-              className="h-8 border-[#E5E5E3] text-xs"
+              className="h-[40px] px-[16px]"
             >
               {exported ? (
                 <>
-                  <Check className="size-3.5 text-emerald-600" />
+                  <Check className="size-3.5 text-[var(--status-success)]" />
                   Exported
                 </>
               ) : (
@@ -95,9 +132,8 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             </Button>
             <Button
               type="button"
-              size="sm"
               onClick={() => window.print()}
-              className="h-8 bg-[#1F1F1F] text-xs text-white hover:bg-[#333333]"
+              className="h-[40px] px-[16px]"
             >
               <Printer className="size-3.5" />
               Print / PDF
@@ -106,243 +142,245 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
         </div>
       </div>
 
-      {/* Printable Document */}
-      <article className="mx-auto my-8 max-w-4xl rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-8 shadow-2xs print:my-0 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
-        {/* Title Block */}
-        <header className="border-b border-[#E5E5E3] pb-6">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#6B6B68]">
-            <Compass className="size-4 text-[#1F1F1F]" />
-            <span className="font-mono uppercase tracking-wider">DevTrack SDLC Report</span>
+      {/* Report Document */}
+      <article className="mx-auto my-8 max-w-[960px] space-y-6 px-4 sm:px-6 print:my-0 print:max-w-none print:px-0">
+        {/* Header Bento Card */}
+        <header className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-subtle)] p-[24px]">
+          <div className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em] text-[var(--text-secondary)]">
+            <Compass className="size-4 text-[var(--text-primary)]" />
+            <span>DEVTRACK SDLC REPORT</span>
           </div>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#1F1F1F]">
+          <h1 className="mt-2 text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
             {project.name}
           </h1>
           {project.tagline && (
-            <p className="mt-1 text-sm text-[#6B6B68]">{project.tagline}</p>
+            <p className="mt-1 text-[14px] text-[var(--text-secondary)]">{project.tagline}</p>
           )}
 
-          <div className="mt-4 flex flex-wrap gap-3 font-mono text-xs text-[#6B6B68]">
-            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 text-[#1F1F1F]">
+          <div className="mt-4 flex flex-wrap gap-2 font-mono text-[12px]">
+            <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1 text-[var(--text-primary)]">
               Mode: {project.mode === 'full_se' ? 'Full SE Standard' : 'Solo / Indie'}
             </span>
-            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 capitalize text-[#1F1F1F]">
-              Lifecycle: {project.lifecycle_model.replace('_', '-')}
+            <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1 text-[var(--text-primary)]">
+              Lifecycle: {getLifecycleLabel(project.lifecycle_model)}
             </span>
-            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 tabular-nums text-[#1F1F1F]">
+            <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1 tabular-nums text-[var(--text-primary)]">
               Completion: {progress.percentage}% ({progress.completedCount}/{progress.totalCount})
             </span>
           </div>
 
           {project.tech_stack.length > 0 && (
-            <p className="mt-3 text-xs text-[#6B6B68]">
-              <strong className="text-[#1F1F1F]">Tech Stack:</strong>{' '}
+            <p className="mt-3 text-[12px] text-[var(--text-secondary)]">
+              <strong className="font-semibold text-[var(--text-primary)]">Tech Stack:</strong>{' '}
               {project.tech_stack.join(' · ')}
             </p>
           )}
         </header>
 
-        {/* Phases Summary */}
-        <section className="mt-8 space-y-6">
-          <h2 className="text-lg font-semibold tracking-tight text-[#1F1F1F]">
+        {/* Section 1: SDLC Phase Deliverables */}
+        <section className="space-y-3">
+          <h2 className="text-[20px] leading-[28px] font-semibold text-[var(--text-primary)]">
             1. SDLC Phase Deliverables (Phases 0–8)
           </h2>
 
-          {SDLC_PHASES.map((phase) => (
-            <div key={phase.number} className="break-inside-avoid rounded-lg border border-[#E5E5E3] p-4">
-              <div className="flex items-center justify-between border-b border-[#E5E5E3] pb-2">
-                <h3 className="text-sm font-semibold text-[#1F1F1F]">
-                  <span className="mr-2 font-mono text-xs text-[#6B6B68]">{phase.code}</span>
-                  {phase.title}
-                </h3>
-              </div>
+          <div className="overflow-hidden rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)]">
+            {SDLC_PHASES.map((phase) => (
+              <div key={phase.number} className="break-inside-avoid border-b border-[var(--border-default)] last:border-b-0">
+                <div className="flex items-center justify-between bg-[var(--bg-subtle)] px-4 py-2.5">
+                  <h3 className="text-[13px] font-semibold text-[var(--text-primary)]">
+                    <span className="mr-2 font-mono text-[12px] text-[var(--text-secondary)]">
+                      {phase.code}
+                    </span>
+                    {phase.title}
+                  </h3>
+                </div>
 
-              <div className="mt-3 space-y-2.5">
-                {phase.steps.map((step) => {
-                  const rec = stepsByKey[step.key];
-                  return (
-                    <div key={step.key} className="text-xs">
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium text-[#1F1F1F]">
-                          <span className="mr-1.5 font-mono text-[11px] text-[#6B6B68]">
-                            {step.code}
+                <div className="divide-y divide-[var(--border-default)]">
+                  {phase.steps.map((step) => {
+                    const rec = stepsByKey[step.key];
+                    return (
+                      <div key={step.key} className="px-4 py-3 text-xs">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="font-medium text-[var(--text-primary)]">
+                            <span className="mr-2 font-mono text-[11px] text-[var(--text-secondary)]">
+                              {step.code}
+                            </span>
+                            {step.title}
                           </span>
-                          {step.title}
-                        </span>
-                        <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#6B6B68]">
-                          {rec?.status ?? 'not_started'}
-                        </span>
+                          <StatusBadge status={rec?.status} />
+                        </div>
+                        {rec?.artifact_url && (
+                          <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                            Artifact: {rec.artifact_url}
+                          </p>
+                        )}
+                        {rec?.data_payload?.uploaded_artifact && (
+                          <p className="mt-1 font-mono text-[11px] text-[var(--text-secondary)]">
+                            Uploaded: {rec.data_payload.uploaded_artifact.name}
+                          </p>
+                        )}
                       </div>
-                      {rec?.artifact_url && (
-                        <p className="mt-0.5 font-mono text-[11px] text-[#6B6B68]">
-                          Artifact: {rec.artifact_url}
-                        </p>
-                      )}
-                      {rec?.data_payload?.uploaded_artifact && (
-                        <p className="mt-0.5 font-mono text-[11px] text-[#6B6B68]">
-                          Uploaded: {rec.data_payload.uploaded_artifact.name}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </section>
 
-        {/* Requirements Register */}
-        <section className="mt-8 break-inside-avoid">
-          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">
+        {/* Section 2: Requirements Register */}
+        <section className="break-inside-avoid rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
+          <h2 className="mb-3 text-[16px] font-semibold text-[var(--text-primary)]">
             2. Requirements Register ({requirements.length})
           </h2>
           {requirements.length === 0 ? (
-            <p className="text-xs text-[#6B6B68]">No requirements.</p>
+            <p className="text-xs text-[var(--text-secondary)]">No requirements.</p>
           ) : (
-            <table className="w-full border-collapse border border-[#E5E5E3] text-left text-xs">
-              <thead className="bg-[#F7F7F5]">
-                <tr>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono">Code</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Type</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Title &amp; Spec</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Priority</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {requirements.map((req) => (
-                  <tr key={req.id}>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono font-semibold">
-                      {req.req_code}
-                    </td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5">{req.req_type}</td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5">
-                      <span className="font-medium">{req.title}</span>
-                      {req.description && ` — ${req.description}`}
-                    </td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 capitalize">{req.priority}</td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 capitalize">{req.status}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                    <th className="rounded-l-[8px] px-3 py-2 font-mono font-medium">Code</th>
+                    <th className="px-3 py-2 font-medium">Type</th>
+                    <th className="px-3 py-2 font-medium">Title &amp; Spec</th>
+                    <th className="px-3 py-2 font-medium">Priority</th>
+                    <th className="rounded-r-[8px] px-3 py-2 font-medium">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-default)]">
+                  {requirements.map((req) => (
+                    <tr key={req.id}>
+                      <td className="px-3 py-2.5 font-mono font-semibold">{req.req_code}</td>
+                      <td className="px-3 py-2.5 text-[var(--text-secondary)]">{req.req_type}</td>
+                      <td className="px-3 py-2.5">
+                        <span className="font-medium">{req.title}</span>
+                        {req.description && ` — ${req.description}`}
+                      </td>
+                      <td className="px-3 py-2.5 capitalize">{req.priority}</td>
+                      <td className="px-3 py-2.5 capitalize">{req.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
 
-        {/* WBS Tasks */}
-        <section className="mt-8 break-inside-avoid">
-          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">
+        {/* Section 3: WBS Tasks */}
+        <section className="break-inside-avoid rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
+          <h2 className="mb-3 text-[16px] font-semibold text-[var(--text-primary)]">
             3. WBS &amp; Agile Tasks ({wbsTasks.length})
           </h2>
           {wbsTasks.length === 0 ? (
-            <p className="text-xs text-[#6B6B68]">No tasks.</p>
+            <p className="text-xs text-[var(--text-secondary)]">No tasks.</p>
           ) : (
-            <table className="w-full border-collapse border border-[#E5E5E3] text-left text-xs">
-              <thead className="bg-[#F7F7F5]">
-                <tr>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono">Code</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Title</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Status</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Schedule</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5 text-right">Pts</th>
-                </tr>
-              </thead>
-              <tbody>
-                {wbsTasks.map((t) => (
-                  <tr key={t.id}>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono font-semibold">
-                      {t.wbs_code}
-                    </td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5">{t.title}</td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5">{t.kanban_status}</td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono text-[11px] tabular-nums">
-                      {t.start_date || t.end_date
-                        ? `${t.start_date ?? '?'} → ${t.end_date ?? '?'}`
-                        : '—'}
-                    </td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 text-right font-mono tabular-nums">
-                      {t.story_points ?? 0}
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                    <th className="rounded-l-[8px] px-3 py-2 font-mono font-medium">Code</th>
+                    <th className="px-3 py-2 font-medium">Title</th>
+                    <th className="px-3 py-2 font-medium">Status</th>
+                    <th className="px-3 py-2 font-medium">Schedule</th>
+                    <th className="rounded-r-[8px] px-3 py-2 text-right font-medium">Pts</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-default)]">
+                  {wbsTasks.map((t) => (
+                    <tr key={t.id}>
+                      <td className="px-3 py-2.5 font-mono font-semibold">{t.wbs_code}</td>
+                      <td className="px-3 py-2.5">{t.title}</td>
+                      <td className="px-3 py-2.5">{t.kanban_status}</td>
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)] tabular-nums">
+                        {t.start_date || t.end_date
+                          ? `${t.start_date ?? '?'} → ${t.end_date ?? '?'}`
+                          : '—'}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums">
+                        {t.story_points ?? 0}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
 
-        {/* RTM */}
-        <section className="mt-8 break-inside-avoid">
-          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">
+        {/* Section 4: RTM */}
+        <section className="break-inside-avoid rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
+          <h2 className="mb-3 text-[16px] font-semibold text-[var(--text-primary)]">
             4. Requirements Traceability Matrix (RTM)
           </h2>
           {reqsToTrace.length === 0 ? (
-            <p className="text-xs text-[#6B6B68]">No requirements.</p>
+            <p className="text-xs text-[var(--text-secondary)]">No requirements.</p>
           ) : (
-            <table className="w-full border-collapse border border-[#E5E5E3] text-left text-xs">
-              <thead className="bg-[#F7F7F5]">
-                <tr>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono">FR Code</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Requirement</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Linked Test Cases</th>
-                </tr>
-              </thead>
-              <tbody>
-                {reqsToTrace.map((req) => {
-                  const linked = testCases.filter((tc) => tc.requirement_id === req.id);
-                  return (
-                    <tr key={req.id}>
-                      <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono font-semibold">
-                        {req.req_code}
-                      </td>
-                      <td className="border border-[#E5E5E3] px-2.5 py-1.5">{req.title}</td>
-                      <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono text-[11px]">
-                        {linked.length > 0
-                          ? linked.map((tc) => `${tc.test_code} (${tc.status})`).join(', ')
-                          : 'Uncovered'}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                    <th className="rounded-l-[8px] px-3 py-2 font-mono font-medium">FR Code</th>
+                    <th className="px-3 py-2 font-medium">Requirement</th>
+                    <th className="rounded-r-[8px] px-3 py-2 font-medium">Linked Test Cases</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-default)]">
+                  {reqsToTrace.map((req) => {
+                    const linked = testCases.filter((tc) => tc.requirement_id === req.id);
+                    return (
+                      <tr key={req.id}>
+                        <td className="px-3 py-2.5 font-mono font-semibold">{req.req_code}</td>
+                        <td className="px-3 py-2.5">{req.title}</td>
+                        <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                          {linked.length > 0
+                            ? linked.map((tc) => `${tc.test_code} (${tc.status})`).join(', ')
+                            : 'Uncovered'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
 
-        {/* Defects */}
-        <section className="mt-8 break-inside-avoid">
-          <h2 className="mb-3 text-lg font-semibold tracking-tight text-[#1F1F1F]">
+        {/* Section 5: Defects & Change Log */}
+        <section className="break-inside-avoid rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
+          <h2 className="mb-3 text-[16px] font-semibold text-[var(--text-primary)]">
             5. Defect Register (RPN Sorted) &amp; Change Log ({changeLogs.length})
           </h2>
           {sortedDefects.length === 0 ? (
-            <p className="text-xs text-[#6B6B68]">No defects.</p>
+            <p className="text-xs text-[var(--text-secondary)]">No defects.</p>
           ) : (
-            <table className="w-full border-collapse border border-[#E5E5E3] text-left text-xs">
-              <thead className="bg-[#F7F7F5]">
-                <tr>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono">Bug ID</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Title</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono">S × L × R</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono">RPN</th>
-                  <th className="border border-[#E5E5E3] px-2.5 py-1.5">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sortedDefects.map((d) => (
-                  <tr key={d.id}>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono font-semibold">
-                      {d.defect_code}
-                    </td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5">{d.title}</td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono tabular-nums">
-                      {d.severity}×{d.likelihood}×{d.repeatability}
-                    </td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5 font-mono font-semibold tabular-nums">
-                      {d.rpn}
-                    </td>
-                    <td className="border border-[#E5E5E3] px-2.5 py-1.5">{d.status}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                    <th className="rounded-l-[8px] px-3 py-2 font-mono font-medium">Bug ID</th>
+                    <th className="px-3 py-2 font-medium">Title</th>
+                    <th className="px-3 py-2 font-mono font-medium">S × L × R</th>
+                    <th className="px-3 py-2 font-mono font-medium">RPN</th>
+                    <th className="rounded-r-[8px] px-3 py-2 font-medium">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-default)]">
+                  {sortedDefects.map((d) => (
+                    <tr key={d.id}>
+                      <td className="px-3 py-2.5 font-mono font-semibold">{d.defect_code}</td>
+                      <td className="px-3 py-2.5">{d.title}</td>
+                      <td className="px-3 py-2.5 font-mono tabular-nums">
+                        {d.severity}×{d.likelihood}×{d.repeatability}
+                      </td>
+                      <td className="px-3 py-2.5 font-mono font-semibold tabular-nums">
+                        {d.rpn}
+                      </td>
+                      <td className="px-3 py-2.5">{d.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
       </article>

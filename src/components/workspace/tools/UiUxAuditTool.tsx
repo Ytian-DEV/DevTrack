@@ -92,24 +92,24 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
   return (
     <div className="space-y-6">
       {/* Live Score Header */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Sparkles className="size-4 text-cyan-600" />
             UI/UX Audit
           </h3>
           <div className="flex items-center gap-3">
-            <span className="text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">{scorePct}%</span>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#6B6B68] tabular-nums">
+            <span className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{scorePct}%</span>
+            <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] tabular-nums">
               {checkedCount}/{ALL_AUDIT_ITEMS.length} passed
             </span>
           </div>
         </div>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EFEFEC]">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           <div
             className={cn(
               'h-full rounded-full transition-all',
-              scorePct >= 80 ? 'bg-[#228564]' : scorePct >= 50 ? 'bg-[#1F7F91]' : 'bg-[#A86A24]'
+              scorePct >= 80 ? 'bg-[var(--status-success)]' : scorePct >= 50 ? 'bg-[var(--accent-primary)]' : 'bg-[var(--status-warning)]'
             )}
             style={{ width: `${scorePct}%` }}
           />
@@ -117,8 +117,8 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
       </div>
 
       {/* ISO/IEC 25010:2023 */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
-        <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#6B6B68]">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+        <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           ISO/IEC 25010:2023 Interaction Capability
         </h4>
         <div className="grid gap-2.5 sm:grid-cols-2">
@@ -133,17 +133,17 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
                     ? MATTE_CHECKED_CARD
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                 ) : (
-                  <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                  <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                 )}
                 <div>
-                  <p className="text-xs font-semibold text-[#1F1F1F]">{item.label}</p>
-                  <p className="mt-0.5 text-[11px] text-[#6B6B68]">{item.detail}</p>
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">{item.label}</p>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{item.detail}</p>
                 </div>
               </button>
             );
@@ -152,8 +152,8 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
       </div>
 
       {/* Laws of UX */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
-        <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#6B6B68]">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+        <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
           Laws of UX Verification
         </h4>
         <div className="grid gap-2.5 sm:grid-cols-2">
@@ -168,25 +168,25 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
                     ? MATTE_CHECKED_CARD
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                 ) : (
-                  <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                  <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                 )}
                 <div>
-                  <p className="text-xs font-semibold text-[#1F1F1F]">{item.label}</p>
-                  <p className="mt-0.5 text-[11px] text-[#6B6B68]">{item.detail}</p>
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">{item.label}</p>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{item.detail}</p>
                 </div>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-4 space-y-1.5 border-t border-[#E5E5E3] pt-4">
-          <Label htmlFor="uiux-notes" className="text-xs font-semibold text-[#1F1F1F]">
+        <div className="mt-4 space-y-1.5 border-t border-[var(--border-default)] pt-4">
+          <Label htmlFor="uiux-notes" className="text-xs font-semibold text-[var(--text-primary)]">
             Notes
           </Label>
           <Textarea
@@ -195,7 +195,7 @@ export function UiUxAuditTool({ value, onChange }: UiUxAuditToolProps) {
             placeholder="Spacing, contrast, or layout fixes..."
             value={data.notes}
             onChange={(e) => onChange({ ...data, notes: e.target.value })}
-            className="border-[#E5E5E3] text-xs"
+            className="border-[var(--border-default)] text-xs"
           />
         </div>
       </div>

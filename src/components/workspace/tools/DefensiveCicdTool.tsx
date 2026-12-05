@@ -89,22 +89,22 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
   return (
     <div className="space-y-6">
       {/* Score Header */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-            <ShieldCheck className="size-4 text-emerald-600" />
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <ShieldCheck className="size-4 text-[var(--status-success)]" />
             Defensive Coding &amp; CI/CD
           </h3>
           <div className="flex items-center gap-3">
-            <span className="text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">{scorePct}%</span>
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#6B6B68] tabular-nums">
+            <span className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{scorePct}%</span>
+            <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] tabular-nums">
               {checkedCount}/{ALL_ITEMS.length} verified
             </span>
           </div>
         </div>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#EFEFEC]">
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
           <div
-            className="h-full rounded-full bg-[#228564] transition-all"
+            className="h-full rounded-full bg-[var(--status-success)] transition-all"
             style={{ width: `${scorePct}%` }}
           />
         </div>
@@ -112,8 +112,8 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
 
       {/* Checklist Groups */}
       {DEFENSIVE_GROUPS.map((group) => (
-        <div key={group.title} className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
-          <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div key={group.title} className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+          <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             <GitBranch className="size-3.5" />
             {group.title}
           </h4>
@@ -129,17 +129,17 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
                     'flex w-full items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                     checked
                       ? MATTE_CHECKED_CARD
-                      : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                      : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                   ) : (
-                    <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                    <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                   )}
                   <div>
-                    <p className="text-xs font-semibold text-[#1F1F1F]">{item.label}</p>
-                    <p className="mt-0.5 text-[11px] text-[#6B6B68]">{item.detail}</p>
+                    <p className="text-xs font-semibold text-[var(--text-primary)]">{item.label}</p>
+                    <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{item.detail}</p>
                   </div>
                 </button>
               );
@@ -149,9 +149,9 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
       ))}
 
       {/* Pipeline URL & Notes */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="cicd-repo-url" className="text-xs font-semibold text-[#1F1F1F]">
+          <Label htmlFor="cicd-repo-url" className="text-xs font-semibold text-[var(--text-primary)]">
             Repo / CI URL
           </Label>
           <Input
@@ -160,12 +160,12 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
             placeholder="https://github.com/org/repo/actions"
             value={data.repoUrl}
             onChange={(e) => onChange({ ...data, repoUrl: e.target.value })}
-            className="h-9 border-[#E5E5E3] font-mono text-xs"
+            className="h-9 border-[var(--border-default)] font-mono text-xs"
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="cicd-notes" className="text-xs font-semibold text-[#1F1F1F]">
+          <Label htmlFor="cicd-notes" className="text-xs font-semibold text-[var(--text-primary)]">
             Notes
           </Label>
           <Textarea
@@ -174,7 +174,7 @@ export function DefensiveCicdTool({ value, onChange }: DefensiveCicdToolProps) {
             placeholder="Branch rules, env setup, CI checks..."
             value={data.pipelineNotes}
             onChange={(e) => onChange({ ...data, pipelineNotes: e.target.value })}
-            className="border-[#E5E5E3] text-xs"
+            className="border-[var(--border-default)] text-xs"
           />
         </div>
       </div>

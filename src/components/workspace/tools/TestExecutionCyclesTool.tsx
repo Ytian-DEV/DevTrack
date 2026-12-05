@@ -104,9 +104,9 @@ export function TestExecutionCyclesTool({
   }
 
   return (
-    <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+    <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
           <RefreshCw className="size-4" />
           Test Cycles
         </h3>
@@ -119,12 +119,12 @@ export function TestExecutionCyclesTool({
         {cycles.map((cycle) => (
           <div
             key={cycle.key}
-            className="rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/40 p-3.5"
+            className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/40 p-3.5"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-[#1F1F1F]">{cycle.label}</span>
+                  <span className="text-xs font-semibold text-[var(--text-primary)]">{cycle.label}</span>
                   <span
                     className={cn(
                       'rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize',
@@ -134,7 +134,7 @@ export function TestExecutionCyclesTool({
                     {cycle.status.replace('_', ' ')}
                   </span>
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#6B6B68]">{cycle.description}</p>
+                <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{cycle.description}</p>
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
@@ -142,7 +142,7 @@ export function TestExecutionCyclesTool({
                   type="date"
                   value={cycle.executedDate}
                   onChange={(e) => updateCycle(cycle.key, { executedDate: e.target.value })}
-                  className="h-8 w-36 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs tabular-nums"
+                  className="h-8 w-36 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs tabular-nums"
                 />
                 <Select
                   value={cycle.status}
@@ -150,7 +150,7 @@ export function TestExecutionCyclesTool({
                     v && updateCycle(cycle.key, { status: v as TestCycleProgressStatus })
                   }
                 >
-                  <SelectTrigger className="h-8 w-32 border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                  <SelectTrigger className="h-8 w-32 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -167,7 +167,7 @@ export function TestExecutionCyclesTool({
               value={cycle.notes}
               onChange={(e) => updateCycle(cycle.key, { notes: e.target.value })}
               placeholder="Notes or build tag..."
-              className="mt-2.5 h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+              className="mt-2.5 h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
             />
           </div>
         ))}

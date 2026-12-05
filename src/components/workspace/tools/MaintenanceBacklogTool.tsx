@@ -72,9 +72,9 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
   }
 
   return (
-    <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+    <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
           <Layers className="size-4 text-teal-600" />
           v2.0 Backlog
         </h3>
@@ -83,7 +83,7 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
           variant="outline"
           size="sm"
           onClick={addItem}
-          className="h-8 border-[#E5E5E3] text-xs"
+          className="h-8 border-[var(--border-default)] text-xs"
         >
           <Plus className="size-3.5" />
           Add Item
@@ -92,26 +92,26 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
 
       <div className="space-y-2.5">
         {items.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-[#E5E5E3] bg-[#F7F7F5]/60 p-6 text-center text-xs text-[#6B6B68]">
+          <p className="rounded-lg border border-dashed border-[var(--border-default)] bg-[var(--bg-subtle)]/60 p-6 text-center text-xs text-[var(--text-secondary)]">
             No items yet.
           </p>
         ) : (
           items.map((item) => (
             <div
               key={item.id}
-              className="rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/40 p-3.5 space-y-2"
+              className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/40 p-3.5 space-y-2"
             >
               <div className="grid gap-2 sm:grid-cols-[90px_1fr_135px_110px_120px_auto]">
                 <Input
                   value={item.code}
                   onChange={(e) => updateItem(item.id, { code: e.target.value })}
-                  className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs font-semibold"
+                  className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs font-semibold"
                 />
                 <Input
                   value={item.title}
                   placeholder="Feature or technical debt item..."
                   onChange={(e) => updateItem(item.id, { title: e.target.value })}
-                  className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs font-medium"
+                  className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium"
                 />
                 <Select
                   value={item.category}
@@ -119,7 +119,7 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
                     v && updateItem(item.id, { category: v as MaintenanceCategory })
                   }
                 >
-                  <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                  <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -135,7 +135,7 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
                     v && updateItem(item.id, { priority: v as V2BacklogItem['priority'] })
                   }
                 >
-                  <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                  <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -150,7 +150,7 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
                     v && updateItem(item.id, { status: v as BacklogItemStatus })
                   }
                 >
-                  <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                  <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -163,7 +163,7 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
                   type="button"
                   onClick={() => removeItem(item.id)}
                   aria-label="Remove backlog item"
-                  className="self-center rounded p-1 text-[#9B9B96] hover:bg-[#FFFFFF] hover:text-red-600"
+                  className="self-center rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--status-danger)]"
                 >
                   <Trash2 className="size-3.5" />
                 </button>
@@ -172,7 +172,7 @@ export function MaintenanceBacklogTool({ value, onChange }: MaintenanceBacklogTo
                 value={item.notes}
                 placeholder="Notes..."
                 onChange={(e) => updateItem(item.id, { notes: e.target.value })}
-                className="h-7 border-[#E5E5E3] bg-[#FFFFFF] text-[11px]"
+                className="h-7 border-[var(--border-default)] bg-[var(--bg-surface)] text-[11px]"
               />
             </div>
           ))

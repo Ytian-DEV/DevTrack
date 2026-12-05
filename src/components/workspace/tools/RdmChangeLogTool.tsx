@@ -18,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { nextClientId } from '@/lib/sdlc/id';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
-import { MATTE_BADGE, MATTE_BANNER, MATTE_CHECKED_CARD, MATTE_DELETE_BTN } from '@/lib/ui/tones';
+import { MATTE_BANNER, MATTE_CHECKED_CARD, MATTE_DELETE_BTN } from '@/lib/ui/tones';
 import type { ChangeLogRow, RdmChecklistPayload } from '@/types/database';
 
 interface RdmChangeLogToolProps {
@@ -199,15 +199,15 @@ export function RdmChangeLogTool({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="grid items-start gap-[16px] xl:grid-cols-2">
       {/* 1. 6-Step RDM Checklist */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
-        <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+      <section className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--text-primary)]">
             <FileCheck2 className="size-4" />
             1. RDM Checklist
           </h3>
-          <span className={cn('rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums', MATTE_BADGE.indigo)}>
+          <span className="rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-primary)] tabular-nums">
             {data.completedSteps.length} / {RDM_STEPS.length}
           </span>
         </div>
@@ -221,76 +221,76 @@ export function RdmChangeLogTool({
                 type="button"
                 onClick={() => toggleRdmStep(item.id)}
                 className={cn(
-                  'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
+                  'flex items-start gap-2.5 rounded-[12px] border p-3 text-left transition-colors',
                   checked
                     ? MATTE_CHECKED_CARD
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/40 hover:bg-[var(--bg-subtle)]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                 ) : (
-                  <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                  <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                 )}
                 <div>
-                  <p className="text-xs font-semibold text-[#1F1F1F]">
-                    <span className="mr-1.5 font-mono text-[10px] text-[#6B6B68]">
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">
+                    <span className="mr-1.5 font-mono text-[10px] text-[var(--text-secondary)]">
                       0{item.step}
                     </span>
                     {item.title}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#6B6B68]">{item.detail}</p>
+                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">{item.detail}</p>
                 </div>
               </button>
             );
           })}
         </div>
 
-        <div className="mt-4 grid gap-3 border-t border-[#E5E5E3] pt-4 sm:grid-cols-3">
+        <div className="mt-4 grid gap-3 border-t border-[var(--border-default)] pt-4 sm:grid-cols-3">
           <div className="space-y-1">
-            <Label className="text-[11px] text-[#6B6B68]">Baseline Version</Label>
+            <Label className="text-[11px] text-[var(--text-secondary)]">Baseline Version</Label>
             <Input
               value={data.baselineVersion}
               onChange={(e) => onChange({ ...data, baselineVersion: e.target.value })}
               placeholder="1.0.0"
-              className="h-8 border-[#E5E5E3] font-mono text-xs"
+              className="h-9 font-mono text-xs"
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-[11px] text-[#6B6B68]">Signed Off By</Label>
+            <Label className="text-[11px] text-[var(--text-secondary)]">Signed Off By</Label>
             <Input
               value={data.signOffBy}
               onChange={(e) => onChange({ ...data, signOffBy: e.target.value })}
-              placeholder="Sponsor / Product Owner"
-              className="h-8 border-[#E5E5E3] text-xs"
+              placeholder="Sponsor / Owner"
+              className="h-9 text-xs"
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-[11px] text-[#6B6B68]">Sign-Off Date</Label>
+            <Label className="text-[11px] text-[var(--text-secondary)]">Sign-Off Date</Label>
             <Input
               type="date"
               value={data.signOffDate}
               onChange={(e) => onChange({ ...data, signOffDate: e.target.value })}
-              className="h-8 border-[#E5E5E3] font-mono text-xs"
+              className="h-9 font-mono text-xs"
             />
           </div>
         </div>
-      </div>
+      </section>
 
       {/* 2. Live Supabase Change Log */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <section className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--text-primary)]">
             <History className="size-4" />
             2. Change Log
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
+          <span className="rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-primary)] tabular-nums">
             {logs.length} entries
           </span>
         </div>
 
         {error && (
-          <div className={cn('mb-4 flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
+          <div className={cn('mb-4 flex items-start gap-2 rounded-[12px] p-3 text-xs', MATTE_BANNER.error)}>
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -298,54 +298,52 @@ export function RdmChangeLogTool({
 
         <form
           onSubmit={handleAddLog}
-          className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+          className="space-y-3 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-subtle)]/40 p-4"
         >
-          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_110px]">
+          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_96px]">
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Editor Name</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Editor Name</Label>
               <Input
                 value={editorName}
                 onChange={(e) => setEditorName(e.target.value)}
                 placeholder="Your name or email"
-                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                className="h-8 bg-[var(--bg-surface)] text-xs"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Section Changed</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Section Changed</Label>
               <Input
                 value={sectionChanged}
                 onChange={(e) => setSectionChanged(e.target.value)}
                 placeholder="e.g., FR 1.2 OAuth Scope"
-                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                className="h-8 bg-[var(--bg-surface)] text-xs"
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Version</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">Version</Label>
               <Input
                 value={version}
                 onChange={(e) => setVersion(e.target.value)}
                 placeholder="1.0.1"
-                className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                className="h-8 bg-[var(--bg-surface)] font-mono text-xs"
               />
             </div>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
             <div className="flex-1 space-y-1">
-              <Label className="text-[11px] text-[#6B6B68]">Description &amp; Rationale</Label>
+              <Label className="text-[11px] text-[var(--text-secondary)]">
+                Description &amp; Rationale
+              </Label>
               <Textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="What changed and why..."
-                className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                className="bg-[var(--bg-surface)] text-xs"
               />
             </div>
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
-            >
+            <Button type="submit" disabled={submitting} size="sm" className="h-9 px-4">
               {submitting ? (
                 <>
                   <Loader2 className="size-3.5 animate-spin" />
@@ -361,37 +359,39 @@ export function RdmChangeLogTool({
           </div>
         </form>
 
-        <div className="mt-4 overflow-x-auto rounded-lg border border-[#E5E5E3]">
-          <table className="w-full min-w-[600px] text-left text-xs">
-            <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
-              <tr>
-                <th className="w-24 px-3 py-2 font-medium">Version</th>
-                <th className="w-40 px-3 py-2 font-medium">Section Changed</th>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[520px] text-left text-xs">
+            <thead>
+              <tr className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                <th className="w-20 rounded-l-[8px] px-3 py-2 font-medium">Version</th>
+                <th className="w-32 px-3 py-2 font-medium">Section Changed</th>
                 <th className="px-3 py-2 font-medium">Description</th>
-                <th className="w-36 px-3 py-2 font-medium">Editor</th>
-                <th className="w-32 px-3 py-2 font-medium">Timestamp</th>
-                <th className="w-10 px-2 py-2" />
+                <th className="w-28 px-3 py-2 font-medium">Editor</th>
+                <th className="w-24 px-3 py-2 font-medium">Timestamp</th>
+                <th className="w-10 rounded-r-[8px] px-2 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E3]">
+            <tbody className="divide-y divide-[var(--border-default)]">
               {logs.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                  <td colSpan={6} className="px-3 py-6 text-center text-xs text-[var(--text-secondary)]">
                     No changes logged.
                   </td>
                 </tr>
               ) : (
                 logs.map((entry) => (
-                  <tr key={entry.id} className="bg-[#FFFFFF] align-top">
-                    <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[#1F1F1F]">
+                  <tr key={entry.id} className="align-top">
+                    <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
                       v{entry.version}
                     </td>
-                    <td className="px-3 py-2.5 font-medium text-[#1F1F1F]">{entry.summary}</td>
-                    <td className="px-3 py-2.5 text-[#6B6B68]">{entry.rationale}</td>
-                    <td className="px-3 py-2.5 text-[11px] text-[#6B6B68]">
+                    <td className="px-3 py-2.5 font-medium text-[var(--text-primary)]">
+                      {entry.summary}
+                    </td>
+                    <td className="px-3 py-2.5 text-[var(--text-secondary)]">{entry.rationale}</td>
+                    <td className="px-3 py-2.5 text-[11px] text-[var(--text-secondary)]">
                       {entry.approved_by || '—'}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[10px] text-[#6B6B68] tabular-nums">
+                    <td className="px-3 py-2.5 font-mono text-[10px] text-[var(--text-secondary)] tabular-nums">
                       {new Date(entry.created_at).toLocaleDateString('en-US', {
                         month: 'short',
                         day: 'numeric',
@@ -407,7 +407,7 @@ export function RdmChangeLogTool({
                         className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                       >
                         {deletingId === entry.id ? (
-                          <Loader2 className="size-3.5 animate-spin text-red-600" />
+                          <Loader2 className="size-3.5 animate-spin text-[var(--status-danger)]" />
                         ) : (
                           <Trash2 className="size-3.5" />
                         )}
@@ -419,7 +419,7 @@ export function RdmChangeLogTool({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

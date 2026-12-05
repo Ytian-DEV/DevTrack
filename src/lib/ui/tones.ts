@@ -1,28 +1,28 @@
 export const MATTE_BADGE = {
-  slate: 'border-transparent bg-[#556070] text-white',
-  blue: 'border-transparent bg-[#3574C8] text-white',
-  indigo: 'border-transparent bg-[#5562CE] text-white',
-  violet: 'border-transparent bg-[#7A5AC8] text-white',
-  cyan: 'border-transparent bg-[#1F7F91] text-white',
-  emerald: 'border-transparent bg-[#228564] text-white',
-  amber: 'border-transparent bg-[#A86A24] text-white',
-  rose: 'border-transparent bg-[#C44B65] text-white',
-  teal: 'border-transparent bg-[#208378] text-white',
-  red: 'border-transparent bg-[#C84A4A] text-white',
-  muted: 'border-transparent bg-[#6E6E6A] text-white',
+  slate: 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+  blue: 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+  indigo: 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+  violet: 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+  cyan: 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-primary)]',
+  emerald: 'border-transparent bg-[var(--status-success-bg)] text-[var(--status-success)]',
+  amber: 'border-transparent bg-[var(--status-warning-bg)] text-[var(--status-warning)]',
+  rose: 'border-transparent bg-[var(--status-danger-bg)] text-[var(--status-danger)]',
+  teal: 'border-transparent bg-[var(--status-success-bg)] text-[var(--status-success)]',
+  red: 'border-transparent bg-[var(--status-danger-bg)] text-[var(--status-danger)]',
+  muted: 'border-transparent bg-[var(--bg-subtle)] text-[var(--text-secondary)]',
 } as const;
 
 export const MATTE_BANNER = {
-  error: 'bg-[#C84A4A] text-white',
-  warning: 'bg-[#A86A24] text-white',
-  success: 'bg-[#228564] text-white',
+  error: 'border border-[var(--status-danger)]/20 bg-[var(--status-danger-bg)] text-[var(--status-danger)]',
+  warning: 'border border-[var(--status-warning)]/20 bg-[var(--status-warning-bg)] text-[var(--status-warning)]',
+  success: 'border border-[var(--status-success)]/20 bg-[var(--status-success-bg)] text-[var(--status-success)]',
 } as const;
 
 export const MATTE_CHECKED_CARD =
-  'border-[#E5E5E3] border-l-[3px] border-l-[#228564] bg-[#FFFFFF] hover:bg-[#F7F7F5]';
+  'border-[var(--border-default)] border-l-[3px] border-l-[var(--status-success)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]';
 
 export const MATTE_DELETE_BTN =
-  'rounded p-1 text-[#9B9B96] hover:bg-[#C84A4A] hover:text-white active:bg-[#AD3D3D]';
+  'rounded-full p-1.5 text-[var(--text-secondary)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger)]';
 
 export const MATTE_SAVE_BTN =
-  'rounded p-1 text-[#228564] hover:bg-[#228564] hover:text-white active:bg-[#1C7054]';
+  'rounded-full p-1.5 text-[var(--status-success)] hover:bg-[var(--status-success-bg)]';

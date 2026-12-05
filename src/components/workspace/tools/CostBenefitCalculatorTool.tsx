@@ -112,31 +112,31 @@ export function CostBenefitCalculatorTool({
     <div className="space-y-6">
       {/* KPI Cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Net Present Value (NPV)
           </p>
           <p
             className={cn(
               'mt-1.5 text-xl font-semibold tracking-tight tabular-nums',
-              summary.npv >= 0 ? 'text-[#228564]' : 'text-[#C84A4A]'
+              summary.npv >= 0 ? 'text-[var(--status-success)]' : 'text-[var(--status-danger)]'
             )}
           >
             {formatCurrency(Math.round(summary.npv))}
           </p>
-          <p className="mt-1 text-[11px] text-[#6B6B68] tabular-nums">
+          <p className="mt-1 text-[11px] text-[var(--text-secondary)] tabular-nums">
             Discounted at {data.discountRate}% / yr
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Payback Period
           </p>
-          <p className="mt-1.5 text-xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
+          <p className="mt-1.5 text-xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
             {summary.payback.formatted}
           </p>
-          <p className="mt-1 font-mono text-[10px] text-[#6B6B68] tabular-nums">
+          <p className="mt-1 font-mono text-[10px] text-[var(--text-secondary)] tabular-nums">
             {summary.payback.n !== undefined &&
             summary.payback.absA !== undefined &&
             summary.payback.b !== undefined
@@ -145,46 +145,46 @@ export function CostBenefitCalculatorTool({
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             5-Yr Cumulative NCF
           </p>
           <p
             className={cn(
               'mt-1.5 text-xl font-semibold tracking-tight tabular-nums',
-              summary.totalNcf >= 0 ? 'text-[#1F1F1F]' : 'text-[#C84A4A]'
+              summary.totalNcf >= 0 ? 'text-[var(--text-primary)]' : 'text-[var(--status-danger)]'
             )}
           >
             {formatCurrency(Math.round(summary.totalNcf))}
           </p>
-          <p className="mt-1 text-[11px] text-[#6B6B68] tabular-nums">
+          <p className="mt-1 text-[11px] text-[var(--text-secondary)] tabular-nums">
             In: {formatCurrency(summary.totalInflows)} · Out: {formatCurrency(summary.totalOutflows)}
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             5-Year ROI
           </p>
-          <p className="mt-1.5 text-xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
+          <p className="mt-1.5 text-xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
             {summary.roiPercent !== null ? `${summary.roiPercent.toFixed(1)}%` : 'N/A'}
           </p>
-          <p className="mt-1 text-[11px] text-[#6B6B68]">
+          <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
             (Total Benefits − Costs) / Costs
           </p>
         </div>
       </div>
 
       {/* Discount Rate + Chart */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <TrendingUp className="size-4" />
             Cash Flow Trajectory
           </h3>
 
           <div className="flex items-center gap-2.5">
-            <Label htmlFor="discount-rate" className="text-xs font-medium text-[#1F1F1F]">
+            <Label htmlFor="discount-rate" className="text-xs font-medium text-[var(--text-primary)]">
               Discount Rate (%)
             </Label>
             <Input
@@ -195,14 +195,14 @@ export function CostBenefitCalculatorTool({
               step={0.5}
               value={data.discountRate}
               onChange={(e) => updateDiscountRate(Number(e.target.value) || 0)}
-              className="h-8 w-20 border-[#E5E5E3] font-mono text-xs"
+              className="h-8 w-20 border-[var(--border-default)] font-mono text-xs"
             />
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={resetDefaults}
-              className="h-8 border-[#E5E5E3] text-xs"
+              className="h-8 border-[var(--border-default)] text-xs"
               title="Load sample 5-year projection"
             >
               <RotateCcw className="size-3.5" />
@@ -214,35 +214,35 @@ export function CostBenefitCalculatorTool({
         <div className="h-64 w-full min-w-0">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <ComposedChart data={summary.yearly} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E3" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: '#6B6B68' }}
-                axisLine={{ stroke: '#E5E5E3' }}
+                tick={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+                axisLine={{ stroke: 'var(--border-default)' }}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: '#6B6B68' }}
-                axisLine={{ stroke: '#E5E5E3' }}
+                tick={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+                axisLine={{ stroke: 'var(--border-default)' }}
                 tickFormatter={(v: number) => `$${Math.round(v / 1000)}k`}
               />
               <Tooltip
                 formatter={(val) => formatCurrency(Math.round(Number(val ?? 0)))}
                 contentStyle={{
-                  backgroundColor: '#FFFFFF',
-                  borderColor: '#E5E5E3',
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-default)',
                   borderRadius: '8px',
                   fontSize: '12px',
                 }}
               />
-              <ReferenceLine y={0} stroke="#9B9B96" strokeDasharray="4 4" />
-              <Bar dataKey="ncf" name="Annual NCF" fill="#D4D4D0" radius={[4, 4, 0, 0]} />
+              <ReferenceLine y={0} stroke="var(--text-secondary)" strokeDasharray="4 4" />
+              <Bar dataKey="ncf" name="Annual NCF" fill="var(--border-default)" radius={[4, 4, 0, 0]} />
               <Line
                 type="monotone"
                 dataKey="cumulativeNcf"
                 name="Cumulative NCF"
-                stroke="#1F1F1F"
+                stroke="var(--text-primary)"
                 strokeWidth={2.5}
-                dot={{ r: 4, fill: '#1F1F1F' }}
+                dot={{ r: 4, fill: 'var(--text-primary)' }}
               />
             </ComposedChart>
           </ResponsiveContainer>
@@ -250,17 +250,17 @@ export function CostBenefitCalculatorTool({
       </div>
 
       {/* Cash Inflows & Outflows Editor */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Calculator className="size-4" />
             5-Year Cash Inflows &amp; Outflows ($)
           </h3>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+        <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
           <table className="w-full min-w-[740px] text-left text-xs">
-            <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+            <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
               <tr>
                 <th className="w-52 px-3 py-2 font-medium">Line Item</th>
                 {YEAR_HEADERS.map((h) => (
@@ -272,20 +272,20 @@ export function CostBenefitCalculatorTool({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#E5E5E3]">
+            <tbody className="divide-y divide-[var(--border-default)]">
               {/* Inflows Section Header */}
-              <tr className="bg-[#F7F7F5]">
-                <td colSpan={8} className="border-l-[3px] border-l-[#228564] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider">
-                  <span className="inline-block rounded bg-[#228564] px-2 py-0.5 text-white">Inflows</span>
+              <tr className="bg-[var(--bg-subtle)]">
+                <td colSpan={8} className="border-l-[3px] border-l-[var(--status-success)] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider">
+                  <span className="inline-block rounded-[8px] bg-[var(--status-success-bg)] px-2 py-0.5 text-[var(--status-success)]">Inflows</span>
                 </td>
               </tr>
               {data.inflows.map((row) => (
-                <tr key={row.id} className="bg-[#FFFFFF]">
+                <tr key={row.id} className="bg-[var(--bg-surface)]">
                   <td className="px-3 py-1.5">
                     <Input
                       value={row.label}
                       onChange={(e) => updateRowLabel('inflows', row.id, e.target.value)}
-                      className="h-7 border-[#E5E5E3] text-xs"
+                      className="h-7 border-[var(--border-default)] text-xs"
                     />
                   </td>
                   {row.years.map((amt, idx) => (
@@ -297,7 +297,7 @@ export function CostBenefitCalculatorTool({
                         onChange={(e) =>
                           updateRowYear('inflows', row.id, idx, Number(e.target.value) || 0)
                         }
-                        className="h-7 border-[#E5E5E3] text-right font-mono text-xs tabular-nums"
+                        className="h-7 border-[var(--border-default)] text-right font-mono text-xs tabular-nums"
                       />
                     </td>
                   ))}
@@ -313,14 +313,14 @@ export function CostBenefitCalculatorTool({
                   </td>
                 </tr>
               ))}
-              <tr className="bg-[#F7F7F5]/60">
+              <tr className="bg-[var(--bg-subtle)]/60">
                 <td colSpan={8} className="px-3 py-1.5">
                   <Button
                     type="button"
                     variant="ghost"
                     size="xs"
                     onClick={() => addRow('inflows')}
-                    className="text-xs text-[#1F1F1F]"
+                    className="text-xs text-[var(--text-primary)]"
                   >
                     <Plus className="size-3" />
                     Add Inflow
@@ -329,18 +329,18 @@ export function CostBenefitCalculatorTool({
               </tr>
 
               {/* Outflows Section Header */}
-              <tr className="bg-[#F7F7F5]">
-                <td colSpan={8} className="border-l-[3px] border-l-[#C44B65] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider">
-                  <span className="inline-block rounded bg-[#C44B65] px-2 py-0.5 text-white">Outflows</span>
+              <tr className="bg-[var(--bg-subtle)]">
+                <td colSpan={8} className="border-l-[3px] border-l-[var(--status-danger)] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider">
+                  <span className="inline-block rounded-[8px] bg-[var(--status-danger-bg)] px-2 py-0.5 text-[var(--status-danger)]">Outflows</span>
                 </td>
               </tr>
               {data.outflows.map((row) => (
-                <tr key={row.id} className="bg-[#FFFFFF]">
+                <tr key={row.id} className="bg-[var(--bg-surface)]">
                   <td className="px-3 py-1.5">
                     <Input
                       value={row.label}
                       onChange={(e) => updateRowLabel('outflows', row.id, e.target.value)}
-                      className="h-7 border-[#E5E5E3] text-xs"
+                      className="h-7 border-[var(--border-default)] text-xs"
                     />
                   </td>
                   {row.years.map((amt, idx) => (
@@ -352,7 +352,7 @@ export function CostBenefitCalculatorTool({
                         onChange={(e) =>
                           updateRowYear('outflows', row.id, idx, Number(e.target.value) || 0)
                         }
-                        className="h-7 border-[#E5E5E3] text-right font-mono text-xs tabular-nums"
+                        className="h-7 border-[var(--border-default)] text-right font-mono text-xs tabular-nums"
                       />
                     </td>
                   ))}
@@ -368,14 +368,14 @@ export function CostBenefitCalculatorTool({
                   </td>
                 </tr>
               ))}
-              <tr className="bg-[#F7F7F5]/60">
+              <tr className="bg-[var(--bg-subtle)]/60">
                 <td colSpan={8} className="px-3 py-1.5">
                   <Button
                     type="button"
                     variant="ghost"
                     size="xs"
                     onClick={() => addRow('outflows')}
-                    className="text-xs text-[#1F1F1F]"
+                    className="text-xs text-[var(--text-primary)]"
                   >
                     <Plus className="size-3" />
                     Add Outflow
@@ -387,9 +387,9 @@ export function CostBenefitCalculatorTool({
         </div>
 
         {/* Computed Yearly Financial Summary */}
-        <div className="mt-5 overflow-x-auto rounded-lg border border-[#E5E5E3]">
+        <div className="mt-5 overflow-x-auto rounded-lg border border-[var(--border-default)]">
           <table className="w-full min-w-[740px] text-right text-xs">
-            <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+            <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
               <tr>
                 <th className="w-52 px-3 py-2 text-left font-medium">Calculated Metric</th>
                 {summary.yearly.map((y) => (
@@ -399,9 +399,9 @@ export function CostBenefitCalculatorTool({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E3] font-mono tabular-nums">
+            <tbody className="divide-y divide-[var(--border-default)] font-mono tabular-nums">
               <tr>
-                <td className="px-3 py-2 text-left font-sans font-medium text-[#1F1F1F]">
+                <td className="px-3 py-2 text-left font-sans font-medium text-[var(--text-primary)]">
                   Net Cash Flow (NCF)
                 </td>
                 {summary.yearly.map((y) => (
@@ -409,15 +409,15 @@ export function CostBenefitCalculatorTool({
                     key={y.year}
                     className={cn(
                       'px-2 py-2 font-medium',
-                      y.ncf >= 0 ? 'text-emerald-700' : 'text-red-600'
+                      y.ncf >= 0 ? 'text-[var(--status-success)]' : 'text-[var(--status-danger)]'
                     )}
                   >
                     {formatCurrency(y.ncf)}
                   </td>
                 ))}
               </tr>
-              <tr className="bg-[#F7F7F5]/40">
-                <td className="px-3 py-2 text-left font-sans font-medium text-[#1F1F1F]">
+              <tr className="bg-[var(--bg-subtle)]/40">
+                <td className="px-3 py-2 text-left font-sans font-medium text-[var(--text-primary)]">
                   Cumulative NCF
                 </td>
                 {summary.yearly.map((y) => (
@@ -425,7 +425,7 @@ export function CostBenefitCalculatorTool({
                     key={y.year}
                     className={cn(
                       'px-2 py-2 font-semibold',
-                      y.cumulativeNcf >= 0 ? 'text-[#1F1F1F]' : 'text-amber-700'
+                      y.cumulativeNcf >= 0 ? 'text-[var(--text-primary)]' : 'text-[var(--status-warning)]'
                     )}
                   >
                     {formatCurrency(y.cumulativeNcf)}
@@ -433,17 +433,17 @@ export function CostBenefitCalculatorTool({
                 ))}
               </tr>
               <tr>
-                <td className="px-3 py-2 text-left font-sans text-[#6B6B68]">
+                <td className="px-3 py-2 text-left font-sans text-[var(--text-secondary)]">
                   Discount Factor (1/(1+r)^t)
                 </td>
                 {summary.yearly.map((y) => (
-                  <td key={y.year} className="px-2 py-2 text-[#6B6B68]">
+                  <td key={y.year} className="px-2 py-2 text-[var(--text-secondary)]">
                     {y.discountFactor.toFixed(3)}
                   </td>
                 ))}
               </tr>
-              <tr className="bg-[#F7F7F5]/60">
-                <td className="px-3 py-2 text-left font-sans font-semibold text-[#1F1F1F]">
+              <tr className="bg-[var(--bg-subtle)]/60">
+                <td className="px-3 py-2 text-left font-sans font-semibold text-[var(--text-primary)]">
                   Present Value (PV)
                 </td>
                 {summary.yearly.map((y) => (
@@ -451,7 +451,7 @@ export function CostBenefitCalculatorTool({
                     key={y.year}
                     className={cn(
                       'px-2 py-2 font-semibold',
-                      y.pv >= 0 ? 'text-emerald-700' : 'text-red-600'
+                      y.pv >= 0 ? 'text-[var(--status-success)]' : 'text-[var(--status-danger)]'
                     )}
                   >
                     {formatCurrency(Math.round(y.pv))}

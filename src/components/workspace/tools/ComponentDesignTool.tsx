@@ -83,13 +83,13 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
   return (
     <div className="space-y-6">
       {/* 1. Design Patterns Tagger */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Puzzle className="size-4" />
             1. Design Patterns (GoF)
           </h3>
-          <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-medium text-[#1F1F1F] tabular-nums">
+          <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-primary)] tabular-nums">
             {data.patterns.length} selected
           </span>
         </div>
@@ -116,8 +116,8 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
                       className={cn(
                         'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                         active
-                          ? 'border-[#1F1F1F] bg-[#1F1F1F] text-white'
-                          : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68] hover:border-[#C9C9C5] hover:text-[#1F1F1F]'
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                          : 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-default)] hover:text-[var(--text-primary)]'
                       )}
                     >
                       {pattern}
@@ -131,10 +131,10 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
       </div>
 
       {/* 2. Cohesion & Coupling Review */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-4">
         <div className="flex items-center gap-2">
-          <Component className="size-4 text-[#1F1F1F]" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">
+          <Component className="size-4 text-[var(--text-primary)]" />
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             2. Cohesion &amp; Coupling
           </h3>
         </div>
@@ -151,22 +151,22 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
                   'flex w-full items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors',
                   checked
                     ? MATTE_CHECKED_CARD
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                 ) : (
-                  <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                  <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                 )}
-                <span className="text-[#1F1F1F]">{item.label}</span>
+                <span className="text-[var(--text-primary)]">{item.label}</span>
               </button>
             );
           })}
         </div>
 
         <div className="space-y-1.5 pt-2">
-          <Label htmlFor="component-review" className="text-xs font-semibold text-[#1F1F1F]">
+          <Label htmlFor="component-review" className="text-xs font-semibold text-[var(--text-primary)]">
             Notes
           </Label>
           <Textarea
@@ -175,7 +175,7 @@ export function ComponentDesignTool({ value, onChange }: ComponentDesignToolProp
             placeholder="Pattern choices and module boundaries..."
             value={data.reviewNotes}
             onChange={(e) => onChange({ ...data, reviewNotes: e.target.value })}
-            className="border-[#E5E5E3] text-xs"
+            className="border-[var(--border-default)] text-xs"
           />
         </div>
       </div>

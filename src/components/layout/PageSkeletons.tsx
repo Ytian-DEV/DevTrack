@@ -1,130 +1,114 @@
-import { AppHeader } from '@/components/layout/AppHeader';
 import { Skeleton } from '@/components/ui/skeleton';
+
+function RailSkeleton() {
+  return (
+    <div className="hidden w-[56px] shrink-0 flex-col items-center gap-[8px] rounded-[28px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[8px] md:flex">
+      <Skeleton className="size-[40px] rounded-full" />
+      <div className="h-px w-full bg-[var(--border-default)]" />
+      <Skeleton className="size-[40px] rounded-full" />
+      <Skeleton className="size-[40px] rounded-full" />
+      <div className="h-px w-full bg-[var(--border-default)]" />
+      <Skeleton className="size-[40px] rounded-full" />
+    </div>
+  );
+}
 
 export function DashboardSkeleton() {
   return (
-    <div className="min-h-screen bg-[#FFFFFF]">
-      <AppHeader showNewProjectButton={false} />
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="flex flex-col gap-4 border-b border-[#E5E5E3] pb-6 sm:flex-row sm:items-end sm:justify-between">
-          <Skeleton className="h-8 w-36" />
-          <Skeleton className="h-9 w-32 rounded-lg" />
+    <div className="min-h-screen bg-[var(--bg-canvas)]">
+      <div className="mx-auto flex max-w-[1440px] items-start gap-[24px] p-4 sm:p-[24px]">
+        <RailSkeleton />
+        <div className="flex flex-1 flex-col gap-[24px]">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-[40px] w-28 rounded-full" />
+          </div>
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-10 w-36" />
+            <Skeleton className="h-[40px] w-32 rounded-full" />
+          </div>
+          <div className="grid gap-[16px] sm:grid-cols-2">
+            <Skeleton className="h-[104px] rounded-[16px]" />
+            <Skeleton className="h-[104px] rounded-[16px]" />
+          </div>
+          <div className="space-y-4 rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[24px]">
+            <Skeleton className="h-7 w-28" />
+            <Skeleton className="h-9 w-full rounded-[8px]" />
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-16 w-full" />
+          </div>
         </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[0, 1, 2].map((idx) => (
-            <div
-              key={idx}
-              className="flex flex-col justify-between rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5"
-            >
-              <div>
-                <div className="flex items-start gap-3">
-                  <Skeleton className="size-10 shrink-0 rounded-lg" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-1/2" />
-                  </div>
-                </div>
-                <div className="mt-4 flex gap-1.5">
-                  <Skeleton className="h-5 w-14 rounded-full" />
-                  <Skeleton className="h-5 w-24 rounded-full" />
-                  <Skeleton className="h-5 w-16 rounded-full" />
-                </div>
-              </div>
-              <div className="mt-5 border-t border-[#E5E5E3] pt-3.5">
-                <div className="flex justify-between">
-                  <Skeleton className="h-3 w-20" />
-                  <Skeleton className="h-3 w-24" />
-                </div>
-                <Skeleton className="mt-2 h-1.5 w-full rounded-full" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </main>
+      </div>
     </div>
   );
 }
 
 export function NewProjectSkeleton() {
   return (
-    <div className="min-h-screen bg-[#FFFFFF]">
-      <AppHeader showNewProjectButton={false} />
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-        <div className="space-y-8">
-          <div className="space-y-2 border-b border-[#E5E5E3] pb-6">
-            <Skeleton className="h-4 w-16" />
-            <Skeleton className="h-5 w-24 rounded-full" />
-            <Skeleton className="h-8 w-44" />
+    <div className="min-h-screen bg-[var(--bg-canvas)]">
+      <div className="mx-auto flex max-w-[1440px] items-start gap-[24px] p-4 sm:p-[24px]">
+        <RailSkeleton />
+        <div className="flex-1 space-y-6">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-[40px] w-28 rounded-full" />
+            <Skeleton className="h-[40px] w-28 rounded-full" />
           </div>
-          {[0, 1, 2].map((idx) => (
-            <div
-              key={idx}
-              className="space-y-4 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6"
-            >
-              <Skeleton className="h-5 w-36" />
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Skeleton className="h-9 w-full" />
-                <Skeleton className="h-9 w-full" />
+          <div className="mx-auto max-w-[960px] space-y-6">
+            <Skeleton className="h-10 w-44" />
+            {[0, 1, 2].map((idx) => (
+              <div
+                key={idx}
+                className="space-y-4 rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[24px]"
+              >
+                <Skeleton className="h-5 w-36" />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
 
 export function WorkspaceSkeleton() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#FFFFFF]">
-      <header className="sticky top-0 z-30 border-b border-[#E5E5E3] bg-[#FFFFFF]">
-        <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-6">
-          <div className="flex items-center gap-3">
-            <Skeleton className="h-6 w-20" />
-            <Skeleton className="size-7 rounded-md" />
-            <Skeleton className="h-4 w-36" />
+    <div className="min-h-screen bg-[var(--bg-canvas)]">
+      <div className="mx-auto flex max-w-[1440px] items-start gap-[24px] p-4 sm:p-[24px]">
+        <RailSkeleton />
+        <div className="flex-1 space-y-[24px]">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-[40px] w-28 rounded-full" />
+              <Skeleton className="size-9 rounded-[10px]" />
+              <Skeleton className="h-5 w-40" />
+            </div>
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-[40px] w-24 rounded-full" />
+              <Skeleton className="h-[40px] w-20 rounded-full" />
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Skeleton className="hidden h-5 w-40 md:block" />
-            <Skeleton className="h-8 w-20 rounded-lg" />
-            <Skeleton className="h-8 w-20 rounded-lg" />
+          <div className="flex items-end justify-between">
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-10 w-64" />
+              <Skeleton className="h-4 w-80" />
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="h-[40px] w-36 rounded-full" />
+              <Skeleton className="h-[40px] w-40 rounded-full" />
+            </div>
+          </div>
+          <Skeleton className="h-12 w-full rounded-[12px]" />
+          <div className="space-y-4 rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[24px]">
+            <Skeleton className="h-5 w-28" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-10 w-full" />
           </div>
         </div>
-      </header>
-
-      <div className="flex flex-1">
-        <aside className="hidden w-76 shrink-0 border-r border-[#E5E5E3] bg-[#F7F7F5] lg:block">
-          <div className="border-b border-[#E5E5E3] px-4 py-3">
-            <Skeleton className="h-3 w-24" />
-          </div>
-          <div className="space-y-2 p-3">
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((idx) => (
-              <Skeleton key={idx} className="h-9 w-full rounded-lg bg-[#EAEAE6]" />
-            ))}
-          </div>
-        </aside>
-
-        <main className="flex-1 bg-[#FFFFFF]">
-          <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-8">
-            <div className="flex items-start justify-between border-b border-[#E5E5E3] pb-6">
-              <div className="space-y-2">
-                <div className="flex gap-2">
-                  <Skeleton className="h-5 w-28 rounded-full" />
-                  <Skeleton className="h-5 w-12" />
-                </div>
-                <Skeleton className="h-8 w-64" />
-                <Skeleton className="h-4 w-80" />
-              </div>
-              <Skeleton className="h-8 w-40 rounded-lg" />
-            </div>
-            <Skeleton className="h-11 w-full rounded-xl" />
-            <div className="space-y-4 rounded-xl border border-[#E5E5E3] p-6">
-              <Skeleton className="h-5 w-28" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-9 w-full" />
-            </div>
-          </div>
-        </main>
       </div>
     </div>
   );
@@ -132,28 +116,23 @@ export function WorkspaceSkeleton() {
 
 export function ReportSkeleton() {
   return (
-    <div className="min-h-screen bg-[#F7F7F5]">
-      <div className="sticky top-0 z-30 border-b border-[#E5E5E3] bg-[#FFFFFF]">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Skeleton className="h-4 w-16" />
+    <div className="min-h-screen bg-[var(--bg-canvas)]">
+      <div className="border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex h-[64px] max-w-[960px] items-center justify-between px-4 sm:px-6">
+          <Skeleton className="h-[40px] w-20 rounded-full" />
           <div className="flex gap-2">
-            <Skeleton className="h-8 w-28 rounded-lg" />
-            <Skeleton className="h-8 w-24 rounded-lg" />
+            <Skeleton className="h-[40px] w-32 rounded-full" />
+            <Skeleton className="h-[40px] w-28 rounded-full" />
           </div>
         </div>
       </div>
-      <div className="mx-auto my-8 max-w-4xl space-y-6 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-8">
-        <div className="space-y-3 border-b border-[#E5E5E3] pb-6">
-          <Skeleton className="h-4 w-36" />
-          <Skeleton className="h-9 w-64" />
-          <div className="flex gap-3">
-            <Skeleton className="h-5 w-28" />
-            <Skeleton className="h-5 w-28" />
-            <Skeleton className="h-5 w-28" />
-          </div>
-        </div>
+      <div className="mx-auto my-8 max-w-[960px] space-y-6 px-4 sm:px-6">
+        <Skeleton className="h-36 w-full rounded-[16px]" />
         {[0, 1, 2].map((idx) => (
-          <div key={idx} className="space-y-2 rounded-lg border border-[#E5E5E3] p-4">
+          <div
+            key={idx}
+            className="space-y-2 rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5"
+          >
             <Skeleton className="h-5 w-48" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />
@@ -166,21 +145,16 @@ export function ReportSkeleton() {
 
 export function AuthSkeleton() {
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-[#F7F7F5] px-4 py-12">
-      <div className="mx-auto w-full max-w-[420px]">
-        <div className="mb-6 flex flex-col items-center gap-2">
-          <Skeleton className="size-10 rounded-xl bg-[#EAEAE6]" />
-          <Skeleton className="h-6 w-32 bg-[#EAEAE6]" />
-          <Skeleton className="h-4 w-44 bg-[#EAEAE6]" />
+    <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)]">
+      <div className="h-[64px] border-b border-[var(--border-default)]">
+        <div className="mx-auto flex h-full max-w-[1024px] items-center px-6">
+          <Skeleton className="h-7 w-28" />
         </div>
-        <div className="space-y-4 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
-          <div className="grid grid-cols-2 gap-2.5">
-            <Skeleton className="h-9 w-full rounded-lg" />
-            <Skeleton className="h-9 w-full rounded-lg" />
-          </div>
-          <Skeleton className="h-9 w-full rounded-lg" />
-          <Skeleton className="h-9 w-full rounded-lg" />
-          <Skeleton className="h-9 w-full rounded-lg" />
+      </div>
+      <div className="mx-auto flex w-full max-w-[1024px] flex-1 items-center px-6 py-12">
+        <div className="grid w-full gap-[16px] lg:grid-cols-[416px_1fr]">
+          <Skeleton className="h-[340px] rounded-[16px]" />
+          <Skeleton className="h-[420px] rounded-[16px]" />
         </div>
       </div>
     </div>
