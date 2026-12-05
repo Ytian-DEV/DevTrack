@@ -101,9 +101,9 @@ export function PitchDeckTool({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Presentation className="size-4" />
             7-Slide Pitch Deck
           </h3>
@@ -115,7 +115,7 @@ export function PitchDeckTool({
               setActiveSlideIdx(0);
               setPreviewOpen(true);
             }}
-            className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+            className="h-8 bg-[var(--accent-primary)] px-4 text-xs text-[var(--accent-on-primary)] hover:opacity-90"
           >
             <Presentation className="size-3.5" />
             Preview Slides
@@ -126,27 +126,27 @@ export function PitchDeckTool({
           {slides.map((slide) => (
             <div
               key={slide.key}
-              className="rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/50 p-3.5"
+              className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/50 p-3.5"
             >
               <div className="mb-1.5 flex items-center justify-between">
                 <Label
                   htmlFor={`slide-${slide.number}`}
-                  className="text-xs font-semibold text-[#1F1F1F]"
+                  className="text-xs font-semibold text-[var(--text-primary)]"
                 >
-                  <span className="mr-1.5 rounded border border-[#E5E5E3] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px]">
+                  <span className="mr-1.5 rounded border border-[var(--border-default)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px]">
                     Slide {slide.number}
                   </span>
                   {slide.title}
                 </Label>
               </div>
-              <p className="mb-2 text-[11px] text-[#6B6B68]">{slide.subtitle}</p>
+              <p className="mb-2 text-[11px] text-[var(--text-secondary)]">{slide.subtitle}</p>
               <Textarea
                 id={`slide-${slide.number}`}
                 rows={3}
                 placeholder={`Slide ${slide.number} points...`}
                 value={slide.content}
                 onChange={(e) => updateSlideContent(slide.number, e.target.value)}
-                className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                className="border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
               />
             </div>
           ))}
@@ -155,28 +155,28 @@ export function PitchDeckTool({
 
       {/* Slide Preview Modal */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-        <DialogContent className="border-[#E5E5E3] bg-[#FFFFFF] p-6 sm:max-w-2xl">
+        <DialogContent className="border-[var(--border-default)] bg-[var(--bg-surface)] p-6 sm:max-w-2xl">
           <DialogHeader>
             <div className="flex items-center justify-between pr-6">
-              <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F1F1F] tabular-nums">
+              <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-primary)] tabular-nums">
                 Slide {currentSlide.number} / {slides.length}
               </span>
             </div>
-            <DialogTitle className="mt-2 text-xl font-semibold text-[#1F1F1F]">
+            <DialogTitle className="mt-2 text-xl font-semibold text-[var(--text-primary)]">
               {currentSlide.title}
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#6B6B68]">
+            <DialogDescription className="text-xs text-[var(--text-secondary)]">
               {currentSlide.subtitle}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="my-2 min-h-[200px] rounded-xl border border-[#E5E5E3] bg-[#F7F7F5] p-6">
+          <div className="my-2 min-h-[200px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] p-6">
             {currentSlide.content.trim() ? (
-              <p className="whitespace-pre-line text-sm leading-relaxed text-[#1F1F1F]">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)]">
                 {currentSlide.content}
               </p>
             ) : (
-              <p className="text-sm italic text-[#9B9B96]">
+              <p className="text-sm italic text-[var(--text-secondary)]">
                 No content yet.
               </p>
             )}
@@ -189,7 +189,7 @@ export function PitchDeckTool({
               size="sm"
               disabled={activeSlideIdx === 0}
               onClick={() => setActiveSlideIdx((i) => Math.max(0, i - 1))}
-              className="h-8 border-[#E5E5E3] text-xs"
+              className="h-8 border-[var(--border-default)] text-xs"
             >
               <ChevronLeft className="size-3.5" />
               Previous
@@ -203,7 +203,7 @@ export function PitchDeckTool({
                   onClick={() => setActiveSlideIdx(idx)}
                   aria-label={`Go to slide ${s.number}`}
                   className={`size-2 rounded-full transition-colors ${
-                    idx === activeSlideIdx ? 'bg-[#1F1F1F]' : 'bg-[#D4D4D0]'
+                    idx === activeSlideIdx ? 'bg-[var(--text-primary)]' : 'bg-[var(--border-default)]'
                   }`}
                 />
               ))}
@@ -215,7 +215,7 @@ export function PitchDeckTool({
               size="sm"
               disabled={activeSlideIdx >= slides.length - 1}
               onClick={() => setActiveSlideIdx((i) => Math.min(slides.length - 1, i + 1))}
-              className="h-8 border-[#E5E5E3] text-xs"
+              className="h-8 border-[var(--border-default)] text-xs"
             >
               Next
               <ChevronRight className="size-3.5" />

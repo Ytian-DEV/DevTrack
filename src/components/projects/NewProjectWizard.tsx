@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowRight,
   Check,
   ImagePlus,
@@ -36,7 +35,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { toProjectAssetUri } from '@/lib/supabase/storage';
 import { cn } from '@/lib/utils';
-import { MATTE_BADGE, MATTE_BANNER } from '@/lib/ui/tones';
+import { MATTE_BANNER } from '@/lib/ui/tones';
 import type { LifecycleModel, ProjectMode, SoftwareCategory } from '@/types/database';
 
 interface NewProjectWizardProps {
@@ -172,44 +171,35 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      <div className="flex flex-col gap-3 border-b border-[#E5E5E3] pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6B68] hover:text-[#1F1F1F]"
-          >
-            <ArrowLeft className="size-3.5" />
-            Back
-          </Link>
-          <div className="mt-2 flex items-center gap-2.5">
-            <span className={cn('rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold', MATTE_BADGE.slate)}>
-              P0 · Setup
-            </span>
-          </div>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#1F1F1F]">
+          <span className="inline-flex rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text-secondary)]">
+            P0 · Setup
+          </span>
+          <h1 className="mt-2 text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
             New Project
           </h1>
         </div>
       </div>
 
       {error && (
-        <div className={cn('flex items-start gap-2.5 rounded-xl p-4 text-sm', MATTE_BANNER.error)}>
+        <div className={cn('flex items-start gap-2.5 rounded-[16px] p-4 text-sm', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Section 1: Project Identity */}
-      <section className="rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] p-6 shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
+      <section className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[24px]">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-[#1F1F1F]">1. Identity</h2>
+          <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">1. Identity</h2>
         </div>
 
         <div className="grid gap-6 md:grid-cols-[1fr_auto]">
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="project-name" className="text-xs font-medium text-[#1F1F1F]">
-                Project Name <span className="text-red-500">*</span>
+              <Label htmlFor="project-name" className="text-[12px] font-medium text-[var(--text-secondary)]">
+                Project Name <span className="text-[var(--status-danger)]">*</span>
               </Label>
               <Input
                 id="project-name"
@@ -217,12 +207,12 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 placeholder="e.g., DevTrack"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-9 scroll-mt-24 border-[#E5E5E3]"
+                className="scroll-mt-24"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="project-tagline" className="text-xs font-medium text-[#1F1F1F]">
+              <Label htmlFor="project-tagline" className="text-[12px] font-medium text-[var(--text-secondary)]">
                 Tagline
               </Label>
               <Input
@@ -230,13 +220,13 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 placeholder="One-line summary"
                 value={tagline}
                 onChange={(e) => setTagline(e.target.value)}
-                className="h-9 scroll-mt-24 border-[#E5E5E3]"
+                className="scroll-mt-24"
               />
             </div>
           </div>
 
           <div className="flex flex-col items-start gap-2">
-            <Label className="text-xs font-medium text-[#1F1F1F]">Logo (optional)</Label>
+            <Label className="text-[12px] font-medium text-[var(--text-secondary)]">Logo (optional)</Label>
             <div className="flex items-center gap-3">
               {logoPreview ? (
                 <div className="relative">
@@ -244,19 +234,19 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                   <img
                     src={logoPreview}
                     alt="Project logo preview"
-                    className="size-20 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5] object-cover"
+                    className="size-20 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-subtle)] object-cover"
                   />
                   <button
                     type="button"
                     onClick={clearLogo}
                     aria-label="Remove logo"
-                    className="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border border-[#D4D4D0] bg-[#FFFFFF] text-[#1F1F1F] shadow-xs hover:bg-[#EAEAE6] active:bg-[#D8D8D2]"
+                    className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   >
                     <X className="size-3" />
                   </button>
                 </div>
               ) : (
-                <label className="flex size-20 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#D1D1CE] bg-[#F7F7F5] text-[#6B6B68] transition-colors hover:border-[#1F1F1F] hover:text-[#1F1F1F]">
+                <label className="flex size-20 cursor-pointer flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]">
                   <ImagePlus className="size-5" />
                   <span className="mt-1 text-[10px] font-medium">Upload</span>
                   <input
@@ -268,15 +258,15 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 </label>
               )}
             </div>
-            <p className="text-[11px] text-[#6B6B68]">PNG, JPG, WebP, SVG · max 5 MB</p>
+            <p className="text-[11px] text-[var(--text-secondary)]">PNG, JPG, WebP, SVG · max 5 MB</p>
           </div>
         </div>
       </section>
 
       {/* Section 2: Gating Mode */}
-      <section className="rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] p-6 shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
+      <section className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[24px]">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-[#1F1F1F]">2. Gating Mode</h2>
+          <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">2. Gating Mode</h2>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -288,42 +278,42 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 type="button"
                 onClick={() => setMode(option.value)}
                 className={cn(
-                  'flex flex-col items-start rounded-xl border p-4 text-left transition-all',
+                  'flex flex-col items-start rounded-[12px] border p-4 text-left transition-all',
                   selected
-                    ? 'border-[#1F1F1F] bg-[#F7F7F5] ring-1 ring-[#1F1F1F]'
-                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--bg-subtle)] ring-1 ring-[var(--accent-primary)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]/50'
                 )}
               >
                 <div className="flex w-full items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1F1F1F]">
+                  <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--text-primary)]">
                     {option.value === 'full_se' ? (
-                      <Lock className="size-4 text-[#5562CE]" />
+                      <Lock className="size-4 text-[var(--text-primary)]" />
                     ) : (
-                      <Sparkles className="size-4 text-[#1F1F1F]" />
+                      <Sparkles className="size-4 text-[var(--text-primary)]" />
                     )}
                     {option.title}
                   </span>
                   <span
                     className={cn(
-                      'rounded-full border px-2 py-0.5 text-[10px] font-medium',
-                      option.value === 'full_se'
-                        ? MATTE_BADGE.indigo
-                        : 'border-[#E5E5E3] bg-[#FFFFFF] text-[#6B6B68]'
+                      'rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                      selected
+                        ? 'border-transparent bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                        : 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                     )}
                   >
                     {option.badge}
                   </span>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-[#6B6B68]">
+                <p className="mt-2 text-[12px] leading-relaxed text-[var(--text-secondary)]">
                   {option.description}
                 </p>
                 <ul className="mt-3 space-y-1.5">
                   {option.highlights.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-1.5 text-xs text-[#1F1F1F]"
+                      className="flex items-start gap-1.5 text-[12px] text-[var(--text-primary)]"
                     >
-                      <Check className="mt-0.5 size-3.5 shrink-0 text-[#228564]" />
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-[var(--status-success)]" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -335,16 +325,16 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
       </section>
 
       {/* Section 3: Classification & Tech Stack */}
-      <section className="rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] p-6 shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
+      <section className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[24px]">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-[#1F1F1F]">
+          <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
             3. Stack &amp; Model
           </h2>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#1F1F1F]">Software Category</Label>
+            <Label className="text-[12px] font-medium text-[var(--text-secondary)]">Software Category</Label>
             <Select
               value={softwareCategory}
               items={CATEGORY_OPTIONS.map((opt) => ({
@@ -355,7 +345,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 if (val) setSoftwareCategory(val as SoftwareCategory);
               }}
             >
-              <SelectTrigger className="h-9 w-full border-[#E5E5E3] bg-[#FFFFFF]">
+              <SelectTrigger className="h-10 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -369,7 +359,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium text-[#1F1F1F]">Lifecycle Model</Label>
+            <Label className="text-[12px] font-medium text-[var(--text-secondary)]">Lifecycle Model</Label>
             <Select
               value={lifecycleModel}
               items={LIFECYCLE_OPTIONS.map((opt) => ({
@@ -380,7 +370,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                 if (val) setLifecycleModel(val as LifecycleModel);
               }}
             >
-              <SelectTrigger className="h-9 w-full border-[#E5E5E3] bg-[#FFFFFF]">
+              <SelectTrigger className="h-10 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -395,7 +385,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
         </div>
 
         <div className="mt-5 space-y-2.5">
-          <Label className="text-xs font-medium text-[#1F1F1F]">Tech Stack Tags</Label>
+          <Label className="text-[12px] font-medium text-[var(--text-secondary)]">Tech Stack Tags</Label>
 
           <div className="flex flex-wrap gap-1.5">
             {TECH_STACK_PRESETS.map((tag) => {
@@ -406,10 +396,10 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                   type="button"
                   onClick={() => togglePresetTech(tag)}
                   className={cn(
-                    'rounded-md border px-2.5 py-1 font-mono text-xs transition-colors',
+                    'rounded-full border px-3 py-1 font-mono text-[12px] transition-colors',
                     active
-                      ? 'border-[#1F1F1F] bg-[#1F1F1F] text-white'
-                      : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68] hover:border-[#C9C9C5] hover:text-[#1F1F1F]'
+                      ? 'border-transparent bg-[var(--accent-primary)] text-[var(--accent-on-primary)]'
+                      : 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   )}
                 >
                   {tag}
@@ -429,13 +419,13 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
                   addCustomTech();
                 }
               }}
-              className="h-9 scroll-mt-24 border-[#E5E5E3]"
+              className="scroll-mt-24"
             />
             <Button
               type="button"
               variant="outline"
               onClick={addCustomTech}
-              className="h-9"
+              className="h-10 px-4"
             >
               <Plus className="size-4" />
               Add
@@ -447,14 +437,14 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
               {techStack.map((tag) => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[11px] text-[#1F1F1F]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-primary)]"
                 >
                   {tag}
                   <button
                     type="button"
                     onClick={() => togglePresetTech(tag)}
                     aria-label={`Remove ${tag}`}
-                    className="text-[#6B6B68] hover:text-[#1F1F1F]"
+                    className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
                     <X className="size-3" />
                   </button>
@@ -466,17 +456,19 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
       </section>
 
       {/* Section 4: Optional Quick-Start Problem & Audience */}
-      <section className="rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] p-6 shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
+      <section className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[24px]">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-[#1F1F1F]">
+          <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
             4. Problem &amp; Audience{' '}
-            <span className="font-normal text-xs text-[#6B6B68]">(Optional · pre-fills P0.2)</span>
+            <span className="text-[12px] font-normal text-[var(--text-secondary)]">
+              (Optional · pre-fills P0.2)
+            </span>
           </h2>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="problem-statement" className="text-xs font-medium text-[#1F1F1F]">
+            <Label htmlFor="problem-statement" className="text-[12px] font-medium text-[var(--text-secondary)]">
               Problem
             </Label>
             <Textarea
@@ -485,12 +477,12 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
               placeholder="What problem does this solve?"
               value={problemStatement}
               onChange={(e) => setProblemStatement(e.target.value)}
-              className="scroll-mt-24 border-[#E5E5E3] bg-[#FFFFFF]"
+              className="scroll-mt-24"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="target-audience" className="text-xs font-medium text-[#1F1F1F]">
+            <Label htmlFor="target-audience" className="text-[12px] font-medium text-[var(--text-secondary)]">
               Target Audience
             </Label>
             <Textarea
@@ -499,18 +491,18 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
               placeholder="Who will use it?"
               value={targetAudience}
               onChange={(e) => setTargetAudience(e.target.value)}
-              className="scroll-mt-24 border-[#E5E5E3] bg-[#FFFFFF]"
+              className="scroll-mt-24"
             />
           </div>
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5E3] pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-default)] pt-5">
         <Link
           href="/dashboard"
           className={cn(
-            buttonVariants({ variant: 'outline' }),
-            'h-9'
+            buttonVariants({ variant: 'outline', size: 'lg' }),
+            'h-[40px] px-[18px]'
           )}
         >
           Cancel
@@ -519,7 +511,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
         <Button
           type="submit"
           disabled={submitting}
-          className="h-9 bg-[#3574C8] px-5 text-white shadow-xs hover:bg-[#2B62AE] active:bg-[#245396]"
+          className="h-[40px] px-[18px]"
         >
           {submitting ? (
             <>

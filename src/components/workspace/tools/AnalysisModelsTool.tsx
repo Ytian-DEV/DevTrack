@@ -212,9 +212,9 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
   return (
     <div className="space-y-6">
       {/* 1. Use Case Diagram Helper */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Workflow className="size-4" />
             1. Use Cases (Verb + Object)
           </h3>
@@ -223,13 +223,13 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
         {/* Actors */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[#1F1F1F]">Actors</p>
+            <p className="text-xs font-semibold text-[var(--text-primary)]">Actors</p>
             <Button
               type="button"
               variant="outline"
               size="xs"
               onClick={addActor}
-              className="border-[#E5E5E3] text-xs"
+              className="border-[var(--border-default)] text-xs"
             >
               <Plus className="size-3" />
               Add Actor
@@ -240,14 +240,14 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
             {data.actors.map((actor) => (
               <div
                 key={actor.id}
-                className="flex flex-col gap-2 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/60 p-3"
+                className="flex flex-col gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)]/60 p-3"
               >
                 <div className="flex items-center gap-2">
                   <Input
                     value={actor.name}
                     placeholder="Actor name"
                     onChange={(e) => updateActor(actor.id, { name: e.target.value })}
-                    className="h-7 flex-1 border-[#E5E5E3] bg-[#FFFFFF] text-xs font-medium"
+                    className="h-7 flex-1 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs font-medium"
                   />
                   <Select
                     value={actor.kind}
@@ -255,7 +255,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       v && updateActor(actor.id, { kind: v as 'Primary' | 'Secondary' })
                     }
                   >
-                    <SelectTrigger className="h-7 w-28 border-[#E5E5E3] bg-[#FFFFFF] text-[11px]">
+                    <SelectTrigger className="h-7 w-28 border-[var(--border-default)] bg-[var(--bg-surface)] text-[11px]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -267,7 +267,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                     type="button"
                     onClick={() => removeActor(actor.id)}
                     aria-label="Remove actor"
-                    className="rounded p-1 text-[#9B9B96] hover:bg-[#FFFFFF] hover:text-red-600"
+                    className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--status-danger)]"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -276,7 +276,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                   value={actor.description}
                   placeholder="Role..."
                   onChange={(e) => updateActor(actor.id, { description: e.target.value })}
-                  className="h-7 border-[#E5E5E3] bg-[#FFFFFF] text-[11px]"
+                  className="h-7 border-[var(--border-default)] bg-[var(--bg-surface)] text-[11px]"
                 />
               </div>
             ))}
@@ -284,15 +284,15 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
         </div>
 
         {/* Use Cases */}
-        <div className="space-y-2 border-t border-[#E5E5E3] pt-4">
+        <div className="space-y-2 border-t border-[var(--border-default)] pt-4">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-[#1F1F1F]">Use Cases</p>
+            <p className="text-xs font-semibold text-[var(--text-primary)]">Use Cases</p>
             <Button
               type="button"
               variant="outline"
               size="xs"
               onClick={addUseCase}
-              className="border-[#E5E5E3] text-xs"
+              className="border-[var(--border-default)] text-xs"
             >
               <Plus className="size-3" />
               Add Use Case
@@ -305,25 +305,25 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
               return (
                 <div
                   key={uc.id}
-                  className="rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] p-3"
+                  className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-3"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <Input
                       value={uc.code}
                       onChange={(e) => updateUseCase(uc.id, { code: e.target.value })}
-                      className="h-8 w-20 border-[#E5E5E3] font-mono text-xs font-semibold"
+                      className="h-8 w-20 border-[var(--border-default)] font-mono text-xs font-semibold"
                     />
                     <Input
                       value={uc.name}
                       placeholder="Verb + Object (e.g., Generate Report)"
                       onChange={(e) => updateUseCase(uc.id, { name: e.target.value })}
-                      className="h-8 flex-1 border-[#E5E5E3] text-xs font-medium"
+                      className="h-8 flex-1 border-[var(--border-default)] text-xs font-medium"
                     />
                     <Input
                       value={uc.actor}
                       placeholder="Actor"
                       onChange={(e) => updateUseCase(uc.id, { actor: e.target.value })}
-                      className="h-8 w-full border-[#E5E5E3] text-xs sm:w-36"
+                      className="h-8 w-full border-[var(--border-default)] text-xs sm:w-36"
                     />
                     <button
                       type="button"
@@ -340,7 +340,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       value={uc.summary}
                       placeholder="Summary..."
                       onChange={(e) => updateUseCase(uc.id, { summary: e.target.value })}
-                      className="h-7 flex-1 border-[#E5E5E3] bg-[#F7F7F5]/40 text-[11px]"
+                      className="h-7 flex-1 border-[var(--border-default)] bg-[var(--bg-subtle)]/40 text-[11px]"
                     />
                     <span
                       className={cn(
@@ -349,7 +349,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                           ? MATTE_BADGE.emerald
                           : validation.status === 'warning'
                             ? MATTE_BADGE.amber
-                            : 'border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]'
+                            : 'border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                       )}
                     >
                       {validation.status === 'valid' ? (
@@ -368,9 +368,9 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
       </div>
 
       {/* 2. Data Dictionary Builder */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Database className="size-4" />
             2. Data Dictionary
           </h3>
@@ -379,16 +379,16 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
             variant="outline"
             size="sm"
             onClick={addDataField}
-            className="h-8 border-[#E5E5E3] text-xs"
+            className="h-8 border-[var(--border-default)] text-xs"
           >
             <Plus className="size-3.5" />
             Add Field
           </Button>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+        <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
           <table className="w-full min-w-[780px] text-left text-xs">
-            <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+            <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
               <tr>
                 <th className="w-36 px-2.5 py-2 font-medium">Field Name</th>
                 <th className="w-28 px-2.5 py-2 font-medium">Data Type</th>
@@ -400,15 +400,15 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                 <th className="w-9 px-2 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E3]">
+            <tbody className="divide-y divide-[var(--border-default)]">
               {data.dataDictionary.map((row) => (
-                <tr key={row.id} className="bg-[#FFFFFF]">
+                <tr key={row.id} className="bg-[var(--bg-surface)]">
                   <td className="px-2.5 py-1.5">
                     <Input
                       value={row.fieldName}
                       placeholder="user_id"
                       onChange={(e) => updateDataField(row.id, { fieldName: e.target.value })}
-                      className="h-7 border-[#E5E5E3] font-mono text-xs"
+                      className="h-7 border-[var(--border-default)] font-mono text-xs"
                     />
                   </td>
                   <td className="px-2.5 py-1.5">
@@ -416,7 +416,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       value={row.dataType}
                       onValueChange={(v) => v && updateDataField(row.id, { dataType: v })}
                     >
-                      <SelectTrigger className="h-7 w-full border-[#E5E5E3] font-mono text-[11px]">
+                      <SelectTrigger className="h-7 w-full border-[var(--border-default)] font-mono text-[11px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -433,7 +433,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       value={row.size}
                       placeholder="255"
                       onChange={(e) => updateDataField(row.id, { size: e.target.value })}
-                      className="h-7 border-[#E5E5E3] font-mono text-xs"
+                      className="h-7 border-[var(--border-default)] font-mono text-xs"
                     />
                   </td>
                   <td className="px-2 py-1.5 text-center">
@@ -441,12 +441,12 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       type="button"
                       onClick={() => updateDataField(row.id, { required: !row.required })}
                       aria-label="Toggle required"
-                      className="inline-flex items-center justify-center rounded p-1 hover:bg-[#EAEAE6] active:bg-[#D8D8D2]"
+                      className="inline-flex items-center justify-center rounded p-1 hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]"
                     >
                       {row.required ? (
-                        <CheckSquare className="size-4 text-emerald-600" />
+                        <CheckSquare className="size-4 text-[var(--status-success)]" />
                       ) : (
-                        <Square className="size-4 text-[#9B9B96]" />
+                        <Square className="size-4 text-[var(--text-secondary)]" />
                       )}
                     </button>
                   </td>
@@ -455,12 +455,12 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       type="button"
                       onClick={() => updateDataField(row.id, { unique: !row.unique })}
                       aria-label="Toggle unique"
-                      className="inline-flex items-center justify-center rounded p-1 hover:bg-[#EAEAE6] active:bg-[#D8D8D2]"
+                      className="inline-flex items-center justify-center rounded p-1 hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]"
                     >
                       {row.unique ? (
-                        <CheckSquare className="size-4 text-indigo-600" />
+                        <CheckSquare className="size-4 text-[var(--text-primary)]" />
                       ) : (
-                        <Square className="size-4 text-[#9B9B96]" />
+                        <Square className="size-4 text-[var(--text-secondary)]" />
                       )}
                     </button>
                   </td>
@@ -469,7 +469,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       value={row.defaultValue}
                       placeholder="—"
                       onChange={(e) => updateDataField(row.id, { defaultValue: e.target.value })}
-                      className="h-7 border-[#E5E5E3] font-mono text-xs"
+                      className="h-7 border-[var(--border-default)] font-mono text-xs"
                     />
                   </td>
                   <td className="px-2.5 py-1.5">
@@ -477,7 +477,7 @@ export function AnalysisModelsTool({ value, onChange }: AnalysisModelsToolProps)
                       value={row.description}
                       placeholder="Purpose & constraints"
                       onChange={(e) => updateDataField(row.id, { description: e.target.value })}
-                      className="h-7 border-[#E5E5E3] text-xs"
+                      className="h-7 border-[var(--border-default)] text-xs"
                     />
                   </td>
                   <td className="px-2 py-1.5 text-right">

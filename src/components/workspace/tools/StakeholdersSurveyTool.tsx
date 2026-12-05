@@ -173,9 +173,9 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
   return (
     <div className="space-y-6">
       {/* 1. Stakeholder Registry */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Users className="size-4" />
             1. Stakeholders
           </h3>
@@ -184,16 +184,16 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
             variant="outline"
             size="sm"
             onClick={addStakeholder}
-            className="h-8 border-[#E5E5E3] text-xs"
+            className="h-8 border-[var(--border-default)] text-xs"
           >
             <Plus className="size-3.5" />
             Add Stakeholder
           </Button>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+        <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
           <table className="w-full min-w-[640px] text-left text-xs">
-            <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+            <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
               <tr>
                 <th className="px-3 py-2 font-medium">Name / Role</th>
                 <th className="w-36 px-3 py-2 font-medium">Type</th>
@@ -202,22 +202,22 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
                 <th className="w-10 px-2 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E3]">
+            <tbody className="divide-y divide-[var(--border-default)]">
               {data.stakeholders.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                  <td colSpan={5} className="px-3 py-6 text-center text-xs text-[var(--text-secondary)]">
                     No stakeholders yet.
                   </td>
                 </tr>
               ) : (
                 data.stakeholders.map((st) => (
-                  <tr key={st.id} className="bg-[#FFFFFF]">
+                  <tr key={st.id} className="bg-[var(--bg-surface)]">
                     <td className="px-3 py-2">
                       <Input
                         value={st.nameRole}
                         placeholder="e.g., Faculty Advisor / Operations Lead"
                         onChange={(e) => updateStakeholder(st.id, { nameRole: e.target.value })}
-                        className="h-8 border-[#E5E5E3] text-xs"
+                        className="h-8 border-[var(--border-default)] text-xs"
                       />
                     </td>
                     <td className="px-3 py-2">
@@ -227,7 +227,7 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
                           if (val) updateStakeholder(st.id, { type: val as StakeholderType });
                         }}
                       >
-                        <SelectTrigger className="h-8 w-full border-[#E5E5E3] text-xs">
+                        <SelectTrigger className="h-8 w-full border-[var(--border-default)] text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -243,7 +243,7 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
                         value={st.availability}
                         placeholder="e.g., Bi-weekly review"
                         onChange={(e) => updateStakeholder(st.id, { availability: e.target.value })}
-                        className="h-8 border-[#E5E5E3] text-xs"
+                        className="h-8 border-[var(--border-default)] text-xs"
                       />
                     </td>
                     <td className="px-3 py-2">
@@ -253,7 +253,7 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
                           if (val) updateStakeholder(st.id, { influence: val as InfluenceLevel });
                         }}
                       >
-                        <SelectTrigger className="h-8 w-full border-[#E5E5E3] text-xs">
+                        <SelectTrigger className="h-8 w-full border-[var(--border-default)] text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -282,9 +282,9 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
       </div>
 
       {/* 2. Survey Questionnaire Builder */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <ClipboardList className="size-4" />
             2. Survey Builder
           </h3>
@@ -294,11 +294,11 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
             variant="outline"
             size="sm"
             onClick={handleCopyMarkdown}
-            className="h-8 border-[#E5E5E3] bg-[#F7F7F5] text-xs font-medium text-[#1F1F1F]"
+            className="h-8 border-[var(--border-default)] bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-primary)]"
           >
             {copied ? (
               <>
-                <Check className="size-3.5 text-emerald-600" />
+                <Check className="size-3.5 text-[var(--status-success)]" />
                 Copied!
               </>
             ) : (
@@ -312,19 +312,19 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="survey-title" className="text-xs font-medium text-[#1F1F1F]">
+            <Label htmlFor="survey-title" className="text-xs font-medium text-[var(--text-primary)]">
               Survey Title
             </Label>
             <Input
               id="survey-title"
               value={data.surveyTitle}
               onChange={(e) => onChange({ ...data, surveyTitle: e.target.value })}
-              className="h-9 border-[#E5E5E3] text-xs"
+              className="h-9 border-[var(--border-default)] text-xs"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="privacy-consent" className="text-xs font-medium text-[#1F1F1F]">
+            <Label htmlFor="privacy-consent" className="text-xs font-medium text-[var(--text-primary)]">
               Data Privacy Act Consent Header
             </Label>
             <Textarea
@@ -332,13 +332,13 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
               rows={3}
               value={data.privacyConsentHeader}
               onChange={(e) => onChange({ ...data, privacyConsentHeader: e.target.value })}
-              className="border-[#E5E5E3] bg-[#F7F7F5]/60 text-xs"
+              className="border-[var(--border-default)] bg-[var(--bg-subtle)]/60 text-xs"
             />
           </div>
 
           <div className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-medium text-[#1F1F1F]">
+              <Label className="text-xs font-medium text-[var(--text-primary)]">
                 Rating Items (1–5)
               </Label>
               <Button
@@ -346,7 +346,7 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
                 variant="outline"
                 size="xs"
                 onClick={addRatingItem}
-                className="border-[#E5E5E3] text-xs"
+                className="border-[var(--border-default)] text-xs"
               >
                 <Plus className="size-3" />
                 Add Question
@@ -356,28 +356,28 @@ export function StakeholdersSurveyTool({ value, onChange }: StakeholdersSurveyTo
             {data.ratingItems.map((item, idx) => (
               <div
                 key={item.id}
-                className="flex flex-col gap-2 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/40 p-3 sm:flex-row sm:items-center"
+                className="flex flex-col gap-2 rounded-lg border border-[var(--border-default)] bg-[var(--bg-subtle)]/40 p-3 sm:flex-row sm:items-center"
               >
-                <span className="font-mono text-[11px] font-semibold text-[#6B6B68]">
+                <span className="font-mono text-[11px] font-semibold text-[var(--text-secondary)]">
                   Q{idx + 1}
                 </span>
                 <Input
                   value={item.feature}
                   placeholder="Feature (e.g., Gantt Export)"
                   onChange={(e) => updateRatingItem(item.id, { feature: e.target.value })}
-                  className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs sm:w-48"
+                  className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs sm:w-48"
                 />
                 <Input
                   value={item.prompt}
                   placeholder="Question (1–5)"
                   onChange={(e) => updateRatingItem(item.id, { prompt: e.target.value })}
-                  className="h-8 flex-1 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                  className="h-8 flex-1 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                 />
                 <button
                   type="button"
                   onClick={() => removeRatingItem(item.id)}
                   aria-label="Remove rating question"
-                  className="self-end rounded p-1 text-[#9B9B96] hover:bg-[#FFFFFF] hover:text-red-600 sm:self-center"
+                  className="self-end rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--status-danger)] sm:self-center"
                 >
                   <Trash2 className="size-3.5" />
                 </button>

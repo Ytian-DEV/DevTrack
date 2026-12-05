@@ -323,51 +323,51 @@ export function TestCaseRtmTool({
 
       {/* RTM Metrics Strip */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Test Coverage
           </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
             {rtmStats.coveragePct}%
           </p>
-          <p className="mt-0.5 text-[11px] text-[#6B6B68] tabular-nums">
+          <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
             {rtmStats.coveredCount} of {rtmStats.totalReqs} covered
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Pass Rate
           </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#228564] tabular-nums">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[var(--status-success)] tabular-nums">
             {rtmStats.passRatePct}%
           </p>
-          <p className="mt-0.5 text-[11px] text-[#6B6B68] tabular-nums">
+          <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] tabular-nums">
             {rtmStats.passed} of {rtmStats.totalCases} passed
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Test Cases
           </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
             {rtmStats.totalCases}
           </p>
-          <p className="mt-0.5 text-[11px] text-[#6B6B68]">
+          <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
             Total logged
           </p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <Tabs defaultValue="cases">
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
               <ClipboardCheck className="size-4" />
               Test Cases &amp; RTM
             </h3>
-            <TabsList className="bg-[#F7F7F5]">
+            <TabsList className="bg-[var(--bg-subtle)]">
               <TabsTrigger value="cases" className="text-xs">
                 Test Cases ({testCases.length})
               </TabsTrigger>
@@ -381,36 +381,36 @@ export function TestCaseRtmTool({
           <TabsContent value="cases" className="space-y-4">
             <form
               onSubmit={handleCreateTestCase}
-              className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+              className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/60 p-4"
             >
-              <p className="text-xs font-semibold text-[#1F1F1F]">Add Test Case</p>
+              <p className="text-xs font-semibold text-[var(--text-primary)]">Add Test Case</p>
 
               <div className="grid gap-2 sm:grid-cols-[110px_150px_1fr_140px]">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">TC Code</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">TC Code</Label>
                   <Input
                     value={testCode}
                     onChange={(e) => setTestCode(e.target.value)}
                     placeholder="TC-001"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Test Suite</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Test Suite</Label>
                   <Input
                     value={suiteName}
                     onChange={(e) => setSuiteName(e.target.value)}
                     placeholder="Auth / Gating"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Linked Requirement</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Linked Requirement</Label>
                   <Select
                     value={requirementId}
                     onValueChange={(v) => v && setRequirementId(v)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue placeholder="Link requirement..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -424,12 +424,12 @@ export function TestCaseRtmTool({
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Status</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Status</Label>
                   <Select
                     value={status}
                     onValueChange={(v) => v && setStatus(v as TestCaseStatus)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -444,21 +444,21 @@ export function TestCaseRtmTool({
 
               <div className="grid gap-2 sm:grid-cols-[1fr_160px]">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Summary</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Summary</Label>
                   <Input
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g., Strict gating blocks Phase 2 until Phase 1 is done"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Test Cycle</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Test Cycle</Label>
                   <Select
                     value={testCycle}
                     onValueChange={(v) => v && setTestCycle(v as TestCaseCycle)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -477,7 +477,7 @@ export function TestCaseRtmTool({
               {/* Dynamic Steps */}
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between">
-                  <Label className="text-[11px] font-medium text-[#6B6B68]">
+                  <Label className="text-[11px] font-medium text-[var(--text-secondary)]">
                     Test Steps (Action → Expected Result)
                   </Label>
                   <Button
@@ -485,7 +485,7 @@ export function TestCaseRtmTool({
                     variant="outline"
                     size="xs"
                     onClick={addStepRow}
-                    className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   >
                     <Plus className="size-3" />
                     Add Step
@@ -494,26 +494,26 @@ export function TestCaseRtmTool({
 
                 {steps.map((step, idx) => (
                   <div key={step.id} className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <span className="w-8 shrink-0 font-mono text-[10px] font-semibold text-[#6B6B68]">
+                    <span className="w-8 shrink-0 font-mono text-[10px] font-semibold text-[var(--text-secondary)]">
                       #{idx + 1}
                     </span>
                     <Input
                       value={step.action}
                       placeholder="Step action..."
                       onChange={(e) => updateStepRow(step.id, { action: e.target.value })}
-                      className="h-8 flex-1 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                      className="h-8 flex-1 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                     />
                     <Input
                       value={step.expected}
                       placeholder="Expected result..."
                       onChange={(e) => updateStepRow(step.id, { expected: e.target.value })}
-                      className="h-8 flex-1 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                      className="h-8 flex-1 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                     />
                     <button
                       type="button"
                       onClick={() => removeStepRow(step.id)}
                       aria-label="Remove test step"
-                      className="rounded p-1 text-[#9B9B96] hover:text-red-600"
+                      className="rounded p-1 text-[var(--text-secondary)] hover:text-[var(--status-danger)]"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -525,7 +525,7 @@ export function TestCaseRtmTool({
                 <Button
                   type="submit"
                   disabled={saving}
-                  className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+                  className="h-8 bg-[var(--accent-primary)] px-4 text-xs text-[var(--accent-on-primary)] hover:opacity-90"
                 >
                   {saving ? (
                     <>
@@ -543,9 +543,9 @@ export function TestCaseRtmTool({
             </form>
 
             {/* Test Cases Table */}
-            <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+            <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
               <table className="w-full min-w-[740px] text-left text-xs">
-                <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+                <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                   <tr>
                     <th className="w-24 px-3 py-2 font-medium">TC Code</th>
                     <th className="w-28 px-3 py-2 font-medium">Suite</th>
@@ -555,10 +555,10 @@ export function TestCaseRtmTool({
                     <th className="w-12 px-2 py-2" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E5E3]">
+                <tbody className="divide-y divide-[var(--border-default)]">
                   {testCases.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                      <td colSpan={6} className="px-3 py-6 text-center text-xs text-[var(--text-secondary)]">
                         No test cases yet.
                       </td>
                     </tr>
@@ -568,18 +568,18 @@ export function TestCaseRtmTool({
                       const parsedSteps = parseSteps(tc.steps);
 
                       return (
-                        <tr key={tc.id} className="bg-[#FFFFFF] align-top">
-                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-amber-800">
+                        <tr key={tc.id} className="bg-[var(--bg-surface)] align-top">
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--status-warning)]">
                             {tc.test_code}
                           </td>
-                          <td className="px-3 py-2.5 text-[#6B6B68]">{tc.suite_name}</td>
-                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-indigo-700">
+                          <td className="px-3 py-2.5 text-[var(--text-secondary)]">{tc.suite_name}</td>
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
                             {linkedReq?.req_code ?? '—'}
                           </td>
                           <td className="px-3 py-2.5">
-                            <p className="font-medium text-[#1F1F1F]">{tc.title}</p>
+                            <p className="font-medium text-[var(--text-primary)]">{tc.title}</p>
                             {parsedSteps.length > 0 && (
-                              <ul className="mt-1 space-y-0.5 text-[11px] text-[#6B6B68]">
+                              <ul className="mt-1 space-y-0.5 text-[11px] text-[var(--text-secondary)]">
                                 {parsedSteps.map((s, i) => (
                                   <li key={s.id ?? i}>
                                     <span className="font-mono text-[10px]">{i + 1}.</span> {s.action}
@@ -594,7 +594,7 @@ export function TestCaseRtmTool({
                               value={tc.status}
                               onValueChange={(v) => v && updateCaseStatus(tc, v as TestCaseStatus)}
                             >
-                              <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                              <SelectTrigger className="h-7 w-full border-[var(--border-default)] text-[11px]">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -615,7 +615,7 @@ export function TestCaseRtmTool({
                               className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                             >
                               {deletingId === tc.id ? (
-                                <Loader2 className="size-3.5 animate-spin text-red-600" />
+                                <Loader2 className="size-3.5 animate-spin text-[var(--status-danger)]" />
                               ) : (
                                 <Trash2 className="size-3.5" />
                               )}
@@ -632,16 +632,16 @@ export function TestCaseRtmTool({
 
           {/* TAB 2: Auto-Generated RTM */}
           <TabsContent value="rtm" className="mt-2">
-            <div className="mb-3 flex items-center gap-2 text-xs text-[#6B6B68]">
-              <GitCompare className="size-4 text-[#1F1F1F]" />
+            <div className="mb-3 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <GitCompare className="size-4 text-[var(--text-primary)]" />
               <span>
                 Auto-generated from requirements &amp; test cases.
               </span>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+            <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
               <table className="w-full min-w-[660px] text-left text-xs">
-                <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+                <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                   <tr>
                     <th className="w-24 px-3 py-2 font-medium">FR Code</th>
                     <th className="px-3 py-2 font-medium">Functional Requirement</th>
@@ -650,10 +650,10 @@ export function TestCaseRtmTool({
                     <th className="w-28 px-3 py-2 font-medium">Coverage</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E5E3]">
+                <tbody className="divide-y divide-[var(--border-default)]">
                   {(functionalReqs.length > 0 ? functionalReqs : requirements).length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                      <td colSpan={5} className="px-3 py-6 text-center text-xs text-[var(--text-secondary)]">
                         No requirements logged in Phase 2.
                       </td>
                     </tr>
@@ -664,15 +664,15 @@ export function TestCaseRtmTool({
                       const hasFail = linkedCases.some((tc) => tc.status === 'failed');
 
                       return (
-                        <tr key={req.id} className="bg-[#FFFFFF] align-top">
-                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-indigo-700">
+                        <tr key={req.id} className="bg-[var(--bg-surface)] align-top">
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
                             {req.req_code}
                           </td>
-                          <td className="px-3 py-2.5 font-medium text-[#1F1F1F]">{req.title}</td>
-                          <td className="px-3 py-2.5 capitalize text-[#6B6B68]">{req.priority}</td>
+                          <td className="px-3 py-2.5 font-medium text-[var(--text-primary)]">{req.title}</td>
+                          <td className="px-3 py-2.5 capitalize text-[var(--text-secondary)]">{req.priority}</td>
                           <td className="px-3 py-2.5">
                             {linkedCases.length === 0 ? (
-                              <span className="text-[11px] text-[#9B9B96]">No test cases linked</span>
+                              <span className="text-[11px] text-[var(--text-secondary)]">No test cases linked</span>
                             ) : (
                               <div className="flex flex-wrap gap-1.5">
                                 {linkedCases.map((tc) => {
@@ -694,22 +694,22 @@ export function TestCaseRtmTool({
                           </td>
                           <td className="px-3 py-2.5">
                             {linkedCases.length === 0 ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-amber-700">
+                              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--status-warning)]">
                                 <XCircle className="size-3.5" />
                                 Uncovered
                               </span>
                             ) : hasFail ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-red-600">
+                              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--status-danger)]">
                                 <XCircle className="size-3.5" />
                                 Failing
                               </span>
                             ) : hasPass ? (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700">
+                              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--status-success)]">
                                 <CheckCircle2 className="size-3.5" />
                                 Verified
                               </span>
                             ) : (
-                              <span className="text-[11px] text-[#6B6B68]">Covered (Pending)</span>
+                              <span className="text-[11px] text-[var(--text-secondary)]">Covered (Pending)</span>
                             )}
                           </td>
                         </tr>

@@ -77,26 +77,26 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
   return (
     <div className="space-y-6">
       {/* 1. Scope Description */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-3 flex items-center gap-2">
-          <FileText className="size-4 text-[#1F1F1F]" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Scope Description</h3>
+          <FileText className="size-4 text-[var(--text-primary)]" />
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">1. Scope Description</h3>
         </div>
         <Textarea
           rows={4}
           placeholder="What v1.0 delivers and its boundaries..."
           value={data.description}
           onChange={(e) => onChange({ ...data, description: e.target.value })}
-          className="border-[#E5E5E3] text-sm"
+          className="border-[var(--border-default)] text-sm"
         />
       </div>
 
       {/* 2. Acceptance Criteria & Deliverables */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
-              <CheckCircle2 className="size-4 text-emerald-600" />
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+              <CheckCircle2 className="size-4 text-[var(--status-success)]" />
               2. Acceptance Criteria
             </h3>
             <Button
@@ -104,7 +104,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
               variant="outline"
               size="xs"
               onClick={() => addItem('acceptanceCriteria')}
-              className="border-[#E5E5E3] text-xs"
+              className="border-[var(--border-default)] text-xs"
             >
               <Plus className="size-3" />
               Add Criterion
@@ -113,14 +113,14 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
           <div className="space-y-2">
             {data.acceptanceCriteria.map((item, idx) => (
               <div key={item.id} className="flex items-center gap-2">
-                <span className="w-12 shrink-0 rounded border border-[#E5E5E3] bg-[#F7F7F5] px-1.5 py-1 text-center font-mono text-[10px] font-semibold text-[#1F1F1F]">
+                <span className="w-12 shrink-0 rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-1.5 py-1 text-center font-mono text-[10px] font-semibold text-[var(--text-primary)]">
                   AC-{idx + 1}
                 </span>
                 <Input
                   value={item.text}
                   placeholder="Pass condition..."
                   onChange={(e) => updateItem('acceptanceCriteria', item.id, e.target.value)}
-                  className="h-8 flex-1 border-[#E5E5E3] text-xs"
+                  className="h-8 flex-1 border-[var(--border-default)] text-xs"
                 />
                 <button
                   type="button"
@@ -135,9 +135,9 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
               <PackageCheck className="size-4 text-violet-600" />
               3. Key Deliverables
             </h3>
@@ -146,7 +146,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
               variant="outline"
               size="xs"
               onClick={() => addItem('deliverables')}
-              className="border-[#E5E5E3] text-xs"
+              className="border-[var(--border-default)] text-xs"
             >
               <Plus className="size-3" />
               Add Deliverable
@@ -155,14 +155,14 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
           <div className="space-y-2">
             {data.deliverables.map((item, idx) => (
               <div key={item.id} className="flex items-center gap-2">
-                <span className="w-14 shrink-0 rounded border border-[#E5E5E3] bg-[#F7F7F5] px-1.5 py-1 text-center font-mono text-[10px] font-semibold text-[#1F1F1F]">
+                <span className="w-14 shrink-0 rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-1.5 py-1 text-center font-mono text-[10px] font-semibold text-[var(--text-primary)]">
                   DEL-{idx + 1}
                 </span>
                 <Input
                   value={item.text}
                   placeholder="Deliverable item..."
                   onChange={(e) => updateItem('deliverables', item.id, e.target.value)}
-                  className="h-8 flex-1 border-[#E5E5E3] text-xs"
+                  className="h-8 flex-1 border-[var(--border-default)] text-xs"
                 />
                 <button
                   type="button"
@@ -179,17 +179,17 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
       </div>
 
       {/* 3. Assumptions, Exclusions & Constraints */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex items-center gap-2">
-          <ShieldAlert className="size-4 text-amber-600" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">
+          <ShieldAlert className="size-4 text-[var(--status-warning)]" />
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
             4. Assumptions, Exclusions &amp; Constraints
           </h3>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="scope-assumptions" className="text-xs font-medium text-[#1F1F1F]">
+            <Label htmlFor="scope-assumptions" className="text-xs font-medium text-[var(--text-primary)]">
               Assumptions
             </Label>
             <Textarea
@@ -198,12 +198,12 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
               placeholder="e.g., Modern browsers; free tier hosting..."
               value={data.assumptions}
               onChange={(e) => onChange({ ...data, assumptions: e.target.value })}
-              className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"
+              className="border-[var(--border-default)] bg-[var(--bg-subtle)]/40 text-xs"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="scope-exclusions" className="text-xs font-medium text-[#1F1F1F]">
+            <Label htmlFor="scope-exclusions" className="text-xs font-medium text-[var(--text-primary)]">
               Exclusions (Out of Scope)
             </Label>
             <Textarea
@@ -212,13 +212,13 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
               placeholder="e.g., Mobile apps, offline sync..."
               value={data.exclusions}
               onChange={(e) => onChange({ ...data, exclusions: e.target.value })}
-              className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"
+              className="border-[var(--border-default)] bg-[var(--bg-subtle)]/40 text-xs"
             />
           </div>
         </div>
 
         <div className="mt-4 space-y-1.5">
-          <Label htmlFor="scope-constraints" className="text-xs font-medium text-[#1F1F1F]">
+          <Label htmlFor="scope-constraints" className="text-xs font-medium text-[var(--text-primary)]">
             Constraints
           </Label>
           <Textarea
@@ -227,7 +227,7 @@ export function ScopeStatementTool({ value, onChange }: ScopeStatementToolProps)
             placeholder="e.g., 12-week deadline, $0 infra budget..."
             value={data.constraints}
             onChange={(e) => onChange({ ...data, constraints: e.target.value })}
-            className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"
+            className="border-[var(--border-default)] bg-[var(--bg-subtle)]/40 text-xs"
           />
         </div>
       </div>

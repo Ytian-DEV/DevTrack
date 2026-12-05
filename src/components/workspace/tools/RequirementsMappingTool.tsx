@@ -442,27 +442,27 @@ export function RequirementsMappingTool({
         </div>
       )}
 
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <ListChecks className="size-4" />
             Requirements
           </h3>
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6B6B68] tabular-nums">
-            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-secondary)] tabular-nums">
+            <span className="rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 py-0.5">
               {userReqs.length} UR
             </span>
-            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5">
+            <span className="rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 py-0.5">
               {functionalReqs.length} FR
             </span>
-            <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5">
+            <span className="rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 py-0.5">
               {nfrReqs.length} NFR
             </span>
           </div>
         </div>
 
         <Tabs defaultValue="functional">
-          <TabsList className="bg-[#F7F7F5]">
+          <TabsList className="bg-[var(--bg-subtle)]">
             <TabsTrigger value="functional" className="text-xs">
               Functional (UR → FR)
             </TabsTrigger>
@@ -475,20 +475,20 @@ export function RequirementsMappingTool({
           <TabsContent value="functional" className="mt-4 space-y-4">
             <form
               onSubmit={handleAddFunctional}
-              className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+              className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/60 p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-semibold text-[#1F1F1F]">
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
                   Add Functional
                 </p>
                 {userReqs.length > 0 && (
-                  <div className="flex items-center gap-1 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] p-0.5 text-[11px]">
+                  <div className="flex items-center gap-1 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-0.5 text-[11px]">
                     <button
                       type="button"
                       onClick={() => setUrMode('existing')}
                       className={cn(
                         'rounded px-2 py-0.5 font-medium',
-                        urMode === 'existing' ? 'bg-[#1F1F1F] text-white' : 'text-[#6B6B68]'
+                        urMode === 'existing' ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]' : 'text-[var(--text-secondary)]'
                       )}
                     >
                       Link Existing UR
@@ -503,7 +503,7 @@ export function RequirementsMappingTool({
                       }}
                       className={cn(
                         'rounded px-2 py-0.5 font-medium',
-                        urMode === 'new' ? 'bg-[#1F1F1F] text-white' : 'text-[#6B6B68]'
+                        urMode === 'new' ? 'bg-[var(--accent-primary)] text-[var(--accent-on-primary)]' : 'text-[var(--text-secondary)]'
                       )}
                     >
                       New UR + FR
@@ -514,9 +514,9 @@ export function RequirementsMappingTool({
 
               {urMode === 'existing' && userReqs.length > 0 ? (
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Parent User Requirement</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Parent User Requirement</Label>
                   <Select value={selectedUrId} onValueChange={(v) => v && handleSelectExistingUr(v)}>
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue placeholder="Choose User Requirement..." />
                     </SelectTrigger>
                     <SelectContent>
@@ -531,21 +531,21 @@ export function RequirementsMappingTool({
               ) : (
                 <div className="grid gap-2 sm:grid-cols-[120px_1fr]">
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-[#6B6B68]">UR Code</Label>
+                    <Label className="text-[11px] text-[var(--text-secondary)]">UR Code</Label>
                     <Input
                       value={urCode}
                       onChange={(e) => setUrCode(e.target.value)}
                       placeholder="UR1"
-                      className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                      className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-[#6B6B68]">Goal</Label>
+                    <Label className="text-[11px] text-[var(--text-secondary)]">Goal</Label>
                     <Input
                       value={urTitle}
                       onChange={(e) => setUrTitle(e.target.value)}
                       placeholder="e.g., Manage project phases"
-                      className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                      className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                     />
                   </div>
                 </div>
@@ -553,30 +553,30 @@ export function RequirementsMappingTool({
 
               <div className="grid gap-2 sm:grid-cols-[120px_1fr_130px_130px]">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">FR Code</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">FR Code</Label>
                   <Input
                     value={frCode}
                     onChange={(e) => setFrCode(e.target.value)}
                     placeholder="FR 1.1"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Name</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Name</Label>
                   <Input
                     value={frTitle}
                     onChange={(e) => setFrTitle(e.target.value)}
                     placeholder="e.g., Email & OAuth login"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Priority</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Priority</Label>
                   <Select
                     value={frPriority}
                     onValueChange={(v) => v && setFrPriority(v as RequirementPriority)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -588,12 +588,12 @@ export function RequirementsMappingTool({
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Status</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Status</Label>
                   <Select
                     value={frStatus}
                     onValueChange={(v) => v && setFrStatus(v as RequirementStatus)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -608,7 +608,7 @@ export function RequirementsMappingTool({
 
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1 space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">
+                  <Label className="text-[11px] text-[var(--text-secondary)]">
                     Description
                   </Label>
                   <Textarea
@@ -616,13 +616,13 @@ export function RequirementsMappingTool({
                     value={frDescription}
                     onChange={(e) => setFrDescription(e.target.value)}
                     placeholder="The system shall..."
-                    className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   />
                 </div>
                 <Button
                   type="submit"
                   disabled={saving}
-                  className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+                  className="h-8 bg-[var(--accent-primary)] px-4 text-xs text-[var(--accent-on-primary)] hover:opacity-90"
                 >
                   {saving ? (
                     <>
@@ -639,9 +639,9 @@ export function RequirementsMappingTool({
               </div>
             </form>
 
-            <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+            <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
               <table className="w-full min-w-[760px] text-left text-xs">
-                <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+                <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                   <tr>
                     <th className="w-20 px-3 py-2 font-medium">UR Code</th>
                     <th className="px-3 py-2 font-medium">User Requirement</th>
@@ -652,10 +652,10 @@ export function RequirementsMappingTool({
                     <th className="w-20 px-2 py-2 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E5E3]">
+                <tbody className="divide-y divide-[var(--border-default)]">
                   {functionalReqs.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                      <td colSpan={7} className="px-3 py-6 text-center text-xs text-[var(--text-secondary)]">
                         No functional requirements yet.
                       </td>
                     </tr>
@@ -667,14 +667,14 @@ export function RequirementsMappingTool({
                       const isEditing = editingId === fr.id;
 
                       return (
-                        <tr key={fr.id} className="bg-[#FFFFFF] align-top">
-                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[#1F1F1F]">
+                        <tr key={fr.id} className="bg-[var(--bg-surface)] align-top">
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
                             {parentUr?.req_code ?? '—'}
                           </td>
-                          <td className="px-3 py-2.5 text-[#6B6B68]">
+                          <td className="px-3 py-2.5 text-[var(--text-secondary)]">
                             {parentUr?.title ?? 'Unlinked'}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-indigo-700">
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
                             {fr.req_code}
                           </td>
                           <td className="px-3 py-2.5">
@@ -683,20 +683,20 @@ export function RequirementsMappingTool({
                                 <Input
                                   value={editTitle}
                                   onChange={(e) => setEditTitle(e.target.value)}
-                                  className="h-7 border-[#E5E5E3] text-xs"
+                                  className="h-7 border-[var(--border-default)] text-xs"
                                 />
                                 <Textarea
                                   rows={2}
                                   value={editDesc}
                                   onChange={(e) => setEditDesc(e.target.value)}
-                                  className="border-[#E5E5E3] text-xs"
+                                  className="border-[var(--border-default)] text-xs"
                                 />
                               </div>
                             ) : (
                               <>
-                                <p className="font-medium text-[#1F1F1F]">{fr.title}</p>
+                                <p className="font-medium text-[var(--text-primary)]">{fr.title}</p>
                                 {fr.description && (
-                                  <p className="mt-0.5 text-[11px] text-[#6B6B68]">
+                                  <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
                                     {fr.description}
                                   </p>
                                 )}
@@ -709,7 +709,7 @@ export function RequirementsMappingTool({
                                 value={editPriority}
                                 onValueChange={(v) => v && setEditPriority(v as RequirementPriority)}
                               >
-                                <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                                <SelectTrigger className="h-7 w-full border-[var(--border-default)] text-[11px]">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -736,7 +736,7 @@ export function RequirementsMappingTool({
                                 value={editStatus}
                                 onValueChange={(v) => v && setEditStatus(v as RequirementStatus)}
                               >
-                                <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                                <SelectTrigger className="h-7 w-full border-[var(--border-default)] text-[11px]">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -747,7 +747,7 @@ export function RequirementsMappingTool({
                                 </SelectContent>
                               </Select>
                             ) : (
-                              <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 text-[10px] font-medium capitalize text-[#1F1F1F]">
+                              <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-medium capitalize text-[var(--text-primary)]">
                                 {fr.status}
                               </span>
                             )}
@@ -774,7 +774,7 @@ export function RequirementsMappingTool({
                                     disabled={saving}
                                     onClick={() => setEditingId(null)}
                                     aria-label="Cancel edit"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] active:bg-[#D8D8D2] disabled:opacity-50"
+                                    className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)] disabled:opacity-50"
                                   >
                                     <X className="size-3.5" />
                                   </button>
@@ -786,7 +786,7 @@ export function RequirementsMappingTool({
                                     disabled={fr.id.startsWith('temp-')}
                                     onClick={() => startEdit(fr)}
                                     aria-label="Edit requirement"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] disabled:opacity-40"
+                                    className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:bg-[var(--border-default)] disabled:opacity-40"
                                   >
                                     <Pencil className="size-3.5" />
                                   </button>
@@ -798,7 +798,7 @@ export function RequirementsMappingTool({
                                     className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                                   >
                                     {deletingId === fr.id ? (
-                                      <Loader2 className="size-3.5 animate-spin text-red-600" />
+                                      <Loader2 className="size-3.5 animate-spin text-[var(--status-danger)]" />
                                     ) : (
                                       <Trash2 className="size-3.5" />
                                     )}
@@ -820,26 +820,26 @@ export function RequirementsMappingTool({
           <TabsContent value="non_functional" className="mt-4 space-y-4">
             <form
               onSubmit={handleAddNfr}
-              className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+              className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/60 p-4"
             >
-              <p className="text-xs font-semibold text-[#1F1F1F]">
+              <p className="text-xs font-semibold text-[var(--text-primary)]">
                 Add NFR
               </p>
 
               <div className="grid gap-2 sm:grid-cols-[120px_180px_130px_130px]">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">NFR Code</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">NFR Code</Label>
                   <Input
                     value={nfrCode}
                     onChange={(e) => setNfrCode(e.target.value)}
                     placeholder="NFR 1"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Category</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Category</Label>
                   <Select value={nfrCategory} onValueChange={(v) => v && setNfrCategory(v)}>
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -852,12 +852,12 @@ export function RequirementsMappingTool({
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Priority</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Priority</Label>
                   <Select
                     value={nfrPriority}
                     onValueChange={(v) => v && setNfrPriority(v as RequirementPriority)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -869,12 +869,12 @@ export function RequirementsMappingTool({
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Status</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Status</Label>
                   <Select
                     value={nfrStatus}
                     onValueChange={(v) => v && setNfrStatus(v as RequirementStatus)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -889,7 +889,7 @@ export function RequirementsMappingTool({
 
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="flex-1 space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">
+                  <Label className="text-[11px] text-[var(--text-secondary)]">
                     Constraint
                   </Label>
                   <Textarea
@@ -897,13 +897,13 @@ export function RequirementsMappingTool({
                     value={nfrDescription}
                     onChange={(e) => setNfrDescription(e.target.value)}
                     placeholder="e.g., p95 response < 300ms; RLS enabled."
-                    className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   />
                 </div>
                 <Button
                   type="submit"
                   disabled={saving}
-                  className="h-8 bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+                  className="h-8 bg-[var(--accent-primary)] px-4 text-xs text-[var(--accent-on-primary)] hover:opacity-90"
                 >
                   {saving ? (
                     <>
@@ -920,9 +920,9 @@ export function RequirementsMappingTool({
               </div>
             </form>
 
-            <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+            <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
               <table className="w-full min-w-[660px] text-left text-xs">
-                <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
+                <thead className="border-b border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                   <tr>
                     <th className="w-24 px-3 py-2 font-medium">NFR Code</th>
                     <th className="w-36 px-3 py-2 font-medium">Category</th>
@@ -932,10 +932,10 @@ export function RequirementsMappingTool({
                     <th className="w-20 px-2 py-2 text-right font-medium">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E5E3]">
+                <tbody className="divide-y divide-[var(--border-default)]">
                   {nfrReqs.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-3 py-6 text-center text-xs text-[#6B6B68]">
+                      <td colSpan={6} className="px-3 py-6 text-center text-xs text-[var(--text-secondary)]">
                         No NFRs yet.
                       </td>
                     </tr>
@@ -943,14 +943,14 @@ export function RequirementsMappingTool({
                     nfrReqs.map((nfr) => {
                       const isEditing = editingId === nfr.id;
                       return (
-                        <tr key={nfr.id} className="bg-[#FFFFFF] align-top">
-                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-indigo-700">
+                        <tr key={nfr.id} className="bg-[var(--bg-surface)] align-top">
+                          <td className="px-3 py-2.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
                             {nfr.req_code}
                           </td>
-                          <td className="px-3 py-2.5 font-medium text-[#1F1F1F]">
+                          <td className="px-3 py-2.5 font-medium text-[var(--text-primary)]">
                             {isEditing ? (
                               <Select value={editTitle} onValueChange={(v) => v && setEditTitle(v)}>
-                                <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                                <SelectTrigger className="h-7 w-full border-[var(--border-default)] text-[11px]">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -965,13 +965,13 @@ export function RequirementsMappingTool({
                               nfr.title
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-[#6B6B68]">
+                          <td className="px-3 py-2.5 text-[var(--text-secondary)]">
                             {isEditing ? (
                               <Textarea
                                 rows={2}
                                 value={editDesc}
                                 onChange={(e) => setEditDesc(e.target.value)}
-                                className="border-[#E5E5E3] text-xs"
+                                className="border-[var(--border-default)] text-xs"
                               />
                             ) : (
                               nfr.description
@@ -983,7 +983,7 @@ export function RequirementsMappingTool({
                                 value={editPriority}
                                 onValueChange={(v) => v && setEditPriority(v as RequirementPriority)}
                               >
-                                <SelectTrigger className="h-7 w-full border-[#E5E5E3] text-[11px]">
+                                <SelectTrigger className="h-7 w-full border-[var(--border-default)] text-[11px]">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -1005,7 +1005,7 @@ export function RequirementsMappingTool({
                             )}
                           </td>
                           <td className="px-3 py-2.5">
-                            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2 py-0.5 text-[10px] font-medium capitalize text-[#1F1F1F]">
+                            <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-medium capitalize text-[var(--text-primary)]">
                               {nfr.status}
                             </span>
                           </td>
@@ -1031,7 +1031,7 @@ export function RequirementsMappingTool({
                                     disabled={saving}
                                     onClick={() => setEditingId(null)}
                                     aria-label="Cancel edit"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] active:bg-[#D8D8D2] disabled:opacity-50"
+                                    className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)] disabled:opacity-50"
                                   >
                                     <X className="size-3.5" />
                                   </button>
@@ -1043,7 +1043,7 @@ export function RequirementsMappingTool({
                                     disabled={nfr.id.startsWith('temp-')}
                                     onClick={() => startEdit(nfr)}
                                     aria-label="Edit NFR"
-                                    className="rounded p-1 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] disabled:opacity-40"
+                                    className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:bg-[var(--border-default)] disabled:opacity-40"
                                   >
                                     <Pencil className="size-3.5" />
                                   </button>
@@ -1055,7 +1055,7 @@ export function RequirementsMappingTool({
                                     className={cn(MATTE_DELETE_BTN, 'disabled:opacity-50')}
                                   >
                                     {deletingId === nfr.id ? (
-                                      <Loader2 className="size-3.5 animate-spin text-red-600" />
+                                      <Loader2 className="size-3.5 animate-spin text-[var(--status-danger)]" />
                                     ) : (
                                       <Trash2 className="size-3.5" />
                                     )}

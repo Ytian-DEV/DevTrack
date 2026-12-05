@@ -56,40 +56,30 @@ const SWOT_QUADRANTS: {
   key: keyof DrivingForcePayload['swot'];
   label: string;
   tag: string;
-  topBorder: string;
-  badgeClass: string;
   placeholder: string;
 }[] = [
   {
     key: 'strengths',
     label: 'Strengths',
     tag: 'Internal · Positive',
-    topBorder: 'border-t-4 border-t-[#228564]',
-    badgeClass: MATTE_BADGE.emerald,
     placeholder: 'Core strengths, domain skills...',
   },
   {
     key: 'weaknesses',
     label: 'Weaknesses',
     tag: 'Internal · Negative',
-    topBorder: 'border-t-4 border-t-[#A86A24]',
-    badgeClass: MATTE_BADGE.amber,
     placeholder: 'Skill gaps, tight budget, limited time...',
   },
   {
     key: 'opportunities',
     label: 'Opportunities',
     tag: 'External · Positive',
-    topBorder: 'border-t-4 border-t-[#3574C8]',
-    badgeClass: MATTE_BADGE.blue,
     placeholder: 'Market demand, ecosystem APIs...',
   },
   {
     key: 'threats',
     label: 'Threats',
     tag: 'External · Negative',
-    topBorder: 'border-t-4 border-t-[#C44B65]',
-    badgeClass: MATTE_BADGE.rose,
     placeholder: 'Competitors, pricing or compliance risks...',
   },
 ];
@@ -164,10 +154,12 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
   return (
     <div className="space-y-6">
       {/* 1. Driving Force Selector */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
         <div className="mb-3 flex items-center gap-2">
-          <Target className="size-4 text-[#1F1F1F]" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Primary Driving Force</h3>
+          <Target className="size-4 text-[var(--text-primary)]" />
+          <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
+            1. Primary Driving Force
+          </h3>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {DRIVING_FORCES.map((item) => {
@@ -178,24 +170,30 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                 type="button"
                 onClick={() => setForce(item.value)}
                 className={cn(
-                  'flex flex-col items-start rounded-xl border p-3.5 text-left transition-all',
+                  'flex flex-col items-start rounded-[12px] border p-4 text-left transition-all',
                   active
-                    ? 'border-[#1F1F1F] bg-[#F7F7F5] ring-1 ring-[#1F1F1F]'
-                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--bg-subtle)] ring-1 ring-[var(--accent-primary)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]/50'
                 )}
               >
                 <div className="flex w-full items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#1F1F1F]">{item.title}</span>
+                  <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                    {item.title}
+                  </span>
                   <span
                     className={cn(
-                      'size-3.5 rounded-full border flex items-center justify-center',
-                      active ? 'border-[#1F1F1F] bg-[#1F1F1F]' : 'border-[#C9C9C5]'
+                      'flex size-4 items-center justify-center rounded-full border',
+                      active
+                        ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)]'
+                        : 'border-[var(--border-default)]'
                     )}
                   >
-                    {active && <span className="size-1.5 rounded-full bg-white" />}
+                    {active && (
+                      <span className="size-1.5 rounded-full bg-[var(--accent-on-primary)]" />
+                    )}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B68]">
+                <p className="mt-1.5 text-[12px] leading-relaxed text-[var(--text-secondary)]">
                   {item.description}
                 </p>
               </button>
@@ -205,31 +203,29 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
       </div>
 
       {/* 2. 4-Quadrant SWOT Matrix */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
         <div className="mb-3">
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">2. SWOT Matrix</h3>
+          <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
+            2. SWOT Matrix
+          </h3>
         </div>
 
         <div className="grid gap-3 md:grid-cols-2">
           {SWOT_QUADRANTS.map((quad) => (
             <div
               key={quad.key}
-              className={cn(
-                'overflow-hidden rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-3.5',
-                quad.topBorder
-              )}
+              className="rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-subtle)]/40 p-4"
             >
-              <div className="mb-2.5 flex items-center justify-between gap-2">
+              <div className="mb-2 flex items-center justify-between gap-2">
                 <Label
                   htmlFor={`swot-${quad.key}`}
-                  className={cn(
-                    'inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold',
-                    quad.badgeClass
-                  )}
+                  className="text-[13px] font-semibold text-[var(--text-primary)]"
                 >
                   {quad.label}
                 </Label>
-                <span className="text-[10px] font-medium text-[#6B6B68]">{quad.tag}</span>
+                <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+                  {quad.tag}
+                </span>
               </div>
               <Textarea
                 id={`swot-${quad.key}`}
@@ -237,7 +233,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                 placeholder={quad.placeholder}
                 value={data.swot[quad.key]}
                 onChange={(e) => updateSwot(quad.key, e.target.value)}
-                className="border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                className="bg-[var(--bg-surface)] text-xs"
               />
             </div>
           ))}
@@ -245,10 +241,10 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
       </div>
 
       {/* 3. Weighted Scoring Model */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--text-primary)]">
               <Scale className="size-4" />
               3. Weighted Scoring
             </h3>
@@ -257,7 +253,7 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
           <div className="flex items-center gap-2">
             <span
               className={cn(
-                'inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums',
+                'inline-flex items-center gap-1 rounded-[12px] px-2.5 py-1 text-[11px] font-medium tabular-nums',
                 totalWeight === 100 ? MATTE_BADGE.emerald : MATTE_BADGE.amber
               )}
             >
@@ -269,37 +265,37 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
               Weights: {totalWeight}%
             </span>
 
-            <span className="rounded-full border border-[#E5E5E3] bg-[#F7F7F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F1F1F] tabular-nums">
+            <span className="rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] tabular-nums">
               Total: {weightedTotal.toFixed(1)} / 100
             </span>
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-[#E5E5E3]">
+        <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#E5E5E3] bg-[#F7F7F5] text-[#6B6B68]">
-              <tr>
-                <th className="px-3 py-2 font-medium">Criterion</th>
+            <thead>
+              <tr className="bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                <th className="rounded-l-[8px] px-3 py-2 font-medium">Criterion</th>
                 <th className="w-28 px-3 py-2 font-medium">Weight (%)</th>
                 <th className="w-28 px-3 py-2 font-medium">Score (0–100)</th>
                 <th className="w-28 px-3 py-2 text-right font-medium">Weighted</th>
-                <th className="w-10 px-2 py-2" />
+                <th className="w-10 rounded-r-[8px] px-2 py-2" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E3]">
+            <tbody className="divide-y divide-[var(--border-default)]">
               {data.criteria.map((row) => {
                 const weighted = ((Number(row.weight) || 0) / 100) * (Number(row.score) || 0);
                 return (
-                  <tr key={row.id} className="bg-[#FFFFFF]">
-                    <td className="px-3 py-2">
+                  <tr key={row.id}>
+                    <td className="px-3 py-2.5">
                       <Input
                         value={row.name}
                         placeholder="e.g., Security & Compliance"
                         onChange={(e) => updateCriterion(row.id, { name: e.target.value })}
-                        className="h-8 border-[#E5E5E3] text-xs"
+                        className="h-8 text-xs"
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2.5">
                       <Input
                         type="number"
                         min={0}
@@ -310,10 +306,10 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                             weight: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                           })
                         }
-                        className="h-8 border-[#E5E5E3] font-mono text-xs tabular-nums"
+                        className="h-8 font-mono text-xs tabular-nums"
                       />
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2.5">
                       <Input
                         type="number"
                         min={0}
@@ -324,13 +320,13 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
                             score: Math.max(0, Math.min(100, Number(e.target.value) || 0)),
                           })
                         }
-                        className="h-8 border-[#E5E5E3] font-mono text-xs tabular-nums"
+                        className="h-8 font-mono text-xs tabular-nums"
                       />
                     </td>
-                    <td className="px-3 py-2 text-right font-mono font-medium text-[#1F1F1F] tabular-nums">
+                    <td className="px-3 py-2.5 text-right font-mono font-semibold text-[var(--text-primary)] tabular-nums">
                       {weighted.toFixed(1)}
                     </td>
-                    <td className="px-2 py-2 text-right">
+                    <td className="px-2 py-2.5 text-right">
                       <button
                         type="button"
                         onClick={() => removeCriterion(row.id)}
@@ -347,19 +343,18 @@ export function DrivingForceTool({ value, onChange }: DrivingForceToolProps) {
           </table>
         </div>
 
-        <div className="mt-3 flex items-center justify-between">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={addCriterion}
-            className="h-8 border-[#E5E5E3] text-xs"
           >
             <Plus className="size-3.5" />
             Add Criterion
           </Button>
           {totalWeight !== 100 && (
-            <p className="text-[11px] text-amber-700">
+            <p className="text-[11px] font-medium text-[var(--status-warning)]">
               Total weight must be 100% (now {totalWeight}%).
             </p>
           )}

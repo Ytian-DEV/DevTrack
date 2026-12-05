@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Compass, Plus } from 'lucide-react';
 import { SignOutButton } from '@/components/layout/SignOutButton';
+import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { buttonVariants } from '@/components/ui/button';
 import { LinkPendingIcon } from '@/components/ui/link-pending';
 import { cn } from '@/lib/utils';
@@ -12,54 +13,44 @@ interface AppHeaderProps {
 
 export function AppHeader({ userEmail, showNewProjectButton = true }: AppHeaderProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E4E4DF] bg-[#FFFFFF]/95 shadow-[0_1px_2px_rgba(31,31,31,0.04)] backdrop-blur-xs">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-6">
+    <header className="border-b border-[var(--border-default)] bg-[var(--bg-canvas)]">
+      <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="flex items-center gap-2 text-sm font-semibold tracking-tight text-[#1F1F1F]"
+            className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight text-[var(--text-primary)]"
           >
-            <span className="flex size-7 items-center justify-center rounded-lg bg-[#1F1F1F] text-white shadow-xs">
+            <span className="flex size-[28px] items-center justify-center rounded-full bg-[var(--accent-primary)] text-[var(--accent-on-primary)]">
               <Compass className="size-4" />
             </span>
             <span>DevTrack</span>
-            <span className="hidden rounded border border-[#E4E4DF] bg-[#F3F3EF] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#6B6B68] sm:inline-block">
-              SDLC v0.1
-            </span>
           </Link>
-
-          <nav className="hidden items-center gap-1 sm:flex">
-            <Link
-              href="/dashboard"
-              className="rounded-md px-2.5 py-1.5 text-sm text-[#52524E] transition-colors hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
-            >
-              Projects
-            </Link>
-          </nav>
+          <span className="hidden rounded-full border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text-secondary)] sm:inline-block">
+            SDLC v0.1
+          </span>
         </div>
 
         <div className="flex items-center gap-2.5">
+          <ThemeToggle variant="button" />
+
           {showNewProjectButton && (
             <Link
               href="/projects/new"
               className={cn(
-                buttonVariants({ variant: 'default', size: 'sm' }),
-                'bg-[#3574C8] text-white shadow-xs hover:bg-[#2B62AE] active:bg-[#245396]'
+                buttonVariants({ variant: 'default', size: 'lg' }),
+                'h-[40px] px-[16px]'
               )}
             >
-              <LinkPendingIcon spinnerClassName="size-3.5">
-                <Plus className="size-3.5" />
+              <LinkPendingIcon spinnerClassName="size-4">
+                <Plus className="size-4" />
               </LinkPendingIcon>
               New Project
             </Link>
           )}
 
           {userEmail && (
-            <div className="flex items-center gap-2 border-l border-[#E4E4DF] pl-2.5">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-[#E4E4DF] bg-[#EFEFEB] font-mono text-[10px] font-semibold uppercase text-[#1F1F1F]">
-                {userEmail.slice(0, 2)}
-              </span>
-              <span className="hidden max-w-[180px] truncate text-xs text-[#6B6B68] md:inline-block">
+            <div className="flex items-center gap-2.5">
+              <span className="hidden max-w-[200px] truncate text-[12px] text-[var(--text-secondary)] md:inline-block">
                 {userEmail}
               </span>
               <SignOutButton />

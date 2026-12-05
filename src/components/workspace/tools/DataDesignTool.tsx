@@ -117,10 +117,10 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
   return (
     <div className="space-y-6">
       {/* 1. Database Paradigm Selector */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-3 flex items-center gap-2">
-          <Database className="size-4 text-[#1F1F1F]" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Database</h3>
+          <Database className="size-4 text-[var(--text-primary)]" />
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">1. Database</h3>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {DB_PARADIGMS.map((opt) => {
@@ -133,13 +133,13 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
                 className={cn(
                   'flex flex-col items-start rounded-xl border p-3.5 text-left transition-all',
                   active
-                    ? 'border-[#1F1F1F] bg-[#F7F7F5] ring-1 ring-[#1F1F1F]'
-                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--bg-subtle)] ring-1 ring-[var(--accent-primary)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                 )}
               >
-                <span className="text-[10px] font-medium text-[#6B6B68]">{opt.subtitle}</span>
-                <span className="mt-1 text-xs font-semibold text-[#1F1F1F]">{opt.title}</span>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B68]">
+                <span className="text-[10px] font-medium text-[var(--text-secondary)]">{opt.subtitle}</span>
+                <span className="mt-1 text-xs font-semibold text-[var(--text-primary)]">{opt.title}</span>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   {opt.description}
                 </p>
               </button>
@@ -149,9 +149,9 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
       </div>
 
       {/* 2. Normalization Checklist */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <Layers className="size-4" />
             2. Normalization (1NF–5NF)
           </h3>
@@ -172,22 +172,22 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
                   'flex items-start gap-2.5 rounded-xl border p-3 text-left transition-colors',
                   checked
                     ? MATTE_CHECKED_CARD
-                    : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                 )}
               >
                 {checked ? (
-                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                  <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                 ) : (
-                  <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                  <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                 )}
                 <div>
-                  <p className="text-xs font-semibold text-[#1F1F1F]">
-                    <span className="mr-1.5 rounded border border-[#E5E5E3] bg-[#FFFFFF] px-1.5 py-0.5 font-mono text-[10px]">
+                  <p className="text-xs font-semibold text-[var(--text-primary)]">
+                    <span className="mr-1.5 rounded border border-[var(--border-default)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-mono text-[10px]">
                       {nf.code}
                     </span>
                     {nf.title}
                   </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#6B6B68]">{nf.rule}</p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">{nf.rule}</p>
                 </div>
               </button>
             );
@@ -196,9 +196,9 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
       </div>
 
       {/* 3. ERD & Denormalization Notes */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5 space-y-4">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="erd-entities" className="text-xs font-semibold text-[#1F1F1F]">
+          <Label htmlFor="erd-entities" className="text-xs font-semibold text-[var(--text-primary)]">
             Entities, Keys &amp; Indexes
           </Label>
           <Textarea
@@ -207,12 +207,12 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
             placeholder="projects -> project_steps, requirements, wbs_tasks..."
             value={data.erdNotes}
             onChange={(e) => onChange({ ...data, erdNotes: e.target.value })}
-            className="border-[#E5E5E3] text-xs"
+            className="border-[var(--border-default)] text-xs"
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="denorm-notes" className="text-xs font-semibold text-[#1F1F1F]">
+          <Label htmlFor="denorm-notes" className="text-xs font-semibold text-[var(--text-primary)]">
             Denormalization &amp; Performance
           </Label>
           <Textarea
@@ -221,7 +221,7 @@ export function DataDesignTool({ value, onChange }: DataDesignToolProps) {
             placeholder="Generated columns, JSONB fields, composite indexes..."
             value={data.denormalizationNotes}
             onChange={(e) => onChange({ ...data, denormalizationNotes: e.target.value })}
-            className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-xs"
+            className="border-[var(--border-default)] bg-[var(--bg-subtle)]/40 text-xs"
           />
         </div>
       </div>

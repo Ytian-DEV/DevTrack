@@ -1,13 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { FloatingRail } from '@/components/layout/FloatingRail';
 import { PhaseSidebar } from '@/components/workspace/PhaseSidebar';
 import { QualityCompassModal } from '@/components/workspace/QualityCompassModal';
 import { StepEditor } from '@/components/workspace/StepEditor';
 import { TopProgressBar } from '@/components/workspace/TopProgressBar';
 import { computeProjectProgress, isPhaseUnlocked, type StepStatusRecord } from '@/lib/sdlc/gating';
-import { ALL_STEPS, getStepByKey } from '@/lib/sdlc/phases';
+import {
+  ALL_STEPS,
+  QUALITY_ETHICS_CHECKS,
+  QUALITY_ISO_ATTRIBUTES,
+  getStepByKey,
+} from '@/lib/sdlc/phases';
 import { downloadMarkdownReport } from '@/lib/sdlc/report-generator';
 import { createClient } from '@/lib/supabase/client';
 import type {
@@ -78,7 +83,6 @@ export function WorkspaceShell({
     return initialComputed.nextStepKey;
   });
 
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [compassOpen, setCompassOpen] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -247,7 +251,6 @@ export function WorkspaceShell({
       return;
     }
     setActiveStepKey(stepKey);
-    setMobileSidebarOpen(false);
 
     if (typeof window !== 'undefined') {
       const nextUrl = new URL(window.location.href);
@@ -291,119 +294,100 @@ export function WorkspaceShell({
     handleSelectStep(progress.nextStepKey);
   }, [handleSelectStep, progress.nextStepKey]);
 
-  const handleToggleMobileSidebar = useCallback(() => {
-    setMobileSidebarOpen((v) => !v);
+  const handleScrollToPhases = useCallback(() => {
+    if (typeof document === 'undefined') return;
+    document
+      .getElementById('project-phases-navigator')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
   const handleOpenCompass = useCallback(() => {
     setCompassOpen(true);
   }, []);
 
+  const compass = project.quality_compass ?? {};
+  const compassTotal = QUALITY_ISO_ATTRIBUTES.length + QUALITY_ETHICS_CHECKS.length;
+  const compassChecked =
+    QUALITY_ISO_ATTRIBUTES.filter((i) => compass.isoAttributes?.[i.id]).length +
+    QUALITY_ETHICS_CHECKS.filter((i) => compass.ethicsChecks?.[i.id]).length;
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F6F3]">
-      <TopProgressBar
-        project={project}
-        progress={progress}
-        onJumpToNextStep={handleJumpToNextStep}
-        onToggleMobileSidebar={handleToggleMobileSidebar}
-        onExportMarkdown={handleExportMarkdown}
-      />
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div className="mx-auto flex max-w-[1440px] items-start gap-[24px] p-4 sm:p-[24px]">
+        <FloatingRail
+          mode="workspace"
+          activeSection={compassOpen ? 'compass' : 'phases'}
+          onNavigatePhases={handleScrollToPhases}
+          onOpenCompass={handleOpenCompass}
+        />
 
-      <div className="flex flex-1">
-        {/* Desktop Sidebar */}
-        <div className="hidden w-76 shrink-0 lg:block">
-          <div className="sticky top-14 h-[calc(100vh-3.5rem)]">
-            <PhaseSidebar
+        <div className="flex min-w-0 flex-1 flex-col gap-[24px]">
+          <TopProgressBar
+            project={project}
+            progress={progress}
+            compassChecked={compassChecked}
+            compassTotal={compassTotal}
+            onJumpToNextStep={handleJumpToNextStep}
+            onScrollToPhases={handleScrollToPhases}
+            onOpenCompass={handleOpenCompass}
+            onExportMarkdown={handleExportMarkdown}
+          />
+
+          <main>
+            <StepEditor
+              key={activeStepDef.key}
+              project={project}
+              userId={userId}
+              userEmail={userEmail}
               mode={project.mode}
-              activeStepKey={activeStepKey}
-              stepsByKey={stepStatusMap}
-              compass={project.quality_compass ?? {}}
-              onSelectStep={handleSelectStep}
+              stepDef={activeStepDef}
+              stepRecord={activeStepRecord}
+              requirements={requirements}
+              changeLogs={changeLogs}
+              wbsTasks={wbsTasks}
+              testCases={testCases}
+              defects={defects}
+              liveCounts={{
+                requirementsCount: requirements.length,
+                changeLogsCount: changeLogs.length,
+                wbsTasksCount: wbsTasks.length,
+                testCasesCount: testCases.length,
+                defectsCount: defects.length,
+              }}
+              saveState={saveState}
+              saveError={saveError}
+              compassChecked={compassChecked}
+              compassTotal={compassTotal}
               onOpenCompass={handleOpenCompass}
-            />
-          </div>
-        </div>
-
-        {/* Mobile Drawer Sidebar */}
-        {mobileSidebarOpen && (
-          <div className="fixed inset-0 z-40 flex lg:hidden">
-            <div
-              className="fixed inset-0 bg-black/20"
-              onClick={() => setMobileSidebarOpen(false)}
-            />
-            <div className="relative z-50 flex h-full w-80 max-w-[85vw] flex-col bg-[#F3F3EF] shadow-xl">
-              <div className="flex items-center justify-between border-b border-[#E5E5E3] px-4 py-3">
-                <span className="text-xs font-semibold text-[#1F1F1F]">Phases 0–8</span>
-                <button
-                  type="button"
-                  onClick={() => setMobileSidebarOpen(false)}
-                  aria-label="Close sidebar"
-                  className="rounded p-1 text-[#6B6B68] hover:bg-[#EFEFEC]"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-              <div className="flex-1 overflow-hidden">
+              phaseNavigator={
                 <PhaseSidebar
                   mode={project.mode}
                   activeStepKey={activeStepKey}
                   stepsByKey={stepStatusMap}
-                  compass={project.quality_compass ?? {}}
                   onSelectStep={handleSelectStep}
-                  onOpenCompass={() => {
-                    setMobileSidebarOpen(false);
-                    setCompassOpen(true);
-                  }}
                 />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Main Step Canvas */}
-        <main className="flex-1 overflow-y-auto bg-[#F6F6F3]">
-          <StepEditor
-            key={activeStepDef.key}
-            project={project}
-            userId={userId}
-            userEmail={userEmail}
-            mode={project.mode}
-            stepDef={activeStepDef}
-            stepRecord={activeStepRecord}
-            requirements={requirements}
-            changeLogs={changeLogs}
-            wbsTasks={wbsTasks}
-            testCases={testCases}
-            defects={defects}
-            liveCounts={{
-              requirementsCount: requirements.length,
-              changeLogsCount: changeLogs.length,
-              wbsTasksCount: wbsTasks.length,
-              testCasesCount: testCases.length,
-              defectsCount: defects.length,
-            }}
-            saveState={saveState}
-            saveError={saveError}
-            onRequirementsChange={setRequirements}
-            onChangeLogsChange={setChangeLogs}
-            onWbsTasksChange={setWbsTasks}
-            onTestCasesChange={setTestCases}
-            onDefectsChange={setDefects}
-            onUpdateStep={handleUpdateStep}
-            onNavigateStep={handleSelectStep}
-            onRetrySave={() => {
-              if (pendingStepRef.current) {
-                void persistStep(pendingStepRef.current, stepsMap);
               }
-            }}
-          />
-        </main>
+              onRequirementsChange={setRequirements}
+              onChangeLogsChange={setChangeLogs}
+              onWbsTasksChange={setWbsTasks}
+              onTestCasesChange={setTestCases}
+              onDefectsChange={setDefects}
+              onUpdateStep={handleUpdateStep}
+              onNavigateStep={handleSelectStep}
+              onRetrySave={() => {
+                if (pendingStepRef.current) {
+                  void persistStep(pendingStepRef.current, stepsMap);
+                }
+              }}
+            />
+          </main>
+        </div>
       </div>
 
       <QualityCompassModal
         open={compassOpen}
         onOpenChange={setCompassOpen}
-        compass={project.quality_compass ?? {}}
+        compass={compass}
         onUpdateCompass={handleUpdateCompass}
       />
     </div>

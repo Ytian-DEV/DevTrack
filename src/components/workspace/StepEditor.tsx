@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import {
   AlertCircle,
@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   CheckSquare,
   ChevronDown,
+  ChevronRight,
   Download,
   ExternalLink,
   FileText,
@@ -19,6 +20,7 @@ import {
   Loader2,
   Lock,
   Paperclip,
+  ShieldCheck,
   Square,
   X,
 } from 'lucide-react';
@@ -43,11 +45,11 @@ import { Textarea } from '@/components/ui/textarea';
 function ToolLoadingSkeleton() {
   return (
     <div className="space-y-4">
-      <div className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="space-y-3 rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <Skeleton className="h-5 w-44" />
         <Skeleton className="h-24 w-full" />
       </div>
-      <div className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="space-y-3 rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <Skeleton className="h-5 w-36" />
         <Skeleton className="h-32 w-full" />
       </div>
@@ -228,6 +230,10 @@ interface StepEditorProps {
   liveCounts: StepLiveCounts;
   saveState: 'idle' | 'saving' | 'saved' | 'error';
   saveError: string | null;
+  compassChecked: number;
+  compassTotal: number;
+  phaseNavigator: ReactNode;
+  onOpenCompass: () => void;
   onRequirementsChange: (next: RequirementRow[]) => void;
   onChangeLogsChange: (next: ChangeLogRow[]) => void;
   onWbsTasksChange: (next: WbsTaskRow[]) => void;
@@ -257,6 +263,10 @@ export function StepEditor({
   liveCounts,
   saveState,
   saveError,
+  compassChecked,
+  compassTotal,
+  phaseNavigator,
+  onOpenCompass,
   onRequirementsChange,
   onChangeLogsChange,
   onWbsTasksChange,
@@ -492,92 +502,110 @@ export function StepEditor({
     uploadedArtifact?.mimeType?.startsWith('image/') ||
       (uploadedArtifact?.name && /\.(png|jpe?g|svg|webp)$/i.test(uploadedArtifact.name))
   );
+  const compassPercentage =
+    compassTotal > 0 ? Math.round((compassChecked / compassTotal) * 100) : 0;
 
   return (
-    <div
-      className={cn(
-        'mx-auto px-4 py-8 sm:px-8',
-        isSpecializedStep ? 'max-w-5xl' : 'max-w-3xl'
-      )}
-    >
-      {/* Step Header */}
-      <div className="overflow-hidden rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(31,31,31,0.04)]">
-        <div className={cn('h-1 w-full', phase.badgeBg)} />
-        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
-                  phase.badgeBg,
-                  phase.badgeText,
-                  phase.badgeBorder
-                )}
+    <div className="flex flex-col gap-[24px]">
+      {/* Open Step Header on Canvas */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5 text-[12px]">
+            <span className="font-mono text-[12px] text-[var(--text-secondary)]">
+              {phase.code} {phase.title} / {stepDef.code}
+            </span>
+
+            {saveState === 'saving' && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--text-secondary)]">
+                <Loader2 className="size-3 animate-spin" />
+                Saving...
+              </span>
+            )}
+            {saveState === 'saved' && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--status-success)]">
+                <CheckCircle2 className="size-3" />
+                Saved
+              </span>
+            )}
+            {saveState === 'error' && (
+              <button
+                type="button"
+                onClick={onRetrySave}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--status-danger)] underline"
               >
-                <span className="font-mono text-[10px] font-semibold">{phase.code}</span>
-                <span>{phase.title}</span>
-              </span>
-              <span className="rounded border border-[#E4E4DF] bg-[#F6F6F3] px-2 py-0.5 font-mono text-[11px] font-medium text-[#1F1F1F]">
-                {stepDef.code}
-              </span>
-
-              {saveState === 'saving' && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-[#6B6B68]">
-                  <Loader2 className="size-3 animate-spin" />
-                  Saving...
-                </span>
-              )}
-              {saveState === 'saved' && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-[#228564]">
-                  <CheckCircle2 className="size-3" />
-                  Saved
-                </span>
-              )}
-              {saveState === 'error' && (
-                <button
-                  type="button"
-                  onClick={onRetrySave}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#C84A4A] underline"
-                >
-                  Save failed — Retry
-                </button>
-              )}
-            </div>
-
-            <h2 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#1F1F1F]">
-              {stepDef.title}
-            </h2>
-            <p className="mt-1 text-sm text-[#6B6B68]">{stepDef.subtitle}</p>
+                Save failed — Retry
+              </button>
+            )}
           </div>
 
-          <div className="shrink-0">
-            <Label className="mb-1 block text-[11px] font-medium text-[#6B6B68]">
-              Status
-            </Label>
+          <h2 className="mt-1.5 text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+            {stepDef.title}
+          </h2>
+          <p className="mt-1 text-[14px] leading-[20px] text-[var(--text-secondary)]">
+            {stepDef.subtitle}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-col gap-1">
+            <Label className="sr-only">Step status</Label>
             <Select
               value={stepRecord.status}
+              items={[
+                { value: 'not_started', label: 'Not Started' },
+                { value: 'in_progress', label: 'In Progress' },
+                { value: 'completed', label: 'Completed' },
+                ...(mode === 'solo' ? [{ value: 'skipped', label: 'Skipped / N/A' }] : []),
+              ]}
               onValueChange={(val) => {
                 if (val) handleStatusChange(val as StepStatus);
               }}
             >
-              <SelectTrigger className="h-8 w-[165px] border-[#E4E4DF] bg-[#FFFFFF] text-xs">
+              <SelectTrigger
+                aria-label="Step status"
+                className="h-[40px] min-w-[155px] rounded-full border-[var(--border-default)] bg-[var(--bg-surface)] px-4 text-[13px] font-semibold"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="not_started">Not Started</SelectItem>
                 <SelectItem value="in_progress">In Progress</SelectItem>
                 <SelectItem value="completed">Completed</SelectItem>
-                {mode === 'solo' && (
-                  <SelectItem value="skipped">Skipped / N/A</SelectItem>
-                )}
+                {mode === 'solo' && <SelectItem value="skipped">Skipped / N/A</SelectItem>}
               </SelectContent>
             </Select>
           </div>
+
+          <Button
+            type="button"
+            onClick={handleSaveAndContinue}
+            className="h-[40px] px-[18px]"
+          >
+            {nextStep ? (
+              <>
+                Save &amp; Next ({nextStep.code})
+                {saveState === 'saving' ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <ArrowRight className="size-3.5" />
+                )}
+              </>
+            ) : (
+              <>
+                Complete Project
+                {saveState === 'saving' ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="size-3.5" />
+                )}
+              </>
+            )}
+          </Button>
         </div>
       </div>
 
       {saveError && (
-        <div className={cn('mt-4 flex items-start gap-2 rounded-lg p-3 text-xs', MATTE_BANNER.error)}>
+        <div className={cn('flex items-start gap-2 rounded-[12px] p-3 text-xs', MATTE_BANNER.error)}>
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{saveError}</span>
         </div>
@@ -587,22 +615,20 @@ export function StepEditor({
       <Collapsible
         open={cheatSheetOpen}
         onOpenChange={setCheatSheetOpen}
-        className="mt-5 rounded-xl border border-[#E4E4DF] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(31,31,31,0.04)]"
+        className="rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-surface)]"
       >
         <CollapsibleTrigger className="flex w-full items-center justify-between px-4 py-3 text-left">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-6 items-center justify-center rounded-md bg-[#1F1F1F] text-white">
-              <BookOpen className="size-3.5" />
-            </span>
-            <span className="text-xs font-semibold text-[#1F1F1F]">
+            <BookOpen className="size-4 text-[var(--text-secondary)]" />
+            <span className="text-[13px] font-semibold text-[var(--text-primary)]">
               SE Cheat Sheet
             </span>
             {stepDef.cheatSheet.exampleIds && (
-              <div className="hidden items-center gap-1 sm:flex">
+              <div className="hidden items-center gap-1.5 sm:flex">
                 {stepDef.cheatSheet.exampleIds.map((ex) => (
                   <span
                     key={ex}
-                    className="rounded border border-[#E4E4DF] bg-[#F6F6F3] px-1.5 py-0.5 font-mono text-[10px] text-[#6B6B68]"
+                    className="rounded-[6px] border border-[var(--border-default)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
                   >
                     {ex}
                   </span>
@@ -612,38 +638,38 @@ export function StepEditor({
           </div>
           <ChevronDown
             className={cn(
-              'size-4 text-[#6B6B68] transition-transform',
+              'size-4 text-[var(--text-secondary)] transition-transform',
               cheatSheetOpen && 'rotate-180'
             )}
           />
         </CollapsibleTrigger>
 
-        <CollapsibleContent className="border-t border-[#E5E5E3] px-4 py-4">
-          <p className="text-xs leading-relaxed text-[#1F1F1F]">
+        <CollapsibleContent className="border-t border-[var(--border-default)] px-4 py-4">
+          <p className="text-[13px] leading-relaxed text-[var(--text-primary)]">
             {stepDef.cheatSheet.summary}
           </p>
           <ul className="mt-3 space-y-1.5">
             {stepDef.cheatSheet.keyConcepts.map((concept) => (
               <li
                 key={concept}
-                className="flex items-start gap-2 text-xs text-[#6B6B68]"
+                className="flex items-start gap-2 text-[12px] text-[var(--text-secondary)]"
               >
-                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[#1F1F1F]" />
+                <span className="mt-1.5 size-1 shrink-0 rounded-full bg-[var(--text-primary)]" />
                 <span>{concept}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-3.5 flex items-start gap-2 rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] p-3 text-xs text-[#1F1F1F]">
-            <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-amber-500" />
+          <div className="mt-3.5 flex items-start gap-2 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-subtle)] p-3 text-[12px] text-[var(--text-primary)]">
+            <Lightbulb className="mt-0.5 size-3.5 shrink-0 text-[var(--status-warning)]" />
             <span>
-              <strong className="font-medium">Tip:</strong> {stepDef.cheatSheet.proTip}
+              <strong className="font-semibold">Tip:</strong> {stepDef.cheatSheet.proTip}
             </span>
           </div>
         </CollapsibleContent>
       </Collapsible>
 
-      {/* Main Step Workspace Content (Specialized Tool or Standard Form) */}
-      <div className="mt-6">
+      {/* Main Step Workspace Content */}
+      <div>
         {stepDef.key === 'p1_driving_force' && (
           <DrivingForceTool
             value={payload.drivingForce}
@@ -843,13 +869,11 @@ export function StepEditor({
         )}
 
         {!isSpecializedStep && (
-          <div className="space-y-5 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
+          <div className="space-y-5 rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[24px]">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#1F1F1F]">
-                Inputs
-              </h3>
+              <h3 className="text-[16px] font-semibold text-[var(--text-primary)]">Inputs</h3>
               {mode === 'full_se' && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#5562CE]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
                   <Lock className="size-3" />
                   Strict Gating
                 </span>
@@ -862,10 +886,13 @@ export function StepEditor({
               if (field.type === 'textarea') {
                 return (
                   <div key={field.key} className="space-y-1.5">
-                    <Label htmlFor={field.key} className="text-xs font-medium text-[#1F1F1F]">
+                    <Label
+                      htmlFor={field.key}
+                      className="text-[12px] font-medium text-[var(--text-secondary)]"
+                    >
                       {field.label}{' '}
                       {field.required && mode === 'full_se' && (
-                        <span className="text-red-500">*</span>
+                        <span className="text-[var(--status-danger)]">*</span>
                       )}
                     </Label>
                     <Textarea
@@ -874,7 +901,7 @@ export function StepEditor({
                       placeholder={field.placeholder}
                       value={typeof rawValue === 'string' ? rawValue : ''}
                       onChange={(e) => updateField(field.key, e.target.value)}
-                      className="border-[#E5E5E3] bg-[#FFFFFF] text-sm"
+                      className="text-sm"
                     />
                   </div>
                 );
@@ -883,10 +910,13 @@ export function StepEditor({
               if (field.type === 'text') {
                 return (
                   <div key={field.key} className="space-y-1.5">
-                    <Label htmlFor={field.key} className="text-xs font-medium text-[#1F1F1F]">
+                    <Label
+                      htmlFor={field.key}
+                      className="text-[12px] font-medium text-[var(--text-secondary)]"
+                    >
                       {field.label}{' '}
                       {field.required && mode === 'full_se' && (
-                        <span className="text-red-500">*</span>
+                        <span className="text-[var(--status-danger)]">*</span>
                       )}
                     </Label>
                     <Input
@@ -895,7 +925,7 @@ export function StepEditor({
                       placeholder={field.placeholder}
                       value={typeof rawValue === 'string' ? rawValue : ''}
                       onChange={(e) => updateField(field.key, e.target.value)}
-                      className="h-9 border-[#E5E5E3] bg-[#FFFFFF] text-sm"
+                      className="text-sm"
                     />
                   </div>
                 );
@@ -904,19 +934,20 @@ export function StepEditor({
               if (field.type === 'select' && field.options) {
                 return (
                   <div key={field.key} className="space-y-1.5">
-                    <Label className="text-xs font-medium text-[#1F1F1F]">
+                    <Label className="text-[12px] font-medium text-[var(--text-secondary)]">
                       {field.label}{' '}
                       {field.required && mode === 'full_se' && (
-                        <span className="text-red-500">*</span>
+                        <span className="text-[var(--status-danger)]">*</span>
                       )}
                     </Label>
                     <Select
                       value={typeof rawValue === 'string' ? rawValue : ''}
+                      items={field.options}
                       onValueChange={(val) => {
                         if (val) updateField(field.key, val);
                       }}
                     >
-                      <SelectTrigger className="h-9 w-full border-[#E5E5E3] bg-[#FFFFFF] text-sm">
+                      <SelectTrigger className="h-10 w-full text-sm">
                         <SelectValue placeholder="Select an option..." />
                       </SelectTrigger>
                       <SelectContent>
@@ -936,13 +967,13 @@ export function StepEditor({
                 return (
                   <div key={field.key} className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs font-medium text-[#1F1F1F]">
+                      <Label className="text-[12px] font-medium text-[var(--text-secondary)]">
                         {field.label}{' '}
                         {field.required && mode === 'full_se' && (
-                          <span className="text-red-500">*</span>
+                          <span className="text-[var(--status-danger)]">*</span>
                         )}
                       </Label>
-                      <span className="text-[11px] font-medium text-[#6B6B68] tabular-nums">
+                      <span className="font-mono text-[11px] font-medium text-[var(--text-secondary)] tabular-nums">
                         {selectedItems.length}/{field.options.length}
                       </span>
                     </div>
@@ -955,16 +986,16 @@ export function StepEditor({
                             type="button"
                             onClick={() => toggleChecklistOption(field.key, opt.value)}
                             className={cn(
-                              'flex w-full items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left text-xs transition-colors',
+                              'flex w-full items-start gap-2.5 rounded-[10px] border px-3 py-2.5 text-left text-xs transition-colors',
                               checked
-                                ? cn(MATTE_CHECKED_CARD, 'text-[#1F1F1F]')
-                                : 'border-[#E5E5E3] bg-[#F7F7F5]/50 text-[#1F1F1F] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                                ? cn(MATTE_CHECKED_CARD, 'text-[var(--text-primary)]')
+                                : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/50 text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
                             )}
                           >
                             {checked ? (
-                              <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                              <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                             ) : (
-                              <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                              <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                             )}
                             <span>{opt.label}</span>
                           </button>
@@ -978,8 +1009,11 @@ export function StepEditor({
               return null;
             })}
 
-            <div className="space-y-1.5 border-t border-[#E5E5E3] pt-4">
-              <Label htmlFor="step-notes" className="text-xs font-medium text-[#1F1F1F]">
+            <div className="space-y-1.5 border-t border-[var(--border-default)] pt-4">
+              <Label
+                htmlFor="step-notes"
+                className="text-[12px] font-medium text-[var(--text-secondary)]"
+              >
                 Notes
               </Label>
               <Textarea
@@ -988,156 +1022,17 @@ export function StepEditor({
                 placeholder="Decisions, links, or open questions..."
                 value={payload.notes ?? ''}
                 onChange={(e) => handleNotesChange(e.target.value)}
-                className="border-[#E5E5E3] bg-[#F7F7F5]/40 text-sm"
+                className="text-sm"
               />
             </div>
           </div>
         )}
       </div>
 
-      {/* Upgraded Dual Artifact Section: External Link AND File Upload */}
-      <div className="mt-6 rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-6">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="flex items-center gap-1.5 text-sm font-semibold text-[#1F1F1F]">
-            <Paperclip className="size-4" />
-            Artifacts
-          </h3>
-        </div>
-
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {/* External Link Input */}
-          <div className="space-y-1.5 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/50 p-3.5">
-            <Label htmlFor="artifact-external-url" className="flex items-center gap-1.5 text-xs font-medium text-[#1F1F1F]">
-              <Link2 className="size-3.5" />
-              Link
-            </Label>
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <Input
-                  id="artifact-external-url"
-                  type="url"
-                  placeholder="https://..."
-                  value={stepRecord.artifact_url ?? ''}
-                  onChange={(e) => handleArtifactUrlChange(e.target.value)}
-                  className="h-8 border-[#E5E5E3] bg-[#FFFFFF] pr-8 font-mono text-xs"
-                />
-                {stepRecord.artifact_url && (
-                  <button
-                    type="button"
-                    onClick={() => handleArtifactUrlChange('')}
-                    aria-label="Clear artifact URL"
-                    className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-[#6B6B68] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2]"
-                  >
-                    <X className="size-3.5" />
-                  </button>
-                )}
-              </div>
-              {stepRecord.artifact_url && (
-                <a
-                  href={stepRecord.artifact_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#1F1F1F] shadow-2xs transition-all hover:border-[#A3A39E] hover:bg-[#EAEAE6] active:scale-[0.96] active:border-[#787872] active:bg-[#D8D8D2]"
-                >
-                  Open
-                  <ExternalLink className="size-3" />
-                </a>
-              )}
-            </div>
-          </div>
-
-          {/* Direct File Upload */}
-          <div className="space-y-1.5 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/50 p-3.5">
-            <Label className="flex items-center gap-1.5 text-xs font-medium text-[#1F1F1F]">
-              <FileUp className="size-3.5" />
-              Upload
-            </Label>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <label className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-3 text-xs font-medium text-[#1F1F1F] shadow-2xs transition-all hover:border-[#A3A39E] hover:bg-[#EAEAE6] active:scale-[0.96] active:border-[#787872] active:bg-[#D8D8D2]">
-                {uploadingFile ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <FileUp className="size-3.5" />
-                )}
-                <span>{uploadingFile ? 'Uploading...' : 'Choose File'}</span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf"
-                  onChange={handleArtifactUpload}
-                  disabled={uploadingFile}
-                  className="sr-only"
-                />
-              </label>
-              <span className="text-[11px] text-[#6B6B68]">
-                PDF, PNG, JPG, SVG · max 10 MB
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Uploaded File Preview / Download Card */}
-        {uploadedArtifact && (
-          <div className="mt-4 flex flex-col gap-3 rounded-lg border border-[#E5E5E3] bg-[#F7F7F5]/40 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-center gap-3">
-              {isUploadedImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={uploadedArtifact.url}
-                  alt={uploadedArtifact.name}
-                  className="size-12 shrink-0 rounded-md border border-[#E5E5E3] bg-[#FFFFFF] object-cover"
-                />
-              ) : (
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-md border border-[#E5E5E3] bg-[#FFFFFF] text-[#1F1F1F]">
-                  <FileText className="size-5" />
-                </div>
-              )}
-
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-[#1F1F1F]">
-                  {uploadedArtifact.name}
-                </p>
-                <p className="mt-0.5 font-mono text-[11px] text-[#6B6B68]">
-                  {formatFileSize(uploadedArtifact.size)} · {uploadedArtifact.mimeType}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2">
-              <a
-                href={uploadedArtifact.url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-2.5 text-xs font-medium text-[#1F1F1F] shadow-2xs transition-all hover:border-[#A3A39E] hover:bg-[#EAEAE6] active:scale-[0.96] active:border-[#787872] active:bg-[#D8D8D2]"
-              >
-                <Download className="size-3.5" />
-                Open
-              </a>
-              <button
-                type="button"
-                disabled={removingFile}
-                onClick={handleRemoveUploadedFile}
-                aria-label="Remove uploaded file"
-                className="inline-flex h-8 items-center rounded-md border border-[#D4D4D0] bg-[#FFFFFF] px-2 text-xs text-[#6B6B68] shadow-2xs transition-all hover:border-[#C84A4A] hover:bg-[#C84A4A] hover:text-white active:bg-[#AD3D3D] disabled:opacity-50"
-              >
-                {removingFile ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <X className="size-3.5" />
-                )}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {uploadError && (
-          <p className="mt-2 text-xs text-[#C84A4A]">{uploadError}</p>
-        )}
-      </div>
-
       {/* Gating Feedback */}
       {gatingError && (
-        <div className={cn('mt-5 flex items-start gap-2.5 rounded-xl p-4 text-xs', MATTE_BANNER.warning)}>
-          <Lock className="mt-0.5 size-4 shrink-0 text-white" />
+        <div className={cn('flex items-start gap-2.5 rounded-[16px] p-4 text-xs', MATTE_BANNER.warning)}>
+          <Lock className="mt-0.5 size-4 shrink-0" />
           <div>
             <p className="font-semibold">Required in Full SE Mode</p>
             <p className="mt-0.5">{gatingError}</p>
@@ -1145,14 +1040,197 @@ export function StepEditor({
         </div>
       )}
 
-      {/* Footer Navigation & Primary CTA */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E5E3] pt-5">
+      {/* Bottom 2-Column Supporting Row: Project Phases + Artifacts / Quality Compass */}
+      <div
+        id="project-phases-navigator"
+        className="grid items-start gap-[16px] lg:grid-cols-[1fr_304px]"
+      >
+        {phaseNavigator}
+
+        <div className="flex flex-col gap-[16px]">
+          {/* Artifacts Bento Card */}
+          <section className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px]">
+            <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--text-primary)]">
+              <Paperclip className="size-4 text-[var(--text-secondary)]" />
+              Artifacts
+            </h3>
+
+            <div className="mt-4 space-y-4">
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="artifact-external-url"
+                  className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)]"
+                >
+                  <Link2 className="size-3.5" />
+                  Link
+                </Label>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Input
+                      id="artifact-external-url"
+                      type="url"
+                      placeholder="https://..."
+                      value={stepRecord.artifact_url ?? ''}
+                      onChange={(e) => handleArtifactUrlChange(e.target.value)}
+                      className="h-9 pr-8 font-mono text-xs"
+                    />
+                    {stepRecord.artifact_url && (
+                      <button
+                        type="button"
+                        onClick={() => handleArtifactUrlChange('')}
+                        aria-label="Clear artifact URL"
+                        className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-0.5 text-[var(--text-secondary)] hover:bg-[var(--border-default)] hover:text-[var(--text-primary)]"
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  {stepRecord.artifact_url && (
+                    <a
+                      href={stepRecord.artifact_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                    >
+                      Open
+                      <ExternalLink className="size-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)]">
+                  <FileUp className="size-3.5" />
+                  Upload
+                </Label>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <label className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]">
+                    {uploadingFile ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <FileUp className="size-3.5" />
+                    )}
+                    <span>{uploadingFile ? 'Uploading...' : 'Choose File'}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml,application/pdf"
+                      onChange={handleArtifactUpload}
+                      disabled={uploadingFile}
+                      className="sr-only"
+                    />
+                  </label>
+                  <span className="text-[11px] text-[var(--text-secondary)]">
+                    PDF, PNG, JPG, SVG · max 10 MB
+                  </span>
+                </div>
+              </div>
+
+              {uploadedArtifact && (
+                <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-subtle)] p-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {isUploadedImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={uploadedArtifact.url}
+                        alt={uploadedArtifact.name}
+                        className="size-9 shrink-0 rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] object-cover"
+                      />
+                    ) : (
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                        <FileText className="size-4" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                        {uploadedArtifact.name}
+                      </p>
+                      <p className="font-mono text-[10px] text-[var(--text-secondary)]">
+                        {formatFileSize(uploadedArtifact.size)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1">
+                    <a
+                      href={uploadedArtifact.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Open uploaded file"
+                      className="flex size-7 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-canvas)]"
+                    >
+                      <Download className="size-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      disabled={removingFile}
+                      onClick={handleRemoveUploadedFile}
+                      aria-label="Remove uploaded file"
+                      className="flex size-7 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--status-danger-bg)] hover:text-[var(--status-danger)] disabled:opacity-50"
+                    >
+                      {removingFile ? (
+                        <Loader2 className="size-3.5 animate-spin" />
+                      ) : (
+                        <X className="size-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {uploadError && (
+                <p className="text-xs text-[var(--status-danger)]">{uploadError}</p>
+              )}
+            </div>
+          </section>
+
+          {/* Quality Compass Bento Card */}
+          <button
+            type="button"
+            onClick={onOpenCompass}
+            className="w-full rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-[20px] text-left transition-colors hover:bg-[var(--bg-subtle)]/50"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-8 items-center justify-center rounded-full bg-[var(--status-success-bg)] text-[var(--status-success)]">
+                  <ShieldCheck className="size-4" />
+                </span>
+                <div>
+                  <p className="text-[14px] font-semibold text-[var(--text-primary)]">
+                    Quality Compass
+                  </p>
+                  <p className="text-[12px] text-[var(--text-secondary)]">
+                    ISO 25010 &amp; Ethics
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--text-primary)] tabular-nums">
+                <span>
+                  {compassChecked}/{compassTotal}
+                </span>
+                <ChevronRight className="size-4 text-[var(--text-secondary)]" />
+              </div>
+            </div>
+
+            <div className="mt-3 h-[4px] w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">
+              <div
+                className="h-full rounded-full bg-[var(--accent-primary)] transition-all"
+                style={{ width: `${compassPercentage}%` }}
+              />
+            </div>
+          </button>
+        </div>
+      </div>
+
+      {/* Footer Navigation */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-default)] pt-4">
         <Button
           type="button"
           variant="outline"
           disabled={!previousStep}
           onClick={() => previousStep && onNavigateStep(previousStep.key)}
-          className="h-9 text-xs"
+          className="h-[40px] px-[16px]"
         >
           <ArrowLeft className="size-3.5" />
           Previous
@@ -1160,26 +1238,19 @@ export function StepEditor({
 
         <Button
           type="button"
+          variant="secondary"
           onClick={handleSaveAndContinue}
-          className="h-9 bg-[#3574C8] px-4 text-xs text-white shadow-xs hover:bg-[#2B62AE] active:bg-[#245396]"
+          className="h-[40px] px-[16px]"
         >
           {nextStep ? (
             <>
               Save &amp; Next ({nextStep.code})
-              {saveState === 'saving' ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <ArrowRight className="size-3.5" />
-              )}
+              <ArrowRight className="size-3.5" />
             </>
           ) : (
             <>
               Complete Project
-              {saveState === 'saving' ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <CheckCircle2 className="size-3.5" />
-              )}
+              <CheckCircle2 className="size-3.5" />
             </>
           )}
         </Button>

@@ -73,10 +73,10 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
   return (
     <div className="space-y-6">
       {/* 1. Installation Strategy */}
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <div className="mb-3 flex items-center gap-2">
-          <Rocket className="size-4 text-rose-600" />
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">1. Rollout Strategy</h3>
+          <Rocket className="size-4 text-[var(--status-danger)]" />
+          <h3 className="text-sm font-semibold text-[var(--text-primary)]">1. Rollout Strategy</h3>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           {STRATEGIES.map((opt) => {
@@ -89,13 +89,13 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
                 className={cn(
                   'flex flex-col items-start rounded-xl border p-3.5 text-left transition-all',
                   active
-                    ? 'border-[#1F1F1F] bg-[#F7F7F5] ring-1 ring-[#1F1F1F]'
-                    : 'border-[#E5E5E3] bg-[#FFFFFF] hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--bg-subtle)] ring-1 ring-[var(--accent-primary)]'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                 )}
               >
-                <span className="text-[10px] font-medium text-[#6B6B68]">{opt.badge}</span>
-                <span className="mt-1 text-xs font-semibold text-[#1F1F1F]">{opt.title}</span>
-                <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B68]">
+                <span className="text-[10px] font-medium text-[var(--text-secondary)]">{opt.badge}</span>
+                <span className="mt-1 text-xs font-semibold text-[var(--text-primary)]">{opt.title}</span>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   {opt.description}
                 </p>
               </button>
@@ -104,7 +104,7 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
         </div>
 
         <div className="mt-4 space-y-1.5">
-          <Label htmlFor="rollout-tradeoffs" className="text-xs font-medium text-[#1F1F1F]">
+          <Label htmlFor="rollout-tradeoffs" className="text-xs font-medium text-[var(--text-primary)]">
             Rollout &amp; Rollback Notes
           </Label>
           <Textarea
@@ -113,15 +113,15 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
             placeholder="Rollout stages, smoke checks, rollback criteria..."
             value={data.tradeOffNotes}
             onChange={(e) => onChange({ ...data, tradeOffNotes: e.target.value })}
-            className="border-[#E5E5E3] text-xs"
+            className="border-[var(--border-default)] text-xs"
           />
         </div>
       </div>
 
       {/* 2. System & User Documentation Checklists */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <BookText className="size-4" />
             2. System Docs
           </h3>
@@ -137,23 +137,23 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
                     'flex w-full items-start gap-2.5 rounded-lg border p-3 text-left text-xs transition-colors',
                     checked
                       ? MATTE_CHECKED_CARD
-                      : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                      : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                   ) : (
-                    <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                    <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                   )}
-                  <span className="text-[#1F1F1F]">{item.label}</span>
+                  <span className="text-[var(--text-primary)]">{item.label}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             <BookText className="size-4" />
             3. User Docs
           </h3>
@@ -169,15 +169,15 @@ export function RolloutDocsTool({ value, onChange }: RolloutDocsToolProps) {
                     'flex w-full items-start gap-2.5 rounded-lg border p-3 text-left text-xs transition-colors',
                     checked
                       ? MATTE_CHECKED_CARD
-                      : 'border-[#E5E5E3] bg-[#F7F7F5]/50 hover:border-[#B5B5B0] hover:bg-[#EFEFEC] active:bg-[#E4E4DF]'
+                      : 'border-[var(--border-default)] bg-[var(--bg-subtle)]/50 hover:border-[var(--border-default)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)]'
                   )}
                 >
                   {checked ? (
-                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[#228564]" />
+                    <CheckSquare className="mt-0.5 size-4 shrink-0 text-[var(--status-success)]" />
                   ) : (
-                    <Square className="mt-0.5 size-4 shrink-0 text-[#9B9B96]" />
+                    <Square className="mt-0.5 size-4 shrink-0 text-[var(--text-secondary)]" />
                   )}
-                  <span className="text-[#1F1F1F]">{item.label}</span>
+                  <span className="text-[var(--text-primary)]">{item.label}</span>
                 </button>
               );
             })}

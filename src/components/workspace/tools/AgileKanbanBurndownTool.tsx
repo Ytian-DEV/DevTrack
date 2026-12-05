@@ -54,25 +54,25 @@ const COLUMNS: {
     key: 'open',
     label: 'Open',
     badgeClass: MATTE_BADGE.slate,
-    headerBg: 'border-t-2 border-t-[#556070] bg-[#FFFFFF]',
+    headerBg: 'bg-[var(--bg-surface)]',
   },
   {
     key: 'in_progress',
     label: 'In Progress',
     badgeClass: MATTE_BADGE.amber,
-    headerBg: 'border-t-2 border-t-[#A86A24] bg-[#FFFFFF]',
+    headerBg: 'bg-[var(--bg-surface)]',
   },
   {
     key: 'code_review',
     label: 'Code Review',
     badgeClass: MATTE_BADGE.indigo,
-    headerBg: 'border-t-2 border-t-[#5562CE] bg-[#FFFFFF]',
+    headerBg: 'bg-[var(--bg-surface)]',
   },
   {
     key: 'done',
     label: 'Done',
     badgeClass: MATTE_BADGE.emerald,
-    headerBg: 'border-t-2 border-t-[#228564] bg-[#FFFFFF]',
+    headerBg: 'bg-[var(--bg-surface)]',
   },
 ];
 
@@ -389,46 +389,46 @@ export function AgileKanbanBurndownTool({
 
       {/* KPI Strip */}
       <div className="grid gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Total Points
           </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">{totalPoints}</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">{totalPoints}</p>
         </div>
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Completed
           </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#228564] tabular-nums">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[var(--status-success)] tabular-nums">
             {completedPoints}
           </p>
         </div>
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Remaining
           </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#A86A24] tabular-nums">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[var(--status-warning)] tabular-nums">
             {remainingPoints}
           </p>
         </div>
-        <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B68]">
+        <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Velocity
           </p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight text-[#1F1F1F] tabular-nums">
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
             {completionPct}%
           </p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-5">
+      <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
         <Tabs defaultValue="kanban">
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
               <Kanban className="size-4" />
               Kanban &amp; Burndown
             </h3>
-            <TabsList className="bg-[#F7F7F5]">
+            <TabsList className="bg-[var(--bg-subtle)]">
               <TabsTrigger value="kanban" className="text-xs">
                 Kanban ({tasks.length})
               </TabsTrigger>
@@ -442,26 +442,26 @@ export function AgileKanbanBurndownTool({
             {/* Add User Story Form */}
             <form
               onSubmit={handleAddStory}
-              className="space-y-3 rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60 p-4"
+              className="space-y-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/60 p-4"
             >
-              <p className="text-xs font-semibold text-[#1F1F1F]">Add User Story</p>
+              <p className="text-xs font-semibold text-[var(--text-primary)]">Add User Story</p>
               <div className="grid gap-2 sm:grid-cols-[1fr_100px_130px_135px_130px_auto]">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">User Story</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">User Story</Label>
                   <Input
                     value={storyTitle}
                     onChange={(e) => setStoryTitle(e.target.value)}
                     placeholder="As a <user>, I want to <goal> so that <reason>"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Points</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Points</Label>
                   <Select
                     value={String(storyPoints)}
                     onValueChange={(v) => v && setStoryPoints(Number(v) || 3)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -474,30 +474,30 @@ export function AgileKanbanBurndownTool({
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Assignee</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Assignee</Label>
                   <Input
                     value={assignee}
                     onChange={(e) => setAssignee(e.target.value)}
                     placeholder="Owner"
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Target Date</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Target Date</Label>
                   <Input
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="h-8 border-[#E5E5E3] bg-[#FFFFFF] font-mono text-xs"
+                    className="h-8 border-[var(--border-default)] bg-[var(--bg-surface)] font-mono text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-[#6B6B68]">Column</Label>
+                  <Label className="text-[11px] text-[var(--text-secondary)]">Column</Label>
                   <Select
                     value={targetColumn}
                     onValueChange={(v) => v && setTargetColumn(v as KanbanStatus)}
                   >
-                    <SelectTrigger className="h-8 w-full border-[#E5E5E3] bg-[#FFFFFF] text-xs">
+                    <SelectTrigger className="h-8 w-full border-[var(--border-default)] bg-[var(--bg-surface)] text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -513,7 +513,7 @@ export function AgileKanbanBurndownTool({
                   <Button
                     type="submit"
                     disabled={saving}
-                    className="h-8 w-full bg-[#1F1F1F] px-3 text-xs text-white hover:bg-[#333333]"
+                    className="h-8 w-full bg-[var(--accent-primary)] px-4 text-xs text-[var(--accent-on-primary)] hover:opacity-90"
                   >
                     {saving ? (
                       <>
@@ -545,11 +545,11 @@ export function AgileKanbanBurndownTool({
                 return (
                   <div
                     key={col.key}
-                    className="flex min-h-[260px] flex-col rounded-xl border border-[#E5E5E3] bg-[#F7F7F5]/60"
+                    className="flex min-h-[260px] flex-col rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)]/60"
                   >
                     <div
                       className={cn(
-                        'flex items-center justify-between rounded-t-xl border-b border-[#E5E5E3] px-3 py-2.5',
+                        'flex items-center justify-between rounded-t-xl border-b border-[var(--border-default)] px-3 py-2.5',
                         col.headerBg
                       )}
                     >
@@ -561,28 +561,28 @@ export function AgileKanbanBurndownTool({
                       >
                         {col.label}
                       </span>
-                      <span className="text-[11px] font-medium text-[#6B6B68] tabular-nums">
+                      <span className="text-[11px] font-medium text-[var(--text-secondary)] tabular-nums">
                         {colTasks.length} · {colPoints} pts
                       </span>
                     </div>
 
                     <div className="flex-1 space-y-2 p-2.5">
                       {colTasks.length === 0 ? (
-                        <p className="py-8 text-center text-[11px] text-[#9B9B96]">
+                        <p className="py-8 text-center text-[11px] text-[var(--text-secondary)]">
                           Empty
                         </p>
                       ) : (
                         colTasks.map((task) => (
                           <div
                             key={task.id}
-                            className="rounded-lg border border-[#E5E5E3] bg-[#FFFFFF] p-3 shadow-2xs"
+                            className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] p-3 shadow-2xs"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono text-[10px] font-semibold text-emerald-700">
+                              <span className="font-mono text-[10px] font-semibold text-[var(--status-success)]">
                                 {task.wbs_code}
                               </span>
                               <div className="flex items-center gap-1">
-                                <span className="rounded border border-[#E5E5E3] bg-[#F7F7F5] px-1.5 py-0.5 text-[10px] font-medium text-[#1F1F1F] tabular-nums">
+                                <span className="rounded border border-[var(--border-default)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-primary)] tabular-nums">
                                   {task.story_points ?? 0} pts
                                 </span>
                                 <button
@@ -590,10 +590,10 @@ export function AgileKanbanBurndownTool({
                                   disabled={deletingId === task.id || task.id.startsWith('temp-')}
                                   onClick={() => deleteTask(task.id)}
                                   aria-label="Delete story"
-                                  className="rounded p-0.5 text-[#9B9B96] hover:text-red-600 disabled:opacity-50"
+                                  className="rounded p-0.5 text-[var(--text-secondary)] hover:text-[var(--status-danger)] disabled:opacity-50"
                                 >
                                   {deletingId === task.id ? (
-                                    <Loader2 className="size-3 animate-spin text-red-600" />
+                                    <Loader2 className="size-3 animate-spin text-[var(--status-danger)]" />
                                   ) : (
                                     <Trash2 className="size-3" />
                                   )}
@@ -601,24 +601,24 @@ export function AgileKanbanBurndownTool({
                               </div>
                             </div>
 
-                            <p className="mt-1.5 text-xs font-medium leading-snug text-[#1F1F1F]">
+                            <p className="mt-1.5 text-xs font-medium leading-snug text-[var(--text-primary)]">
                               {task.title}
                             </p>
 
                             {(task.assignee || task.end_date) && (
-                              <p className="mt-2 font-mono text-[10px] text-[#6B6B68] tabular-nums">
+                              <p className="mt-2 font-mono text-[10px] text-[var(--text-secondary)] tabular-nums">
                                 {task.assignee ? `${task.assignee}` : ''}
                                 {task.assignee && task.end_date ? ' · ' : ''}
                                 {task.end_date ?? ''}
                               </p>
                             )}
 
-                            <div className="mt-2.5 flex items-center justify-between border-t border-[#E5E5E3] pt-2">
+                            <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-default)] pt-2">
                               <button
                                 type="button"
                                 disabled={!prevCol}
                                 onClick={() => prevCol && moveTask(task, prevCol.key)}
-                                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#52524E] hover:bg-[#EAEAE6] hover:text-[#1F1F1F] active:bg-[#D8D8D2] disabled:opacity-30"
+                                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] active:bg-[var(--border-default)] disabled:opacity-30"
                               >
                                 <ChevronLeft className="size-3" />
                                 Back
@@ -627,7 +627,7 @@ export function AgileKanbanBurndownTool({
                                 type="button"
                                 disabled={!nextCol}
                                 onClick={() => nextCol && moveTask(task, nextCol.key)}
-                                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-[#1F1F1F] hover:bg-[#EAEAE6] active:bg-[#D8D8D2] disabled:opacity-30"
+                                className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] active:bg-[var(--border-default)] disabled:opacity-30"
                               >
                                 Move
                                 <ChevronRight className="size-3" />
@@ -645,10 +645,10 @@ export function AgileKanbanBurndownTool({
 
           {/* Burndown Chart */}
           <TabsContent value="burndown" className="mt-2">
-            <div className="rounded-xl border border-[#E5E5E3] bg-[#FFFFFF] p-4">
+            <div className="rounded-[16px] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4">
               <div className="mb-3 flex items-center gap-2">
-                <TrendingDown className="size-4 text-[#1F1F1F]" />
-                <h4 className="text-xs font-semibold text-[#1F1F1F]">
+                <TrendingDown className="size-4 text-[var(--text-primary)]" />
+                <h4 className="text-xs font-semibold text-[var(--text-primary)]">
                   Story Point Burndown
                 </h4>
               </div>
@@ -659,21 +659,21 @@ export function AgileKanbanBurndownTool({
                     data={burndownSeries}
                     margin={{ top: 10, right: 20, left: 0, bottom: 5 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E3" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-default)" />
                     <XAxis
                       dataKey="day"
-                      tick={{ fontSize: 11, fill: '#6B6B68' }}
-                      axisLine={{ stroke: '#E5E5E3' }}
+                      tick={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+                      axisLine={{ stroke: 'var(--border-default)' }}
                     />
                     <YAxis
-                      tick={{ fontSize: 11, fill: '#6B6B68' }}
-                      axisLine={{ stroke: '#E5E5E3' }}
+                      tick={{ fontSize: 11, fill: 'var(--text-secondary)' }}
+                      axisLine={{ stroke: 'var(--border-default)' }}
                       allowDecimals={false}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#FFFFFF',
-                        borderColor: '#E5E5E3',
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-default)',
                         borderRadius: '8px',
                         fontSize: '12px',
                       }}
@@ -683,7 +683,7 @@ export function AgileKanbanBurndownTool({
                       type="linear"
                       dataKey="ideal"
                       name="Ideal Remaining Points"
-                      stroke="#9B9B96"
+                      stroke="var(--text-secondary)"
                       strokeDasharray="5 5"
                       strokeWidth={2}
                       dot={{ r: 3 }}
@@ -692,10 +692,10 @@ export function AgileKanbanBurndownTool({
                       type="monotone"
                       dataKey="actual"
                       name="Actual Remaining Points"
-                      stroke="#059669"
+                      stroke="var(--status-success)"
                       strokeWidth={2.5}
                       connectNulls={false}
-                      dot={{ r: 4, fill: '#059669' }}
+                      dot={{ r: 4, fill: 'var(--status-success)' }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
