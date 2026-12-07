@@ -15,11 +15,13 @@ import {
   ExternalLink,
   FileText,
   FileUp,
+  ImagePlus,
   Lightbulb,
   Link2,
   Loader2,
   Lock,
   Paperclip,
+  Pencil,
   ShieldCheck,
   Square,
   X,
@@ -234,6 +236,7 @@ interface StepEditorProps {
   compassTotal: number;
   phaseNavigator: ReactNode;
   onOpenCompass: () => void;
+  onEditLogo: () => void;
   onRequirementsChange: (next: RequirementRow[]) => void;
   onChangeLogsChange: (next: ChangeLogRow[]) => void;
   onWbsTasksChange: (next: WbsTaskRow[]) => void;
@@ -267,6 +270,7 @@ export function StepEditor({
   compassTotal,
   phaseNavigator,
   onOpenCompass,
+  onEditLogo,
   onRequirementsChange,
   onChangeLogsChange,
   onWbsTasksChange,
@@ -879,6 +883,54 @@ export function StepEditor({
                 </span>
               )}
             </div>
+
+            {stepDef.key === 'p0_identity' && (
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-subtle)]/50 p-4">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  {project.logo_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={project.logo_url}
+                      alt={`${project.name} logo`}
+                      className="size-14 shrink-0 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-surface)] object-cover"
+                    />
+                  ) : (
+                    <div className="flex size-14 shrink-0 items-center justify-center rounded-[12px] border border-dashed border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]">
+                      <ImagePlus className="size-5" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-semibold text-[var(--text-primary)]">
+                      Project Logo
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+                      {project.logo_url
+                        ? 'Displayed on your dashboard, workspace header, and exported report.'
+                        : 'No logo attached yet. PNG, JPG, WebP, or SVG · max 5 MB.'}
+                    </p>
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onEditLogo}
+                >
+                  {project.logo_url ? (
+                    <>
+                      <Pencil className="size-3.5" />
+                      Edit Logo
+                    </>
+                  ) : (
+                    <>
+                      <ImagePlus className="size-3.5" />
+                      Upload Logo
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
 
             {stepDef.fields.map((field) => {
               const rawValue = fieldValues[field.key];

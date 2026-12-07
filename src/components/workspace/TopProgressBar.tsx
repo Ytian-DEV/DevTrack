@@ -9,8 +9,10 @@ import {
   ChevronDown,
   Download,
   FileDown,
+  ImagePlus,
   Layers,
   Lock,
+  Pencil,
   Printer,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
@@ -35,6 +37,7 @@ interface TopProgressBarProps {
   onJumpToNextStep: () => void;
   onScrollToPhases: () => void;
   onOpenCompass: () => void;
+  onEditLogo: () => void;
   onExportMarkdown: () => void;
 }
 
@@ -46,6 +49,7 @@ export const TopProgressBar = memo(function TopProgressBar({
   onJumpToNextStep,
   onScrollToPhases,
   onOpenCompass,
+  onEditLogo,
   onExportMarkdown,
 }: TopProgressBarProps) {
   const [exported, setExported] = useState(false);
@@ -83,29 +87,62 @@ export const TopProgressBar = memo(function TopProgressBar({
         </Link>
 
         <div className="flex min-w-0 items-center gap-2.5">
-          {project.logo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={project.logo_url}
-              alt={`${project.name} logo`}
-              className="size-9 shrink-0 rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] object-cover"
-            />
-          ) : (
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[12px] font-semibold text-[var(--text-primary)]">
-              {initials || 'DT'}
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={onEditLogo}
+            title={project.logo_url ? 'Edit project logo' : 'Upload project logo'}
+            aria-label={project.logo_url ? 'Edit project logo' : 'Upload project logo'}
+            className="group relative size-9 shrink-0 cursor-pointer overflow-hidden rounded-[10px] border border-[var(--border-default)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--text-primary)]/20"
+          >
+            {project.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={project.logo_url}
+                alt={`${project.name} logo`}
+                className="size-full object-cover"
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center text-[12px] font-semibold text-[var(--text-primary)]">
+                {initials || 'DT'}
+              </div>
+            )}
+            <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              {project.logo_url ? (
+                <Pencil className="size-3.5" />
+              ) : (
+                <ImagePlus className="size-3.5" />
+              )}
+            </span>
+          </button>
 
           <div className="min-w-0">
             <h1 className="truncate text-[15px] leading-[20px] font-semibold text-[var(--text-primary)]">
               {project.name}
             </h1>
-            <p className="flex items-center gap-1 text-[12px] leading-[16px] text-[var(--text-secondary)]">
+            <div className="flex flex-wrap items-center gap-1 text-[12px] leading-[16px] text-[var(--text-secondary)]">
               {project.mode === 'full_se' && <Lock className="size-3" />}
               <span>{project.mode === 'full_se' ? 'Full SE' : 'Solo'}</span>
               <span>·</span>
               <span>{getLifecycleLabel(project.lifecycle_model)}</span>
-            </p>
+              <span>·</span>
+              <button
+                type="button"
+                onClick={onEditLogo}
+                className="inline-flex cursor-pointer items-center gap-1 font-medium text-[var(--text-secondary)] underline-offset-2 transition-colors hover:text-[var(--text-primary)] hover:underline"
+              >
+                {project.logo_url ? (
+                  <>
+                    <Pencil className="size-2.5" />
+                    <span>Edit logo</span>
+                  </>
+                ) : (
+                  <>
+                    <ImagePlus className="size-3" />
+                    <span>Upload logo</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       </div>
