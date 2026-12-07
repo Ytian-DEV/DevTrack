@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -10,6 +10,7 @@ import {
   ImagePlus,
   Loader2,
   Lock,
+  Pencil,
   Plus,
   Sparkles,
   X,
@@ -59,8 +60,16 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!logoPreview) return;
+    return () => {
+      URL.revokeObjectURL(logoPreview);
+    };
+  }, [logoPreview]);
+
   function handleLogoSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
       setError('Logo must be 5 MB or less.');
@@ -68,8 +77,7 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
     }
     setError(null);
     setLogoFile(file);
-    const objectUrl = URL.createObjectURL(file);
-    setLogoPreview(objectUrl);
+    setLogoPreview(URL.createObjectURL(file));
   }
 
   function clearLogo() {
@@ -111,11 +119,18 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
         const storagePath = `${userId}/logos/${Date.now()}-${sanitizedName}`;
         const { error: uploadError } = await supabase.storage
           .from('project-assets')
-          .upload(storagePath, logoFile, { upsert: true });
+          .upload(storagePath, logoFile, {
+            upsert: true,
+            contentType: logoFile.type || undefined,
+          });
 
-        if (!uploadError) {
-          uploadedLogoUrl = toProjectAssetUri(storagePath);
+        if (uploadError) {
+          setError(`Logo upload failed: ${uploadError.message}`);
+          setSubmitting(false);
+          return;
         }
+
+        uploadedLogoUrl = toProjectAssetUri(storagePath);
       }
 
       const initialPhase =
@@ -229,21 +244,33 @@ export function NewProjectWizard({ userId }: NewProjectWizardProps) {
             <Label className="text-[12px] font-medium text-[var(--text-secondary)]">Logo (optional)</Label>
             <div className="flex items-center gap-3">
               {logoPreview ? (
-                <div className="relative">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={logoPreview}
-                    alt="Project logo preview"
-                    className="size-20 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-subtle)] object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={clearLogo}
-                    aria-label="Remove logo"
-                    className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                  >
-                    <X className="size-3" />
-                  </button>
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={logoPreview}
+                      alt="Project logo preview"
+                      className="size-20 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-subtle)] object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={clearLogo}
+                      aria-label="Remove logo"
+                      className="absolute -top-2 -right-2 flex size-6 cursor-pointer items-center justify-center rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </div>
+                  <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]">
+                    <Pencil className="size-3" />
+                    <span>Edit logo</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      onChange={handleLogoSelect}
+                      className="sr-only"
+                    />
+                  </label>
                 </div>
               ) : (
                 <label className="flex size-20 cursor-pointer flex-col items-center justify-center rounded-[12px] border border-dashed border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition-colors hover:border-[var(--text-primary)] hover:text-[var(--text-primary)]">

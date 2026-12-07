@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { FloatingRail } from '@/components/layout/FloatingRail';
 import { PhaseSidebar } from '@/components/workspace/PhaseSidebar';
+import { ProjectLogoModal } from '@/components/workspace/ProjectLogoModal';
 import { QualityCompassModal } from '@/components/workspace/QualityCompassModal';
 import { StepEditor } from '@/components/workspace/StepEditor';
 import { TopProgressBar } from '@/components/workspace/TopProgressBar';
@@ -52,6 +54,7 @@ export function WorkspaceShell({
   userEmail,
   initialStepKey,
 }: WorkspaceShellProps) {
+  const router = useRouter();
   const [project, setProject] = useState<Project>(initialProject);
   const [stepsMap, setStepsMap] = useState<Record<string, ProjectStep>>(() => {
     const map: Record<string, ProjectStep> = {};
@@ -84,6 +87,7 @@ export function WorkspaceShell({
   });
 
   const [compassOpen, setCompassOpen] = useState(false);
+  const [logoModalOpen, setLogoModalOpen] = useState(false);
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -305,6 +309,21 @@ export function WorkspaceShell({
     setCompassOpen(true);
   }, []);
 
+  const handleOpenLogoModal = useCallback(() => {
+    setLogoModalOpen(true);
+  }, []);
+
+  const handleLogoUpdated = useCallback(
+    (nextSignedLogoUrl: string | null) => {
+      setProject((prev) => ({
+        ...prev,
+        logo_url: nextSignedLogoUrl,
+      }));
+      router.refresh();
+    },
+    [router]
+  );
+
   const compass = project.quality_compass ?? {};
   const compassTotal = QUALITY_ISO_ATTRIBUTES.length + QUALITY_ETHICS_CHECKS.length;
   const compassChecked =
@@ -330,6 +349,7 @@ export function WorkspaceShell({
             onJumpToNextStep={handleJumpToNextStep}
             onScrollToPhases={handleScrollToPhases}
             onOpenCompass={handleOpenCompass}
+            onEditLogo={handleOpenLogoModal}
             onExportMarkdown={handleExportMarkdown}
           />
 
@@ -359,6 +379,7 @@ export function WorkspaceShell({
               compassChecked={compassChecked}
               compassTotal={compassTotal}
               onOpenCompass={handleOpenCompass}
+              onEditLogo={handleOpenLogoModal}
               phaseNavigator={
                 <PhaseSidebar
                   mode={project.mode}
@@ -389,6 +410,16 @@ export function WorkspaceShell({
         onOpenChange={setCompassOpen}
         compass={compass}
         onUpdateCompass={handleUpdateCompass}
+      />
+
+      <ProjectLogoModal
+        open={logoModalOpen}
+        onOpenChange={setLogoModalOpen}
+        projectId={project.id}
+        projectName={project.name}
+        userId={userId}
+        currentLogoUrl={project.logo_url}
+        onLogoUpdated={handleLogoUpdated}
       />
     </div>
   );
