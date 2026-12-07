@@ -150,12 +150,24 @@ export function ReportPrintView({ bundle, autoPrint = false }: ReportPrintViewPr
             <Compass className="size-4 text-[var(--text-primary)]" />
             <span>DEVTRACK SDLC REPORT</span>
           </div>
-          <h1 className="mt-2 text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-            {project.name}
-          </h1>
-          {project.tagline && (
-            <p className="mt-1 text-[14px] text-[var(--text-secondary)]">{project.tagline}</p>
-          )}
+          <div className="mt-2 flex items-center gap-3.5">
+            {project.logo_url && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={project.logo_url}
+                alt={`${project.name} logo`}
+                className="size-12 shrink-0 rounded-[12px] border border-[var(--border-default)] bg-[var(--bg-surface)] object-cover"
+              />
+            )}
+            <div className="min-w-0">
+              <h1 className="text-[32px] leading-[40px] font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+                {project.name}
+              </h1>
+              {project.tagline && (
+                <p className="mt-1 text-[14px] text-[var(--text-secondary)]">{project.tagline}</p>
+              )}
+            </div>
+          </div>
 
           <div className="mt-4 flex flex-wrap gap-2 font-mono text-[12px]">
             <span className="rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)] px-3 py-1 text-[var(--text-primary)]">
